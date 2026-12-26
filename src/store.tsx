@@ -131,6 +131,7 @@ const INITIAL: AppState = {
   log: [],
   focusLog: [],
   account: null,
+  guest: false,
   acceptedTerms: false,
   onboarded: false,
   progress: {
@@ -228,6 +229,7 @@ function mergeState(raw: string | null): AppState {
       log: parsed.log ?? [],
       focusLog: Array.isArray(parsed.focusLog) ? parsed.focusLog : [],
       account: parsed.account ?? null,
+      guest: parsed.guest ?? false,
       acceptedTerms: parsed.acceptedTerms ?? false,
       onboarded: parsed.onboarded ?? false,
       progress: mergeProgress(parsed.progress),
@@ -254,11 +256,13 @@ interface StoreValue {
   setTimer: (update: AppState["timer"] | ((timer: AppState["timer"]) => AppState["timer"])) => void;
   setSnoozes: (update: (snoozes: AppState["snoozes"]) => AppState["snoozes"]) => void;
   setChecks: (update: (checks: AppState["checks"]) => AppState["checks"]) => void;
-  addWakeLog: (missions: MissionId[]) => void;
+  addWakeLog: (missions: MissionId[], details?: { snoozes?: number; missionSeconds?: number }) => void;
   /** Save a finished focus block for the leaderboard. */
   addFocus: (minutes: number) => void;
   /** Sign in or sign out. Signing out keeps the alarms on this phone. */
   setAccount: (account: Account | null) => void;
+  /** Continue without an account. Alarms never need one. */
+  setGuest: (guest: boolean) => void;
   /** Tick or untick the terms box. */
   setAcceptedTerms: (value: boolean) => void;
   /** Finish the first-run walkthrough. */
@@ -483,8 +487,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const addWakeLog = useCallback((missions: MissionId[]) => {
-    const entry: WakeLog = { date: dateKey(new Date()), at: Date.now(), missions };
+  const addWakeLog = useCallback(
+    (missions: MissionId[], details?: { snoozes?: number; missionSeconds?: number }) => {
+    const entry: WakeLog = {
+      date: dateKey(new Date()),
+      at: Date.now(),
+      missions,
+      snoozes: Math.max(0, Math.round(details?.snoozes ?? 0)),
+      missionSeconds:
+        details?.missionSeconds === undefined
+          ? undefined
+          : Math.max(0, Math.round(details.missionSeconds)),
+    };
     setState((current) => {
       const progress = bumpQuest(current.progress, "wake", 1);
       return {
@@ -493,7 +507,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         progress: { ...progress, xp: progress.xp + wakeXp(entry) },
       };
     });
-  }, []);
+    },
+    [],
+  );
 
   const addFocus = useCallback((minutes: number) => {
     if (minutes <= 0) return;
@@ -556,6 +572,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, account }));
   }, []);
 
+  const setGuest = useCallback((guest: boolean) => {
+    setState((current) => ({ ...current, guest }));
+  }, []);
+
   const setAcceptedTerms = useCallback((acceptedTerms: boolean) => {
     setState((current) => ({ ...current, acceptedTerms }));
   }, []);
@@ -585,6 +605,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addWakeLog,
       addFocus,
       setAccount,
+      setGuest,
       setAcceptedTerms,
       finishOnboarding,
       awardXp,
@@ -613,6 +634,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addWakeLog,
       addFocus,
       setAccount,
+      setGuest,
       setAcceptedTerms,
       finishOnboarding,
       awardXp,

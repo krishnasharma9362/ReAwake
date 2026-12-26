@@ -1,70 +1,66 @@
 /**
- * Billing architecture for ReAwake Pro.
+ * Billing interface for ReAwake Pro.
  *
- * The flow is real: products load, a plan is selected, the terms are shown,
- * the purchase is launched, the result is verified server-side, and only a
- * verified purchase unlocks Pro. The Google Play provider is not installed in
- * this build, so every call returns an explicit "not configured" result. It
- * never pretends that a payment happened and it never shows an invented price.
+ * The UI flow is complete: plan choice, consent, purchase call, restore call.
+ * The Google Play provider is intentionally not connected. It never pretends a
+ * payment happened and never invents a store price.
  *
- * To go live you must:
- * 1. Add a Play Billing library to the Android build (for example
- *    react-native-iap) and call it from `googlePlayProvider` below.
- * 2. Create the product ids from PRO_PLANS in Play Console and activate them.
- * 3. Set VERIFY_URL to your server, which checks the purchase token with the
- *    Google Play Developer API before it returns `verified: true`.
- * 4. Set `buildChannel` to "production" in app.json.
+ * TODO(owner): wire Google Play Billing and a verification server:
+ * 1. add a Play Billing library and call it from `googlePlayProvider`;
+ * 2. create `reawake_pro_monthly` and `reawake_pro_annual` in Play Console;
+ * 3. set VERIFY_URL to a server that verifies the purchase token;
+ * 4. set buildChannel to "production".
  */
 
-export type BillingPlanId = "monthly" | "annual" | "lifetime";
+export type BillingPlanId = "monthly" | "annual";
 
 export interface ProPlan {
   id: BillingPlanId;
-  /** The Play Console product id. It must match the console exactly. */
   productId: string;
   name: string;
-  /** How long one payment covers. */
+  /** Local expected price. The store price wins when the store is live. */
+  priceLabel: string;
+  /** Per-month equivalent, shown on the yearly card. */
+  perMonthLabel?: string;
+  savingLabel?: string;
   period: string;
-  /** True for a subscription that renews. */
   recurring: boolean;
-  /** Trial days configured in Play Console. 0 means no trial. */
   trialDays: number;
   blurb: string;
 }
 
 /**
- * Configured plans. Prices are never written here: the store returns the
- * localised price and the app displays exactly that.
+ * ₹149 × 12 = ₹1,788. Yearly is ₹1,299, so the saving is ₹489 (about 27%).
+ * These labels explain the planned price; they are not a live Play quote.
  */
 export const PRO_PLANS: ProPlan[] = [
   {
     id: "monthly",
-    productId: "restuder_pro_monthly",
+    productId: "reawake_pro_monthly",
     name: "Monthly",
+    priceLabel: "₹149 / month",
     period: "1 month",
     recurring: true,
     trialDays: 0,
-    blurb: "Renews every month. Cancel any time in Google Play.",
+    blurb: "Flexible. Cancel in Google Play.",
   },
   {
     id: "annual",
-    productId: "restuder_pro_annual",
-    name: "Annual",
+    productId: "reawake_pro_annual",
+    name: "Yearly",
+    priceLabel: "₹1,299 / year",
+    perMonthLabel: "₹108 / month",
+    savingLabel: "Save ₹489 · 27% off",
     period: "12 months",
     recurring: true,
     trialDays: 0,
-    blurb: "Renews every year. The best value for a full year.",
-  },
-  {
-    id: "lifetime",
-    productId: "restuder_pro_lifetime",
-    name: "Lifetime",
-    period: "One time",
-    recurring: false,
-    trialDays: 0,
-    blurb: "One payment. No renewal. Pro stays on this account.",
+    blurb: "Best value for a full year.",
   },
 ];
+
+/** The old lifetime placeholder was removed from the UI and product list. */
+export const LEGACY_LIFETIME_NOTE =
+  "A legacy restuder_pro_lifetime placeholder existed in the old build. It had no store product and is no longer sold or shown.";
 
 /** Server endpoint that verifies a purchase token. Empty = not configured. */
 export const VERIFY_URL = "";
@@ -76,9 +72,7 @@ export type BillingAvailability =
 export interface StoreProduct {
   planId: BillingPlanId;
   productId: string;
-  /** Localised price string from the store, for example "₹99.00". */
   price: string;
-  /** ISO currency code from the store. */
   currency: string;
   period: string;
   trialDays: number;
@@ -92,6 +86,9 @@ export interface BillingProvider {
   restore: () => Promise<PurchaseOutcome>;
 }
 
+/** The screen depends on this interface only. */
+export type BillingService = BillingProvider;
+
 export type PurchaseOutcome =
   | { status: "verified"; planId: BillingPlanId; message: string }
   | { status: "pending"; message: string }
@@ -101,28 +98,22 @@ export type PurchaseOutcome =
 
 const MISSING = [
   "A Play Billing library in the Android build",
-  "The product ids in Play Console (restuder_pro_monthly, restuder_pro_annual, restuder_pro_lifetime)",
-  "An activated licence test account for test purchases",
+  "Play Console products reawake_pro_monthly and reawake_pro_annual",
+  "A licence test account for test purchases",
   "A purchase verification endpoint (VERIFY_URL)",
 ];
 
-/**
- * The Google Play provider. The calls below are the exact integration points.
- * With no library in the build it reports the configuration that is missing,
- * which is the honest state of this APK.
- */
 export const googlePlayProvider: BillingProvider = {
   id: "googlePlay",
   available: () => ({
     state: "unconfigured",
-    reason:
-      "Google Play Billing is not connected in this build. The plan steps, the terms and the verification step are ready. The checkout opens only after the Play Console products and the verification endpoint are set.",
+    reason: "Google Play Billing is not connected in this build. No payment can be taken.",
     missing: MISSING,
   }),
   loadProducts: async () => [],
   purchase: async () => ({
     status: "unconfigured",
-    message: "Google Play checkout is not configured in this build. No payment was taken.",
+    message: "Google Play checkout is not configured. No payment was taken.",
     missing: MISSING,
   }),
   restore: async () => ({
@@ -132,7 +123,7 @@ export const googlePlayProvider: BillingProvider = {
   }),
 };
 
-export function billingProvider(): BillingProvider {
+export function billingProvider(): BillingService {
   return googlePlayProvider;
 }
 
@@ -140,17 +131,11 @@ export function planById(id: BillingPlanId): ProPlan {
   return PRO_PLANS.find((plan) => plan.id === id) ?? PRO_PLANS[0];
 }
 
-/** What the review page shows before any purchase can start. */
 export const PURCHASE_TERMS: string[] = [
-  "Payment is charged by Google Play after you confirm in its checkout.",
-  "A subscription renews automatically unless you cancel at least 24 hours before the period ends.",
-  "You can cancel or manage a subscription in Google Play > Payments and subscriptions.",
-  "Pro unlocks every Pro feature on this Google account.",
-  "Pro is a digital feature and is not transferable to another store account.",
+  "Google Play charges the payment after checkout.",
+  "A subscription renews until you cancel in Google Play.",
+  "Cancel at least 24 hours before the period ends.",
+  "Pro is a digital feature for this store account.",
 ];
 
-/**
- * Short test product labels. They are shown only while the store returns no
- * product data, and they never carry a price.
- */
-export const PREVIEW_PRICE_LABEL = "Price shown by Google Play";
+export const PREVIEW_PRICE_LABEL = "Planned price · store confirms";

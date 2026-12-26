@@ -177,9 +177,11 @@ export interface Account {
   name: string;
   email: string;
   /** How the user signed in. */
-  method: "google" | "email" | "phone" | "test";
+  method: "google" | "apple" | "email" | "phone" | "test";
   /** Phone number, when the user signed in with a number. */
   phone?: string;
+  /** True when this is a local preview and not a real provider account. */
+  preview?: boolean;
   at: number;
 }
 
@@ -200,6 +202,10 @@ export interface WakeLog {
   date: string;
   at: number;
   missions: MissionId[];
+  /** Snoozes used before this wake-up. Missing in older saves. */
+  snoozes?: number;
+  /** Seconds from the alarm screen opening to the last mission. Missing in older saves. */
+  missionSeconds?: number;
 }
 
 /** One finished focus block, used by the leaderboard. */
@@ -227,6 +233,10 @@ export interface RingPayload {
   once?: boolean;
   /** True when the native Android service owns the audio. */
   native?: boolean;
+  /** Snoozes used before this ring, used by the score. */
+  snoozes?: number;
+  /** Extra-loud: ramp to maximum and enforce media volume. */
+  extraLoud?: boolean;
 }
 
 export interface PendingSnooze {
@@ -276,8 +286,10 @@ export interface AppState {
   log: WakeLog[];
   /** Finished focus blocks. */
   focusLog: FocusEntry[];
-  /** The signed-in user, or null when the sign-in screen shows. */
+  /** The signed-in user, or null for guest use. */
   account: Account | null;
+  /** True when the user chose guest mode. Alarms work with no account. */
+  guest: boolean;
   /** True after the user ticks the terms box at sign-in. */
   acceptedTerms: boolean;
   /** True after the first alarm walkthrough is done. */

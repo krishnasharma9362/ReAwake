@@ -14,6 +14,7 @@ declare class RestuderAlarmModule extends NativeModule {
   setAlarmVolume(percent: number): Promise<boolean>;
   openSettings(kind: string): Promise<boolean>;
   setVolumeGuard(enabled: boolean): Promise<boolean>;
+  copyText(text: string): Promise<boolean>;
   addListener(eventName: string, listener: (event: unknown) => void): { remove: () => void };
 }
 

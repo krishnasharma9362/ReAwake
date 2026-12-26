@@ -30,8 +30,10 @@ export interface NativeAlarmInput {
   fullScreen: boolean;
   ringMinutes: number;
   enabled: boolean;
-  /** Raise the phone alarm volume while this alarm rings, then put it back. */
+  /** Raise the phone media volume while this alarm rings, then put it back. */
   boostSystemVolume: boolean;
+  /** Extra-loud: ramp to max and hold the media stream at max until stop. */
+  extraLoud?: boolean;
   /** "media" plays through the media stream, "alarm" through the alarm stream. */
   audioMode: "media" | "alarm";
 }
@@ -53,6 +55,8 @@ export interface RegisteredAlarm {
 export interface RingingAlarm extends NativeAlarmInput {
   startedAt: number;
   fromSnooze: boolean;
+  /** Snoozes used before this ring. */
+  snoozeCount?: number;
 }
 
 export interface EngineStatus {

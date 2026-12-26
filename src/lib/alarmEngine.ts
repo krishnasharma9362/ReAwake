@@ -71,15 +71,18 @@ export function nativeAlarm(
       .join(" + "),
     snoozeMin: alarm.snoozeMin,
     snoozeLimit: alarm.snoozeLimit,
-    ramp: extreme || alarm.ramp,
-    startVolume: extreme ? settings.wakeStartVolume : 0.35,
-    rampSeconds: extreme ? settings.wakeRampSeconds : 30,
-    maxVolume: extreme ? settings.wakeMaxVolume : 1,
+    // Extra-loud is opt-in per alarm. It ramps to max and the native service
+    // holds the media stream at max until the alarm is dismissed.
+    ramp: alarm.loud || extreme || alarm.ramp,
+    startVolume: alarm.loud ? Math.min(settings.wakeStartVolume, 0.3) : extreme ? settings.wakeStartVolume : 0.35,
+    rampSeconds: alarm.loud ? settings.wakeRampSeconds : extreme ? settings.wakeRampSeconds : 30,
+    maxVolume: alarm.loud ? 1 : extreme ? settings.wakeMaxVolume : 1,
     vibrate: settings.haptics,
     fullScreen: settings.ringFullScreen,
     ringMinutes: settings.ringDurationMin,
     enabled: alarm.enabled,
-    boostSystemVolume: settings.boostSystemVolume,
+    boostSystemVolume: alarm.loud || settings.boostSystemVolume,
+    extraLoud: alarm.loud,
     // Media is the only stream ReAwake rings on. There is no choice to make.
     audioMode: "media",
   };
@@ -237,6 +240,24 @@ export function subscribeVolumeBlocked(handler: () => void): () => void {
     return () => sub.remove();
   } catch {
     return () => undefined;
+  }
+}
+
+/** Copy a short text, such as a referral code, with the Android clipboard. */
+export async function copyText(text: string): Promise<boolean> {
+  if (!HAS_NATIVE_ENGINE) {
+    try {
+      const web = globalThis as unknown as { navigator?: { clipboard?: { writeText?: (value: string) => Promise<void> } } };
+      await web.navigator?.clipboard?.writeText?.(text);
+      return Boolean(web.navigator?.clipboard?.writeText);
+    } catch {
+      return false;
+    }
+  }
+  try {
+    return await Native.copyText(text);
+  } catch {
+    return false;
   }
 }
 
