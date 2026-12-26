@@ -1,0 +1,46 @@
+name: Import ReAwake source archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "upload/reawake-source.part-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reassemble and safely extract source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f upload/reawake-source.part-00
+          test -f upload/reawake-source.part-01
+          cat upload/reawake-source.part-00 upload/reawake-source.part-01 > /tmp/reawake-source.zip
+          unzip -tq /tmp/reawake-source.zip
+          if unzip -Z1 /tmp/reawake-source.zip | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+            echo "Unsafe archive path detected" >&2
+            exit 1
+          fi
+          mkdir -p /tmp/reawake-import
+          unzip -q /tmp/reawake-source.zip -d /tmp/reawake-import
+          test -d /tmp/reawake-import/reawake
+          rsync -a /tmp/reawake-import/reawake/ ./ --exclude='.git/'
+          rm -rf upload
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import ReAwake 2.3.0 application source"
+            git push origin HEAD:main
+          fi
