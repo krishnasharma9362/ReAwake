@@ -1,4 +1,4 @@
-name: Build ReAwake APK
+name: Build ReWakey APK
 
 on:
   workflow_dispatch:
@@ -27,8 +27,12 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Use the preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
 
       - name: Install Android packages
         run: |
@@ -76,8 +80,8 @@ jobs:
       - name: Collect artifacts
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/ReAwake-2.3.0-debug.apk
-          cp android/app/build/outputs/apk/release/app-release.apk artifacts/ReAwake-2.3.0-debug-signed.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/ReWakey-2.3.0-debug.apk
+          cp android/app/build/outputs/apk/release/app-release.apk artifacts/ReWakey-2.3.0-debug-signed.apk
           cd artifacts
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -85,6 +89,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ReAwake-2.3.0-apk
+          name: ReWakey-2.3.0-apk
           path: artifacts/*
           retention-days: 30
