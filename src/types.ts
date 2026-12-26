@@ -66,6 +66,8 @@ export type EntitlementSource = "free" | "test" | "promo" | "purchase";
 
 export interface Entitlement {
   source: EntitlementSource;
+  /** When Pro stops. Missing means no known end. */
+  expiresAt?: number;
   /** Short text for the Pro page, for example "Test promotional code". */
   label?: string;
   /** The code that was used, for a promotional unlock. */
@@ -172,12 +174,18 @@ export interface Progress {
   breaths: number;
 }
 
-/** The signed-in user. The account only lives on this phone for now. */
+/** The signed-in user, or a guest-only local profile. */
 export interface Account {
+  /** Supabase auth user id. Missing for a local-only profile. */
+  id?: string;
   name: string;
   email: string;
+  /** Public avatar URL from Google or the profile row. */
+  avatarUrl?: string;
+  /** The user's own code from profiles.referral_code. */
+  referralCode?: string;
   /** How the user signed in. */
-  method: "google" | "apple" | "email" | "phone" | "test";
+  method: "google" | "email" | "phone" | "test";
   /** Phone number, when the user signed in with a number. */
   phone?: string;
   /** True when this is a local preview and not a real provider account. */

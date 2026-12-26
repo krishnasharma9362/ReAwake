@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-version: 0.1-draft
+version: 0.2-draft
 updated: 2026-12-26
 ---
 
@@ -10,32 +10,36 @@ updated: 2026-12-26
 
 ## 1. Who controls your data
 
-TODO: Name the legal entity, address and privacy contact.
+ReDevelops, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. TODO: add a response time and any registration details.
 
 ## 2. Data kept on your phone
 
-TODO: List alarms, wake log, focus log, timetable, settings, custom sounds and profile data. State that this build does not upload them.
+Alarms, wake log, focus log, timetable, settings, custom sounds and the cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list. TODO: list the exact local storage keys for the final policy.
 
 ## 3. Data sent to a server
 
-TODO: State that this build has no live account, leaderboard or referral server. Describe exactly what a future server will receive.
+If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records. Guest use sends nothing. The Supabase URL is https://tmwnmlrisaqylkszfgrd.supabase.co. TODO: lawyer to confirm the processor list, region and retention periods.
 
-## 4. Permissions
+## 4. Leaderboard and referrals
 
-TODO: Explain notifications, exact alarms, full-screen intent, microphone, activity recognition, sensors and battery access in plain words.
+Signed-in wake events are submitted to the ReWakey leaderboard. Other users may see your display name, avatar and score. Referral status is shown to you. The server, not the app, grants referral and promo rewards. TODO: add the visibility and opt-out rules.
 
-## 5. Payments
+## 5. Permissions
 
-TODO: State that Google Play handles payment data and ReAwake does not receive card details.
+Notifications, exact alarms, full-screen intent, microphone, activity recognition, sensors and battery access are used only for the features that need them. TODO: add a plain-language list for the release.
 
-## 6. Retention and deletion
+## 6. Payments
 
-TODO: Explain local deletion, account deletion and server retention periods.
+Google Play handles payment data. ReWakey does not receive card details. Pro status is read from the server and cached until its expiry for offline use.
 
-## 7. Children and your rights
+## 7. Retention and deletion
+
+You can delete local data in Settings. A signed-in user can request account deletion in Settings. The delete-account function removes the server profile, wake events, leaderboard row, entitlement and referral records. TODO: add the server backup retention period and legal exceptions.
+
+## 8. Children and your rights
 
 TODO: State the minimum age and the rights available in each region.
 
-## 8. Contact
+## 9. Contact
 
-TODO: Add the privacy contact and response time.
+support.codeado@gmail.com

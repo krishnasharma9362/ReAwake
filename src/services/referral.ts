@@ -1,23 +1,30 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { REFERRAL_BASE_URL } from "../config";
+import { supabase } from "../lib/supabase";
 import type { Account } from "../types";
+import { fetchProfile } from "./auth";
 
 /**
- * Referral rules, client side only.
+ * Referral rule:
+ * A successful referral tops up the remaining Pro validity to 7 days from the
+ * qualification time. It is not a 7-day addition. Example: 3 days left becomes
+ * 7 days left, not 10. If more than 7 days remain, the expiry does not shrink.
  *
- * A referral is successful only when BOTH happen:
- * 1. the referred person installs ReAwake and enters the code; and
- * 2. that person finishes their first real alarm mission.
+ * A referral is successful only when the referred user installs, enters the
+ * code, and finishes their first real alarm mission. The server decides this.
+ * The client only displays the result. It never grants Pro.
  *
- * Each successful referral earns 1 week (7 days) of Pro.
- *
- * TODO(owner): the server must store the two events and apply the reward.
- * Anti-abuse checks for the server:
+ * TODO(owner): deploy the `referral-qualify` Edge Function.
+ * Contract: POST /functions/v1/referral-qualify
+ *   body: { code: string }
+ *   result: { ok, status: "pending"|"qualified"|"rejected", message }
+ * The function must:
  * - block self-referral by account, device and phone number;
- * - block a reinstall from claiming a second welcome reward;
- * - limit one reward per referred account;
- * - reject a referral when the first mission was before the code entry;
- * - expire pending rewards (for example after 30 days);
- * - revoke rewards from a banned or refunded account.
+ * - block reinstall farming and more than one code per account;
+ * - require the first mission after the code entry;
+ * - set profiles.referred_by and the referrals row;
+ * - extend the referrer's entitlement to max(current_expiry, now + 7 days).
  */
 export const REFERRAL_REWARD_DAYS = 7;
 
@@ -25,6 +32,7 @@ export interface ReferralRecord {
   code: string;
   joinedAt: number;
   firstMissionAt: number | null;
+  status: "pending" | "qualified" | "rejected";
 }
 
 export interface ReferralSummary {
@@ -32,7 +40,7 @@ export interface ReferralSummary {
   link: string;
   joined: number;
   pending: number;
-  earnedWeeks: number;
+  qualified: number;
   rewardExpiresAt: number | null;
   records: ReferralRecord[];
   source: "local" | "server";
@@ -44,7 +52,7 @@ export interface ReferralService {
   recordReferral(code: string): Promise<{ ok: boolean; message: string }>;
 }
 
-const KEY = "reawake.referral.v1";
+const KEY = "rewakey.referral.v1";
 
 function codeFrom(seed: string): string {
   let hash = 0;
@@ -54,16 +62,23 @@ function codeFrom(seed: string): string {
   return `RAW${hash.toString(36).toUpperCase().padStart(4, "0").slice(-4)}`;
 }
 
-function emptySummary(code: string): ReferralSummary {
+function shareLink(code: string): string {
+  if (REFERRAL_BASE_URL) {
+    return `${REFERRAL_BASE_URL.replace(/\/$/, "")}/${encodeURIComponent(code)}`;
+  }
+  return `rewakey://referral?code=${encodeURIComponent(code)}`;
+}
+
+function emptySummary(code: string, source: "local" | "server"): ReferralSummary {
   return {
     code,
-    link: `reawake://referral?code=${encodeURIComponent(code)}`,
+    link: shareLink(code),
     joined: 0,
     pending: 0,
-    earnedWeeks: 0,
+    qualified: 0,
     rewardExpiresAt: null,
     records: [],
-    source: "local",
+    source,
   };
 }
 
@@ -77,35 +92,94 @@ export const localReferralService: ReferralService = {
         const parsed = JSON.parse(saved) as { code?: string };
         if (parsed.code) stable = parsed.code;
       }
-      if (!stable) {
-        stable = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      }
+      if (!stable) stable = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const code = stable.startsWith("RAW") ? stable : codeFrom(stable);
       if (!saved) await AsyncStorage.setItem(KEY, JSON.stringify({ code, records: [] }));
-      const summary = emptySummary(code);
-      // No fake referrals. A real local record is shown only after it exists.
-      return summary;
+      return emptySummary(code, "local");
     } catch {
-      return emptySummary(codeFrom(account?.email ?? "local"));
+      return emptySummary(codeFrom(account?.email ?? "local"), "local");
     }
   },
   recordReferral: async (raw) => {
     const code = raw.trim().toUpperCase();
-    if (!/^RAW[A-Z0-9]{4}$/.test(code)) {
-      return { ok: false, message: "Enter a valid ReAwake code." };
+    if (!/^[A-Z0-9]{4,20}$/.test(code)) {
+      return { ok: false, message: "Enter a valid ReWakey code." };
     }
     return {
-      ok: true,
-      message: "Code saved locally. Rewards need the referral server.",
+      ok: false,
+      message: "Sign in to claim a referral code. Guest codes stay on this phone.",
     };
   },
 };
 
-export function referralService(): ReferralService {
-  return localReferralService;
+export function supabaseReferralService(): ReferralService {
+  return {
+    id: "server",
+    getSummary: async (account) => {
+      if (!supabase || !account?.id) return emptySummary("", "server");
+      const profile = await fetchProfile(account.id);
+      const code = profile?.referral_code || account.referralCode || "";
+      const { data, error } = await supabase
+        .from("referrals")
+        .select("*")
+        .eq("referrer_id", account.id);
+      if (error) return emptySummary(code, "server");
+      const rows = (data ?? []) as Record<string, unknown>[];
+      const records: ReferralRecord[] = rows.map((row) => {
+        const status =
+          row.status === "qualified" || row.status === "rewarded"
+            ? "qualified"
+            : row.status === "rejected"
+              ? "rejected"
+              : "pending";
+        return {
+          code,
+          joinedAt: Date.parse(String(row.created_at ?? row.joined_at ?? "")) || Date.now(),
+          firstMissionAt: row.qualified_at ? Date.parse(String(row.qualified_at)) : null,
+          status,
+        };
+      });
+      return {
+        code,
+        link: shareLink(code),
+        joined: records.length,
+        pending: records.filter((row) => row.status === "pending").length,
+        qualified: records.filter((row) => row.status === "qualified").length,
+        rewardExpiresAt: null,
+        records,
+        source: "server",
+      };
+    },
+    recordReferral: async (raw) => {
+      if (!supabase) return { ok: false, message: "Referrals are not connected in this build." };
+      const code = raw.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,20}$/.test(code)) {
+        return { ok: false, message: "Enter a valid ReWakey code." };
+      }
+      const { data: userData } = await supabase.auth.getUser();
+      const id = userData.user?.id;
+      if (!id) return { ok: false, message: "Sign in before you claim a code." };
+      const { error } = await supabase
+        .from("profiles")
+        .update({ referred_by: code })
+        .eq("id", id)
+        .is("referred_by", null);
+      if (error) {
+        return {
+          ok: false,
+          message: "Could not save the code. The referral-qualify function must claim it on the server.",
+        };
+      }
+      return { ok: true, message: "Code saved. The reward is added after your first alarm." };
+    },
+  };
 }
 
-/** Share text uses the app scheme now; the public URL is a TODO for the owner. */
+export function referralService(account: Account | null): ReferralService {
+  return account?.id && supabase ? supabaseReferralService() : localReferralService;
+}
+
+/** Share text. A public https link is best; the app scheme is the fallback. */
 export function referralShareText(code: string): string {
-  return `Join me on ReAwake and wake up with missions. My code: ${code}`;
+  return `Join me on ReWakey and wake up with missions. My code: ${code}\n${shareLink(code)}`;
 }

@@ -29,13 +29,20 @@ export function normalizeEntitlement(raw: unknown): Entitlement {
     code: typeof value.code === "string" ? value.code : undefined,
     planId: typeof value.planId === "string" ? value.planId : undefined,
     at: typeof value.at === "number" ? value.at : undefined,
+    expiresAt: typeof value.expiresAt === "number" ? value.expiresAt : undefined,
   };
+}
+
+/** A cached Pro row stops working as soon as its expiry has passed. */
+export function isEntitlementActive(entitlement: Entitlement, now = Date.now()): boolean {
+  if (entitlement.source === "free") return false;
+  return entitlement.expiresAt === undefined || entitlement.expiresAt > now;
 }
 
 /** Read the entitlement from a settings block, including an old `pro` save. */
 export function entitlementOf(settings: Pick<Settings, "entitlement" | "pro">): Entitlement {
   if (settings.entitlement && settings.entitlement.source !== "free") {
-    return settings.entitlement;
+    return isEntitlementActive(settings.entitlement) ? settings.entitlement : FREE_ENTITLEMENT;
   }
   // An old save only had a boolean. It was a test unlock, never a purchase.
   if (settings.pro === true) {
@@ -44,6 +51,7 @@ export function entitlementOf(settings: Pick<Settings, "entitlement" | "pro">): 
   return FREE_ENTITLEMENT;
 }
 
+
 export function isProSettings(settings: Pick<Settings, "entitlement" | "pro">): boolean {
   return entitlementOf(settings).source !== "free";
 }
@@ -51,7 +59,7 @@ export function isProSettings(settings: Pick<Settings, "entitlement" | "pro">): 
 /** The settings patch that applies an entitlement. One write, one truth. */
 export function withEntitlement(entitlement: Entitlement): Partial<Settings> {
   const clean = normalizeEntitlement(entitlement);
-  return { entitlement: clean, pro: clean.source !== "free" };
+  return { entitlement: clean, pro: isEntitlementActive(clean) };
 }
 
 export function testEntitlement(): Entitlement {

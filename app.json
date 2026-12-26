@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ReAwake",
-    "slug": "reawake",
+    "name": "ReWakey",
+    "slug": "rewakey",
     "version": "2.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "reawake",
+    "scheme": "rewakey",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.redevelops.reawake",
+      "bundleIdentifier": "com.redevelops.rewakey",
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -23,7 +23,7 @@
       }
     },
     "android": {
-      "package": "com.redevelops.reawake",
+      "package": "com.redevelops.rewakey",
       "versionCode": 15,
       "permissions": [
         "VIBRATE",
@@ -67,9 +67,13 @@
           ]
         }
       ],
-      "./plugins/withAlarmActivity"
+      "./plugins/withAlarmActivity",
+      "expo-web-browser"
     ],
     "extra": {
+      "supabaseUrl": "https://tmwnmlrisaqylkszfgrd.supabase.co",
+      "supabaseAnonKey": "",
+      "referralBaseUrl": "",
       "buildChannel": "test",
       "eas": {
         "projectId": "4cb07db3-7680-47c9-a6f9-6d1731e345c1"

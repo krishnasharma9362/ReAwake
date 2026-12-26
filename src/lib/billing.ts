@@ -1,5 +1,5 @@
 /**
- * Billing interface for ReAwake Pro.
+ * Billing interface for ReWakey Pro.
  *
  * The UI flow is complete: plan choice, consent, purchase call, restore call.
  * The Google Play provider is intentionally not connected. It never pretends a
@@ -7,7 +7,7 @@
  *
  * TODO(owner): wire Google Play Billing and a verification server:
  * 1. add a Play Billing library and call it from `googlePlayProvider`;
- * 2. create `reawake_pro_monthly` and `reawake_pro_annual` in Play Console;
+ * 2. create `rewakey_pro_monthly` and `rewakey_pro_annual` in Play Console;
  * 3. set VERIFY_URL to a server that verifies the purchase token;
  * 4. set buildChannel to "production".
  */
@@ -36,17 +36,17 @@ export interface ProPlan {
 export const PRO_PLANS: ProPlan[] = [
   {
     id: "monthly",
-    productId: "reawake_pro_monthly",
+    productId: "rewakey_pro_monthly",
     name: "Monthly",
     priceLabel: "₹149 / month",
     period: "1 month",
     recurring: true,
-    trialDays: 0,
-    blurb: "Flexible. Cancel in Google Play.",
+    trialDays: 2,
+    blurb: "2-day free trial, then ₹149/month. Cancel in Google Play.",
   },
   {
     id: "annual",
-    productId: "reawake_pro_annual",
+    productId: "rewakey_pro_annual",
     name: "Yearly",
     priceLabel: "₹1,299 / year",
     perMonthLabel: "₹108 / month",
@@ -98,7 +98,7 @@ export type PurchaseOutcome =
 
 const MISSING = [
   "A Play Billing library in the Android build",
-  "Play Console products reawake_pro_monthly and reawake_pro_annual",
+  "Play Console products rewakey_pro_monthly and rewakey_pro_annual",
   "A licence test account for test purchases",
   "A purchase verification endpoint (VERIFY_URL)",
 ];
@@ -133,6 +133,8 @@ export function planById(id: BillingPlanId): ProPlan {
 
 export const PURCHASE_TERMS: string[] = [
   "Google Play charges the payment after checkout.",
+  "Monthly has a 2-day free trial. Google Play charges ₹149 after the trial.",
+  "Yearly has no free trial. Google Play charges ₹1,299 at checkout.",
   "A subscription renews until you cancel in Google Play.",
   "Cancel at least 24 hours before the period ends.",
   "Pro is a digital feature for this store account.",

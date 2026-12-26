@@ -1,6 +1,6 @@
 ---
 title: Refund & Cancellation Policy
-version: 0.1-draft
+version: 0.2-draft
 updated: 2026-12-26
 ---
 
@@ -10,24 +10,24 @@ updated: 2026-12-26
 
 ## 1. Store purchases
 
-TODO: State that Google Play processes ReAwake Pro payments and that Google Play's refund rules apply.
+Google Play processes ReWakey Pro payments. Google Play's refund and cancellation rules apply. ReDevelops does not receive card details. Contact: support.codeado@gmail.com.
 
 ## 2. Monthly plan
 
-TODO: Explain cancellation timing, access until the end of the paid period and how to cancel in Google Play.
+₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial. Cancel in Google Play. Access normally continues until the end of the paid period. TODO: lawyer to confirm the exact access end and trial-cancel wording.
 
 ## 3. Yearly plan
 
-TODO: Explain the yearly period, renewal and the same store cancellation path.
+₹1,299 per year, no free trial. ₹149 × 12 = ₹1,788, so the yearly plan saves ₹489. Cancel in Google Play. TODO: lawyer to confirm renewal and access-end wording.
 
 ## 4. Refund requests
 
-TODO: Give the support contact and the steps for a refund request. Do not promise a refund outside the store rules.
+Use the Google Play refund path first. If Google Play cannot help, write to support.codeado@gmail.com with the order id and the reason. Do not promise a refund outside the store rules. TODO: add the response time.
 
 ## 5. Failed or reversed payments
 
-TODO: Explain what happens to Pro access when a payment fails, is reversed or is charged back.
+If a payment fails, is reversed or is charged back, Pro may stop when the server entitlement expires. TODO: add the exact process and appeal path.
 
 ## 6. Contact
 
-TODO: Add the billing support contact.
+support.codeado@gmail.com

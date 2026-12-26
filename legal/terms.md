@@ -1,6 +1,6 @@
 ---
 title: Terms & Conditions
-version: 0.1-draft
+version: 0.2-draft
 updated: 2026-12-26
 ---
 
@@ -8,38 +8,44 @@ updated: 2026-12-26
 
 **DRAFT — TODO: owner/lawyer must replace this text before release.**
 
-## 1. About ReAwake
+## 1. About ReWakey
 
-TODO: State the legal entity, address, contact email and the date these terms take effect.
+ReWakey is operated by ReDevelops, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. TODO: add the effective date and any registered address or registration number.
 
 ## 2. Account and guest use
 
-TODO: Explain that an account is optional, guest data stays on the phone, and what happens when an account is added.
+An account is optional. Alarms, missions and the focus timer work without an account or a network. Guest data stays on the phone. A signed-in user sends wake events, profile data and Pro status to the ReWakey server. Signing out keeps local alarms. TODO: lawyer to confirm the lawful basis and retention wording.
 
 ## 3. Alarms are a tool, not a promise
 
-TODO: Keep an honest warning that a phone, Android, battery or permission failure can delay or stop an alarm. Do not promise a guaranteed wake-up.
+A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up. TODO: keep this warning in final text.
 
-## 4. ReAwake Pro
+## 4. ReWakey Pro
 
-TODO: Describe the monthly and yearly plans, renewal, cancellation, price display and the store that charges the payment.
+Monthly: ₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial.
+Yearly: ₹1,299 per year, no free trial. ₹149 × 12 = ₹1,788, so the yearly plan saves ₹489.
+A subscription renews until cancelled in Google Play. TODO: add tax, price-change and store-rule text.
 
 ## 5. Refunds
 
-TODO: Link the Refund and Cancellation Policy and state which store rules apply.
+The Refund and Cancellation Policy applies. Google Play handles payment and refund rules. TODO: link the policy in the release build.
 
-## 6. Acceptable use
+## 6. Promo codes and referrals
 
-TODO: List prohibited use, including abuse of referrals, promo codes and other users.
+Promo codes are 7-day or 30-day codes. They are checked on the server, have limits and may expire. A referral tops up remaining Pro to 7 days from the qualification time; it is not an extra 7 days. Abuse, self-referral and reinstall farming are not allowed. TODO: lawyer to add remedy and termination text.
 
-## 7. Content and audio
+## 7. Acceptable use
+
+Do not abuse referrals, promo codes, the leaderboard or other users. Do not attempt to bypass Pro checks or server rules. TODO: add suspension and termination text.
+
+## 8. Content and audio
 
 TODO: State who owns the bundled sounds, missions and artwork, and the rules for files the user adds.
 
-## 8. Privacy
+## 9. Privacy
 
-TODO: Link the Privacy Policy and name the data controller.
+See the Privacy Policy. ReDevelops is the data controller. TODO: add the privacy contact and response time.
 
-## 9. Changes and contact
+## 10. Changes and contact
 
-TODO: Explain how changes are notified and give the support contact.
+TODO: Explain how changes are notified. Contact support.codeado@gmail.com.
