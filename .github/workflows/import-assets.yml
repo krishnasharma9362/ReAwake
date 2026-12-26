@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat .github/import-assets/part-00.b64 .github/import-assets/part-01.b64 .github/import-assets/part-00.b64 | base64 -d > /tmp/reawake-assets.zip
+          cat .github/import-assets/part-00.b64 | base64 -d > /tmp/reawake-assets.zip
           echo "3c69b57c789dee792d71b1860b14271431ad46a4aaa1834a38cb011e40189972  /tmp/reawake-assets.zip" | sha256sum -c -
           unzip -tq /tmp/reawake-assets.zip
           if unzip -Z1 /tmp/reawake-assets.zip | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
