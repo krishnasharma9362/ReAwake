@@ -1,0 +1,101 @@
+import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Button, Card, Label } from "../components/ui";
+import { SUPPORT_EMAIL } from "./HelpScreen";
+import { useTheme } from "../theme";
+import { APP_VERSION } from "../lib/version";
+
+const STORY: { title: string; body: string }[] = [
+  {
+    title: "The morning that started it",
+    body: "ReAwake began with one simple problem: the alarm rang, and the hand found Snooze without waking the mind. Five minutes later the same thing. The morning was gone before it started.",
+  },
+  {
+    title: "A small task beats a big button",
+    body: "An alarm should not stop because a finger touched the screen. It should stop when the brain is on. So every ReAwake alarm ends with a short mission: a sum, a pattern, a shake, a walk, a shout. Small effort, real wake-up.",
+  },
+  {
+    title: "Mornings are made the night before",
+    body: "The timetable, the focus timer and the music are all part of the same idea. A calm plan at night makes an easy morning. ReAwake keeps the plan, the sound and the first task in one place.",
+  },
+  {
+    title: "What we will not do",
+    body: "No ads. No noisy streaks that shame you. No data leaving your phone in this build. ReAwake is a quiet tool that helps you get up and start.",
+  },
+];
+
+export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const theme = useTheme();
+
+  const review = () => {
+    const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+      "My ReAwake Alarm review",
+    )}&body=${encodeURIComponent("What I think of ReAwake Alarm:\n\n")}`;
+    Linking.openURL(url).catch(() => undefined);
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: 18,
+            paddingVertical: 12,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.colors.border,
+          }}
+        >
+          <View>
+            <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>About ReAwake</Text>
+            <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
+              Why this app exists.
+            </Text>
+          </View>
+          <Pressable onPress={onClose} hitSlop={12}>
+            <Text style={{ color: theme.colors.muted, fontSize: 24, lineHeight: 26 }}>×</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
+          <Card style={{ gap: 6 }}>
+            <Label>Our motive</Label>
+            <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "800", lineHeight: 23 }}>
+              Help people own the first hour of the day.
+            </Text>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
+              ReAwake Alarm is built for students and early workers who want to wake up, not
+              just switch off a sound. One alarm, one small mission, one honest morning report.
+            </Text>
+          </Card>
+
+          {STORY.map((part) => (
+            <View key={part.title} style={{ gap: 4 }}>
+              <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
+                {part.title}
+              </Text>
+              <Text style={{ color: theme.colors.textSoft, fontSize: 12.5, lineHeight: 19 }}>
+                {part.body}
+              </Text>
+            </View>
+          ))}
+
+          <Card style={{ gap: 8, marginTop: 6 }}>
+            <Label>Write a review</Label>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
+              Your words help the next person find the app. Send a short review to our inbox and
+              we will read it.
+            </Text>
+            <Button title="Write a review" onPress={review} />
+          </Card>
+
+          <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 6 }}>
+            ReAwake Alarm · {APP_VERSION} · Made in India
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
