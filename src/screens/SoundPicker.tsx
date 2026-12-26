@@ -353,7 +353,7 @@ export function SoundPicker({
               }}
             >
               <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-                🔒 {lockedItem.name} needs ReAwake Pro
+                🔒 {lockedItem.name} needs ReWakey Pro
               </Text>
               <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
                 This track is not selected and has not started. Three sounds in each category stay
@@ -492,7 +492,7 @@ export function SoundPicker({
           ) : shelf === "featured" ? (
             <View>
               <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18, marginBottom: 6 }}>
-                A curated pack of sounds made for ReAwake. It is not a live chart and no network is
+                A curated pack of sounds made for ReWakey. It is not a live chart and no network is
                 needed. Every sound is original and ships inside the app. Locked tracks show a PRO
                 badge and explain the upgrade before anything is selected.
               </Text>
@@ -535,7 +535,7 @@ export function SoundPicker({
               <Divider />
               <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
                 One sound is used for this alarm. It is saved with the alarm and stays after a
-                restart. All sounds are generated for ReAwake or come from your phone.
+                restart. All sounds are generated for ReWakey or come from your phone.
               </Text>
             </View>
           )}

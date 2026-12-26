@@ -515,8 +515,8 @@ export function DiagnosticsPage({
         </Text>
         <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
           A force-stop in Android settings puts the app in a stopped state. Android cancels its
-          alarms and blocks a restart until you open the app again. ReAwake restores every alarm
-          when you open it. No app can stop a power-off or an uninstall, and ReAwake does not
+          alarms and blocks a restart until you open the app again. ReWakey restores every alarm
+          when you open it. No app can stop a power-off or an uninstall, and ReWakey does not
           claim to.
         </Text>
       </Card>

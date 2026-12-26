@@ -127,7 +127,7 @@ export function ProModal({
         >
           <View style={{ flex: 1 }}>
             <Text style={{ color: theme.colors.accent, letterSpacing: 2.2, fontWeight: "900", fontSize: 10 }}>
-              REAWAKE PRO
+              REWAKEY PRO
             </Text>
             <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: "900", marginTop: 1 }}>
               {pro ? "Pro is on" : "Wake up stronger"}
@@ -249,6 +249,11 @@ export function ProModal({
                   <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: "900" }}>
                     {item.priceLabel}
                   </Text>
+                  {item.trialDays > 0 ? (
+                    <Text style={{ color: theme.colors.accent, fontSize: 10, fontWeight: "800" }}>
+                      {item.trialDays}-day free trial
+                    </Text>
+                  ) : null}
                   {item.perMonthLabel ? (
                     <Text style={{ color: theme.colors.accent, fontSize: 10, fontWeight: "800" }}>
                       {item.perMonthLabel}
@@ -271,6 +276,7 @@ export function ProModal({
               {plan.id === "annual"
                 ? `₹149 × 12 = ₹1,788; you pay ₹1,299. ${plan.blurb}`
                 : plan.blurb}{" "}
+              {plan.id === "monthly" ? "Google Play charges ₹149 after 2 days. " : "No free trial on yearly. "}
               {PREVIEW_PRICE_LABEL}.
             </Text>
             <Text style={{ color: theme.colors.muted, fontSize: 9.5 }}>
@@ -423,7 +429,7 @@ export function ProModal({
           ) : null}
 
           <Text style={{ color: theme.colors.muted, fontSize: 9.5, lineHeight: 14, textAlign: "center" }}>
-            {LEGACY_LIFETIME_NOTE} No card details are collected by ReAwake.
+            {LEGACY_LIFETIME_NOTE} No card details are collected by ReWakey.
           </Text>
         </ScrollView>
       </View>

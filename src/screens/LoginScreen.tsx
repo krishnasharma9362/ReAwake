@@ -1,17 +1,25 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../components/ui";
-import { LegalScreen, type LegalDocId } from "./LegalScreen";
+import { SUPPORT_EMAIL } from "../config";
+import { note } from "../lib/feedback";
 import { authService, type AuthProvider } from "../services/auth";
 import { useTheme } from "../theme";
 import type { Account } from "../types";
+import { LegalScreen, type LegalDocId } from "./LegalScreen";
 
 /**
- * Sign-in is optional. The alarm never needs an account or a network.
- * Google and Apple use a local preview service until the owner wires Supabase.
- * Email and phone OTP are not implemented.
+ * Sign-in is optional. Google is the only real provider.
+ * Email and phone OTP are disabled with a clear badge. Guest mode always works.
  */
 export function LoginScreen({
   acceptedTerms,
@@ -22,14 +30,15 @@ export function LoginScreen({
 }: {
   acceptedTerms: boolean;
   onAcceptTerms: (value: boolean) => void;
-  onSignedIn: (account: Account) => void;
+  onSignedIn: (account: Account, referralCode?: string) => void;
   onGuest: () => void;
   onClose?: () => void;
 }) {
   const theme = useTheme();
-  const [busy, setBusy] = useState<AuthProvider | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [referralCode, setReferralCode] = useState("");
   const [legal, setLegal] = useState<LegalDocId | null>(null);
   const service = authService();
 
@@ -40,41 +49,22 @@ export function LoginScreen({
     }
     setError(null);
     setNotice(null);
-    setBusy(provider);
+    setBusy(true);
     const result = await service.signInWith(provider);
-    setBusy(null);
+    setBusy(false);
     if (result.status === "success" && result.account) {
-      onSignedIn(result.account);
+      if (referralCode.trim()) {
+        note("Referral code saved", "It is applied after your first alarm.");
+      }
+      onSignedIn(result.account, referralCode.trim() || undefined);
+      return;
+    }
+    if (result.status === "cancelled") {
+      setNotice(result.message);
       return;
     }
     setNotice(result.message);
   };
-
-  const social = (provider: AuthProvider, label: string, icon: string, color: string) => (
-    <Pressable
-      onPress={() => void signIn(provider)}
-      disabled={busy !== null}
-      accessibilityLabel={label}
-      style={{
-        backgroundColor: theme.colors.surface,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        paddingVertical: 13,
-        paddingHorizontal: 14,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 11,
-        opacity: busy && busy !== provider ? 0.55 : 1,
-      }}
-    >
-      <Text style={{ fontSize: 17, width: 22, color, fontWeight: "900" }}>{icon}</Text>
-      <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 13.5, flex: 1 }}>
-        {label}
-      </Text>
-      {busy === provider ? <ActivityIndicator color={theme.colors.accent} /> : <Text style={{ color: theme.colors.muted }}>›</Text>}
-    </Pressable>
-  );
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
@@ -90,7 +80,7 @@ export function LoginScreen({
         >
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
             <Text style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 2.6, fontWeight: "900", flex: 1 }}>
-              REAWAKE
+              REWAKEY
             </Text>
             {onClose ? (
               <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close sign-in">
@@ -109,13 +99,72 @@ export function LoginScreen({
           </View>
 
           <View style={{ gap: 8, marginTop: 10 }}>
-            {social("google", "Continue with Google", "G", "#4285F4")}
-            {social("apple", "Continue with Apple", "", theme.colors.text)}
+            <Pressable
+              onPress={() => void signIn("google")}
+              disabled={busy}
+              accessibilityLabel="Continue with Google"
+              style={{
+                backgroundColor: theme.colors.surface,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+                paddingVertical: 13,
+                paddingHorizontal: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 11,
+                opacity: busy ? 0.7 : 1,
+              }}
+            >
+              <Text style={{ fontSize: 17, width: 22, color: "#4285F4", fontWeight: "900" }}>G</Text>
+              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 13.5, flex: 1 }}>
+                Continue with Google
+              </Text>
+              {busy ? <ActivityIndicator color={theme.colors.accent} /> : <Text style={{ color: theme.colors.muted }}>›</Text>}
+            </Pressable>
+            {service.configured ? (
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+                Uses your Google account. No password is stored by ReWakey.
+              </Text>
+            ) : (
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+                Google sign-in is not configured in this build. Guest mode is fully open.
+              </Text>
+            )}
           </View>
 
           <View style={{ gap: 8, marginTop: 2 }}>
             <LockedRow icon="✉️" title="Continue with Email" />
             <LockedRow icon="📱" title="Continue with Phone" />
+          </View>
+
+          <View style={{ gap: 5, marginTop: 4 }}>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 11, fontWeight: "700" }}>
+              Referral code (optional)
+            </Text>
+            <TextInput
+              value={referralCode}
+              onChangeText={setReferralCode}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={20}
+              placeholder="Enter a friend's code"
+              placeholderTextColor={theme.colors.muted}
+              accessibilityLabel="Referral code"
+              style={{
+                color: theme.colors.text,
+                backgroundColor: theme.colors.surfaceAlt,
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+                paddingHorizontal: 11,
+                paddingVertical: 9,
+                fontSize: 13,
+              }}
+            />
+            <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
+              Applied after your first alarm. One code per account.
+            </Text>
           </View>
 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginVertical: 4 }}>
@@ -166,8 +215,8 @@ export function LoginScreen({
           </Pressable>
 
           <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15, marginTop: "auto" }}>
-            Google and Apple are local previews in this build, not real accounts. No password, OTP
-            or token is sent. Guest data stays on this phone.
+            Guest data stays on this phone. Signed-in wake events go to the ReWakey leaderboard.
+            Need help? {SUPPORT_EMAIL}
           </Text>
         </ScrollView>
       </SafeAreaView>

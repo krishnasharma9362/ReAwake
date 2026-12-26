@@ -10,7 +10,7 @@ export const TERMS: { title: string; body: string }[] = [
   {
     title: "1. About this app",
     body:
-      "ReAwake Alarm is an alarm and focus timer app. It runs on your phone and stores your alarms, timetable and settings on that phone. These terms are a plain draft. They are not legal advice.",
+      "ReWakey Alarm is an alarm and focus timer app. It runs on your phone and stores your alarms, timetable and settings on that phone. These terms are a plain draft. They are not legal advice.",
   },
   {
     title: "2. Your account",
@@ -20,7 +20,7 @@ export const TERMS: { title: string; body: string }[] = [
   {
     title: "3. Alarms are a tool, not a promise",
     body:
-      "An alarm can fail. The phone can be off, in silent mode, out of battery, or the system can block a reminder. Do not use ReAwake Alarm as the only alarm for something you cannot miss, such as a flight or medicine.",
+      "An alarm can fail. The phone can be off, in silent mode, out of battery, or the system can block a reminder. Do not use ReWakey Alarm as the only alarm for something you cannot miss, such as a flight or medicine.",
   },
   {
     title: "4. Pro plans",
@@ -40,7 +40,7 @@ export const TERMS: { title: string; body: string }[] = [
   {
     title: "7. Music and sounds",
     body:
-      "The bundled sounds and music are made for ReAwake Alarm and may only be used inside the app. A sound you add from your phone stays your responsibility.",
+      "The bundled sounds and music are made for ReWakey Alarm and may only be used inside the app. A sound you add from your phone stays your responsibility.",
   },
   {
     title: "8. Privacy",
@@ -54,7 +54,7 @@ export const TERMS: { title: string; body: string }[] = [
   },
   {
     title: "10. Contact",
-    body: "Questions about these terms: support@reawake.app",
+    body: "Questions about these terms: support.codeado@gmail.com",
   },
 ];
 

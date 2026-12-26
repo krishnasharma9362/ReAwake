@@ -252,7 +252,7 @@ export function SleepScreen({
               }}
             >
               <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>
-                🔒 {lockedName} needs ReAwake Pro
+                🔒 {lockedName} needs ReWakey Pro
               </Text>
               <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
                 Nothing was selected or started. Three free tracks in each category stay open, and
@@ -322,7 +322,7 @@ export function SleepScreen({
           })}
           <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15 }}>
             {selectedLocked
-              ? "This saved track needs ReAwake Pro, so it stays silent. Pick a free track to start."
+              ? "This saved track needs ReWakey Pro, so it stays silent. Pick a free track to start."
               : "Every track plays from a bundled file. No internet is needed, and no two tracks share a file."}
           </Text>
         </Card>

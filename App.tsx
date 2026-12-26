@@ -58,6 +58,12 @@ import { pickSurpriseMission } from "./src/lib/surprise";
 import { isMissionId } from "./src/missions/catalog";
 import { effectiveTheme, isPro } from "./src/lib/premium";
 import { withEntitlement } from "./src/lib/entitlements";
+import { SUPABASE_CONFIGURED } from "./src/config";
+import { startSupabaseAutoRefresh } from "./src/lib/supabase";
+import { authService, completeOAuthCallback } from "./src/services/auth";
+import { deleteAccount } from "./src/services/account";
+import { fetchMyEntitlement, submitWakeEvent } from "./src/services/backend";
+import { referralService } from "./src/services/referral";
 import {
   focusLengthMs,
   longBreakMs,
@@ -66,6 +72,7 @@ import {
 } from "./src/lib/pomodoro";
 import { alarmTime, fireKey, id, nextOccurrence } from "./src/lib/time";
 import type {
+  Account,
   Alarm,
   MissionId,
   RingPayload,
@@ -168,6 +175,92 @@ function Shell() {
   const lastSurprise = useRef<MissionId | undefined>(undefined);
   // A stable handler, so the breathing timer is not restarted on each tick.
   const handleBreathDone = useCallback(() => recordBreath(), [recordBreath]);
+
+  /** Keep local alarms and settings when a guest signs in. */
+  const applySignedIn = useCallback(
+    (account: Account, referralCode?: string) => {
+      setAccount(account);
+      setGuest(false);
+      setAcceptedTerms(true);
+      setLoginOpen(false);
+      if (referralCode) {
+        void referralService(account)
+          .recordReferral(referralCode)
+          .then((result) => setNotice(result.message))
+          .catch(() => undefined);
+      }
+    },
+    [setAccount, setGuest, setAcceptedTerms],
+  );
+
+  // Restore a saved Supabase session, then follow later sign-in/sign-out events.
+  useEffect(() => {
+    if (!ready || !SUPABASE_CONFIGURED) return;
+    let live = true;
+    const stop = startSupabaseAutoRefresh();
+    const service = authService();
+    const unsubscribe = service.onAccountChange((account, event) => {
+      if (!live) return;
+      if (account) {
+        setAccount(account);
+        setGuest(false);
+        return;
+      }
+      if (event === "signed_out") {
+        setAccount(null);
+        setGuest(true);
+      }
+    });
+    service
+      .currentAccount()
+      .then((account) => {
+        if (live && account) {
+          setAccount(account);
+          setGuest(false);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      unsubscribe();
+      stop();
+    };
+  }, [ready, setAccount, setGuest]);
+
+  // The browser normally returns the session. A cold-start deep link does too.
+  useEffect(() => {
+    if (!ready || !SUPABASE_CONFIGURED) return;
+    let live = true;
+    const handle = (url: string | null) => {
+      if (!url || !url.includes("auth/callback")) return;
+      void completeOAuthCallback(url).then((account) => {
+        if (live && account) applySignedIn(account);
+      });
+    };
+    const sub = Linking.addEventListener("url", (event) => handle(event.url ?? null));
+    Linking.getInitialURL()
+      .then((url) => handle(url ?? null))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, [ready, applySignedIn]);
+
+  // Read the server entitlement. On a network error, keep the cached expiry.
+  useEffect(() => {
+    if (!state.account?.id || !SUPABASE_CONFIGURED) return;
+    let live = true;
+    fetchMyEntitlement()
+      .then((entitlement) => {
+        if (!live || entitlement === undefined) return;
+        setSettings(withEntitlement(entitlement ?? { source: "free" }));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [state.account?.id, setSettings]);
 
   const activeCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
   const checkId = activeCheck?.id;
@@ -459,10 +552,18 @@ function Shell() {
     // Only an alarm counts as a wake-up. A finished timer must not raise the
     // streak or the wake-up count.
     if (ring.kind === "alarm") {
-      addWakeLog(ring.missions, {
-        snoozes: ring.snoozes ?? snoozeUsed,
-        missionSeconds,
-      });
+      const snoozes = ring.snoozes ?? snoozeUsed;
+      addWakeLog(ring.missions, { snoozes, missionSeconds });
+      // Signed-in users also send the raw event for the server leaderboard.
+      // The alarm never waits for this network call.
+      if (state.account?.id) {
+        void submitWakeEvent({
+          alarmId: ring.alarmId,
+          missions: ring.missions,
+          snoozes,
+          missionSeconds,
+        }).catch(() => undefined);
+      }
     }
     if (ring.alarmId && ring.once) {
       setAlarms((list) =>
@@ -528,14 +629,14 @@ function Shell() {
     return () => sub.remove();
   }, [ready, state.alarms, state.settings.surpriseMissions]);
 
-  // The alarm notification opens reawake://alarm/<id>. This puts the ring
+  // The alarm notification opens rewakey://alarm/<id>. This puts the ring
   // screen in front at once, without waiting for the three-second poll.
   useEffect(() => {
     if (!ready) return;
     let live = true;
     const openUrl = (url: string | null) => {
       if (!url || !live) return;
-      const match = url.match(/reawake:\/\/alarm\/([^/?#]+)/);
+      const match = url.match(/rewakey:\/\/alarm\/([^/?#]+)/);
       if (!match) return;
       const alarmId = decodeURIComponent(match[1]);
       const alarm = state.alarms.find((item) => item.id === alarmId);
@@ -657,7 +758,7 @@ function Shell() {
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.bg }}>
         <ActivityIndicator color={theme.colors.accent} />
         <Text style={{ color: theme.colors.muted, marginTop: 12, fontSize: 13 }}>
-          Waking up ReAwake…
+          Waking up ReWakey…
         </Text>
       </View>
     );
@@ -695,12 +796,7 @@ function Shell() {
         <LoginScreen
           acceptedTerms={state.acceptedTerms}
           onAcceptTerms={setAcceptedTerms}
-          onSignedIn={(account) => {
-            setAccount(account);
-            setGuest(false);
-            setAcceptedTerms(true);
-            setLoginOpen(false);
-          }}
+          onSignedIn={applySignedIn}
           onGuest={() => {
             setGuest(true);
             setLoginOpen(false);
@@ -718,11 +814,7 @@ function Shell() {
         <LoginScreen
           acceptedTerms={state.acceptedTerms}
           onAcceptTerms={setAcceptedTerms}
-          onSignedIn={(account) => {
-            setAccount(account);
-            setGuest(false);
-            setAcceptedTerms(true);
-          }}
+          onSignedIn={applySignedIn}
           onGuest={() => setGuest(true)}
         />
       </ThemeContext.Provider>
@@ -911,6 +1003,7 @@ function Shell() {
               focusLog={state.focusLog}
               progress={state.progress}
               accountName={state.account?.name ?? "Guest"}
+              account={state.account}
             />
           ) : (
             <SettingsScreen
@@ -925,13 +1018,30 @@ function Shell() {
               onSettings={setSettings}
               onUpgrade={() => setProOpen(true)}
               onSignOut={() => {
+                void authService().signOut();
                 setAccount(null);
                 setGuest(true);
               }}
               onSignIn={() => setLoginOpen(true)}
-              onRename={(name) =>
-                setAccount(state.account ? { ...state.account, name } : null)
-              }
+              onRename={(name) => {
+                if (!state.account) return;
+                const next = { ...state.account, name };
+                setAccount(next);
+                if (next.id) {
+                  void import("./src/services/auth").then(({ updateDisplayName }) =>
+                    updateDisplayName(next.id as string, name),
+                  );
+                }
+              }}
+              onDeleteAccount={async () => {
+                const result = await deleteAccount();
+                if (result.ok) {
+                  await authService().signOut();
+                  setAccount(null);
+                  setGuest(true);
+                }
+                return result;
+              }}
               onReset={resetAll}
               onTestRing={simulateRing}
               onAddCustomSound={addCustomSound}
@@ -972,7 +1082,7 @@ function Shell() {
                 setNotice(
                   sent
                     ? "Test reminder sent. It arrives in 10 seconds."
-                    : "Allow notifications for ReAwake Alarm in phone settings, then try again.",
+                    : "Allow notifications for ReWakey Alarm in phone settings, then try again.",
                 );
               }}
             />

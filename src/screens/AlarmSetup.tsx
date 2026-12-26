@@ -202,7 +202,7 @@ export function AlarmSetup({
                 await openBatteryRequest();
                 await refresh();
               }}
-              detail="Asks Android to exempt ReAwake only. On Samsung, also keep it out of Sleeping apps."
+              detail="Asks Android to exempt ReWakey only. On Samsung, also keep it out of Sleeping apps."
               open={open === "battery"}
               onToggle={() => setOpen(open === "battery" ? null : "battery")}
             />

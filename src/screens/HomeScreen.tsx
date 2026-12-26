@@ -74,7 +74,7 @@ export function HomeScreen({
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: theme.colors.accent, fontSize: 9, letterSpacing: 3, fontWeight: "800" }}>
-              REAWAKE ALARM
+              REWAKEY ALARM
             </Text>
             <Text style={{ color: theme.colors.text, fontSize: 19, fontWeight: "800", marginTop: 3 }}>
               {greeting(now)}

@@ -1,26 +1,26 @@
 import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Label } from "../components/ui";
-import { SUPPORT_EMAIL } from "./HelpScreen";
+import { LEGAL_ENTITY, LEGAL_LOCATION, SUPPORT_EMAIL } from "../config";
 import { useTheme } from "../theme";
 import { APP_VERSION } from "../lib/version";
 
 const STORY: { title: string; body: string }[] = [
   {
     title: "The morning that started it",
-    body: "ReAwake began with one simple problem: the alarm rang, and the hand found Snooze without waking the mind. Five minutes later the same thing. The morning was gone before it started.",
+    body: "ReWakey began with one simple problem: the alarm rang, and the hand found Snooze without waking the mind. Five minutes later the same thing. The morning was gone before it started.",
   },
   {
     title: "A small task beats a big button",
-    body: "An alarm should not stop because a finger touched the screen. It should stop when the brain is on. So every ReAwake alarm ends with a short mission: a sum, a pattern, a shake, a walk, a shout. Small effort, real wake-up.",
+    body: "An alarm should not stop because a finger touched the screen. It should stop when the brain is on. So every ReWakey alarm ends with a short mission: a sum, a pattern, a shake, a walk, a shout. Small effort, real wake-up.",
   },
   {
     title: "Mornings are made the night before",
-    body: "The timetable, the focus timer and the music are all part of the same idea. A calm plan at night makes an easy morning. ReAwake keeps the plan, the sound and the first task in one place.",
+    body: "The timetable, the focus timer and the music are all part of the same idea. A calm plan at night makes an easy morning. ReWakey keeps the plan, the sound and the first task in one place.",
   },
   {
     title: "What we will not do",
-    body: "No ads. No noisy streaks that shame you. No data leaving your phone in this build. ReAwake is a quiet tool that helps you get up and start.",
+    body: "No ads. No noisy streaks that shame you. No data leaving your phone in this build. ReWakey is a quiet tool that helps you get up and start.",
   },
 ];
 
@@ -29,8 +29,8 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
 
   const review = () => {
     const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-      "My ReAwake Alarm review",
-    )}&body=${encodeURIComponent("What I think of ReAwake Alarm:\n\n")}`;
+      "My ReWakey Alarm review",
+    )}&body=${encodeURIComponent("What I think of ReWakey Alarm:\n\n")}`;
     Linking.openURL(url).catch(() => undefined);
   };
 
@@ -49,7 +49,7 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
           }}
         >
           <View>
-            <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>About ReAwake</Text>
+            <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>About ReWakey</Text>
             <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
               Why this app exists.
             </Text>
@@ -66,7 +66,7 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
               Help people own the first hour of the day.
             </Text>
             <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-              ReAwake Alarm is built for students and early workers who want to wake up, not
+              ReWakey Alarm is built for students and early workers who want to wake up, not
               just switch off a sound. One alarm, one small mission, one honest morning report.
             </Text>
           </Card>
@@ -92,7 +92,7 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
           </Card>
 
           <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 6 }}>
-            ReAwake Alarm · {APP_VERSION} · Made in India
+            ReWakey · {APP_VERSION} · {LEGAL_ENTITY}, {LEGAL_LOCATION}
           </Text>
         </ScrollView>
       </SafeAreaView>

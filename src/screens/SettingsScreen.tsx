@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   AppState,
+  Image,
   Pressable,
   ScrollView,
   Switch,
@@ -10,7 +11,8 @@ import {
 } from "react-native";
 import { Button, Card, Divider, FadeIn, Label, ScreenHeader } from "../components/ui";
 import { AboutScreen } from "./AboutScreen";
-import { HelpScreen, SUPPORT_EMAIL } from "./HelpScreen";
+import { HelpScreen } from "./HelpScreen";
+import { SUPPORT_EMAIL } from "../config";
 import { SoundPicker } from "./SoundPicker";
 import { DiagnosticsPage, ExtremePage, NotificationsPage, PermissionCard, StatusRow } from "./SettingsExtra";
 import { TermsScreen } from "./TermsScreen";
@@ -26,7 +28,7 @@ import { type EngineStatus, type SettingsTarget } from "../lib/alarmEngine";
 import { alarmTime, pad } from "../lib/time";
 import { SOUNDS, soundName } from "../lib/sounds";
 import { pickCustomSound } from "../lib/pickSound";
-import { confirmAction } from "../lib/feedback";
+import { confirmAction, note } from "../lib/feedback";
 import {
   RELIABILITY_FACTS,
   SAMSUNG_HINT,
@@ -98,6 +100,7 @@ export function SettingsScreen({
   onSignOut,
   onSignIn,
   onRename,
+  onDeleteAccount,
   onReset,
   engine,
   onRefreshEngine,
@@ -118,6 +121,7 @@ export function SettingsScreen({
   onSignOut: () => void;
   onSignIn: () => void;
   onRename: (name: string) => void;
+  onDeleteAccount: () => Promise<{ ok: boolean; message: string }>;
   onReset: () => void;
   engine?: EngineStatus | null;
   onRefreshEngine?: () => void;
@@ -262,7 +266,7 @@ export function SettingsScreen({
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Text style={{ fontSize: 16 }}>⭐</Text>
                 <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800", flex: 1 }}>
-                  ReAwake Pro
+                  ReWakey Pro
                 </Text>
                 <Text style={{ color: theme.colors.muted, fontSize: 10 }}>Free plan</Text>
               </View>
@@ -326,7 +330,7 @@ export function SettingsScreen({
         </FadeIn>
 
         <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 4 }}>
-          ReAwake Alarm · v{APP_VERSION}
+          ReWakey Alarm · v{APP_VERSION}
         </Text>
 
         <TermsScreen visible={termsOpen} onClose={() => setTermsOpen(false)} />
@@ -354,6 +358,7 @@ export function SettingsScreen({
           onSignOut={onSignOut}
           onSignIn={onSignIn}
           onRename={onRename}
+          onDeleteAccount={onDeleteAccount}
           onReset={onReset}
         />
       ) : null}
@@ -768,6 +773,7 @@ function AccountDataPage({
   onSignOut,
   onSignIn,
   onRename,
+  onDeleteAccount,
   onReset,
 }: {
   account: Account | null;
@@ -776,6 +782,7 @@ function AccountDataPage({
   onSignOut: () => void;
   onSignIn: () => void;
   onRename: (name: string) => void;
+  onDeleteAccount: () => Promise<{ ok: boolean; message: string }>;
   onReset: () => void;
 }) {
   const theme = useTheme();
@@ -784,22 +791,44 @@ function AccountDataPage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Label>Profile</Label>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800", flex: 1 }}>
-            {account ? "Signed in" : "Guest"}
-          </Text>
-          <Text style={{ color: account ? theme.colors.accent : theme.colors.muted, fontSize: 10, fontWeight: "800" }}>
-            {account ? (account.preview ? "LOCAL PREVIEW" : "ACCOUNT") : "OPTIONAL"}
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          {account?.avatarUrl ? (
+            <Image
+              source={{ uri: account.avatarUrl }}
+              accessibilityLabel="Google profile photo"
+              style={{ width: 38, height: 38, borderRadius: 19 }}
+            />
+          ) : (
+            <View
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                backgroundColor: theme.colors.accentSoft,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ color: theme.colors.accent, fontWeight: "900", fontSize: 16 }}>
+                {(account?.name ?? "G").slice(0, 1).toUpperCase()}
+              </Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
+              {account ? account.name : "Guest"}
+            </Text>
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+              {account ? "Google account · real profile" : "No account needed"}
+            </Text>
+          </View>
         </View>
         <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
           {account
-            ? account.preview
-              ? "A local preview, not a real Google or Apple account."
-              : "Profile saved on this phone."
+            ? "This profile comes from Supabase. Your alarms stay on this phone."
             : "Alarms and missions work fully without an account."}
         </Text>
-        {account ? null : <Button title="Sign in" compact onPress={onSignIn} />}
+        {account ? null : <Button title="Sign in with Google" compact onPress={onSignIn} />}
         <Divider />
         <TextInput
           value={name}
@@ -818,14 +847,19 @@ function AccountDataPage({
             borderColor: theme.colors.border,
           }}
         />
-        <Button title="Save name" compact onPress={() => onRename(name.trim() || "ReAwake User")} />
+        <Button title="Save name" compact onPress={() => onRename(name.trim() || "ReWakey User")} />
         <Divider />
         <Text style={{ color: theme.colors.text, fontSize: 13 }}>
           {account?.email || account?.phone || "No email saved"}
         </Text>
+        {account?.referralCode ? (
+          <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+            Referral code: {account.referralCode}
+          </Text>
+        ) : null}
         <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-          Offline profile. No server checks it. Pro comes from this phone in this build.
-          {isPro(settings) ? " Pro is on." : ""}
+          Pro is read from the server and cached until its expiry. Offline use keeps the last known
+          state. {isPro(settings) ? "Pro is on." : "No active Pro."}
         </Text>
         <Button
           title="Sign out"
@@ -862,10 +896,38 @@ function AccountDataPage({
         ))}
         <Divider />
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          Everything is stored in this app on this phone. Nothing is uploaded. There is no cloud
-          backup, so this data is lost if you uninstall the app or clear its storage.
+          {account
+            ? "Alarms and settings stay on this phone. Finished wake-ups also go to your server leaderboard row. There is no cloud backup of the alarm list."
+            : "Everything is stored in this app on this phone. There is no cloud backup, so this data is lost if you uninstall the app or clear its storage."}
         </Text>
       </Card>
+
+      {account ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Delete account</Text>
+          <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
+            This removes your server profile, wake events, leaderboard row and Pro rows. Local
+            alarms stay on this phone. This cannot be undone.
+          </Text>
+          <Button
+            title="Delete account"
+            variant="danger"
+            compact
+            onPress={() =>
+              confirmAction(
+                "Delete your account?",
+                "Server profile and data will be removed. Local alarms stay. This cannot be undone.",
+                "Delete account",
+                () => {
+                  void onDeleteAccount().then((result) => {
+                    note(result.ok ? "Account deleted" : "Could not delete account", result.message);
+                  });
+                },
+              )
+            }
+          />
+        </Card>
+      ) : null}
 
       <Card style={{ gap: 8 }}>
         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Delete all data</Text>
@@ -1176,8 +1238,8 @@ function ReliabilityPage({
         icon="🔋"
         title="Battery limits"
         state={batteryState}
-        summary="Keeps Android from delaying ReAwake's alarms."
-        note={(samsung ? `${SAMSUNG_HINT} ` : "") + "This asks for ReAwake only, never for the whole phone."}
+        summary="Keeps Android from delaying ReWakey's alarms."
+        note={(samsung ? `${SAMSUNG_HINT} ` : "") + "This asks for ReWakey only, never for the whole phone."}
         actionLabel={batteryState === "allowed" ? "Manage" : "Fix"}
         onAction={async () => {
           await openBatteryRequest();
@@ -1507,17 +1569,17 @@ function HelpAboutPage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 6 }}>
         <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800" }}>
-          ReAwake Alarm {APP_VERSION}
+          ReWakey Alarm {APP_VERSION}
         </Text>
         <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          Android package com.redevelops.reawake · {counts.alarms} alarms saved
+          Android package com.redevelops.rewakey · {counts.alarms} alarms saved
         </Text>
         <Divider />
         <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
           Support: {SUPPORT_EMAIL}
         </Text>
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          Every alarm sound and calm track is original audio, generated for ReAwake Alarm and
+          Every alarm sound and calm track is original audio, generated for ReWakey Alarm and
           shipped inside the app. No third-party alarm audio is copied. Mission games and artwork
           are original to this app.
         </Text>
@@ -1526,7 +1588,7 @@ function HelpAboutPage({
       <Card style={{ gap: 4, paddingVertical: 4 }}>
         <LinkRow icon="💬" title="Help and FAQ" subtitle="Answers and the support inbox" onPress={onHelp} />
         <Divider />
-        <LinkRow icon="🌅" title="About ReAwake" subtitle="Our story and a review inbox" onPress={onAbout} />
+        <LinkRow icon="🌅" title="About ReWakey" subtitle="Our story and a review inbox" onPress={onAbout} />
         <Divider />
         <LinkRow
           icon="📄"

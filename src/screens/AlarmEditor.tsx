@@ -824,7 +824,7 @@ export function AlarmEditor({
               }}
             >
               <Text style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 1.6, fontWeight: "800" }}>
-                REAWAKE PRO
+                REWAKEY PRO
               </Text>
               <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "900" }}>
                 {WAKE_CHECK_FEATURE.title}

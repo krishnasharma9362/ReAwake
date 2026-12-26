@@ -109,7 +109,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#E3B368", fontSize: 11, letterSpacing: 2, fontWeight: "800" }}>
-                {ring.kind === "alarm" ? "REAWAKE ALARM" : "TIMER"} · {time}
+                {ring.kind === "alarm" ? "REWAKEY ALARM" : "TIMER"} · {time}
               </Text>
               <Text style={{ color: "#FBF4EA", fontSize: 22, fontWeight: "800", marginTop: 3 }}>
                 {ring.label || ring.title}
@@ -158,7 +158,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
               >
                 <Text style={{ fontSize: 34 }}>⚠️</Text>
                 <Text style={{ color: GAME_THEME.colors.text, fontSize: 18, fontWeight: "800" }}>
-                  This alarm has no mission ReAwake can run
+                  This alarm has no mission ReWakey can run
                 </Text>
                 <Text style={{ color: GAME_THEME.colors.textSoft, fontSize: 13, lineHeight: 19 }}>
                   Saved mission ids: {missing.join(", ") || "none"}. The alarm will keep ringing

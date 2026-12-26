@@ -6,7 +6,7 @@ import { periodLabel, type ScorePeriod } from "../lib/scoring";
 import { leaderboardService, myScore, type LeaderboardResult } from "../services/leaderboard";
 import { pad } from "../lib/time";
 import { useTheme } from "../theme";
-import type { Alarm, FocusEntry, WakeLog } from "../types";
+import type { Account, Alarm, FocusEntry, WakeLog } from "../types";
 
 const PERIODS: { id: ScorePeriod; label: string }[] = [
   { id: "daily", label: "Today" },
@@ -24,6 +24,7 @@ export function Leaderboard({
   focusLog,
   alarms,
   name,
+  account,
   onClose,
 }: {
   visible: boolean;
@@ -31,6 +32,7 @@ export function Leaderboard({
   focusLog: FocusEntry[];
   alarms: Alarm[];
   name: string;
+  account?: Account | null;
   onClose: () => void;
 }) {
   const theme = useTheme();
@@ -47,8 +49,8 @@ export function Leaderboard({
     if (!visible) return;
     let live = true;
     setBusy(true);
-    leaderboardService()
-      .fetchRankings(period, { name, breakdown })
+    leaderboardService(Boolean(account?.id))
+      .fetchRankings(period, { name, breakdown, userId: account?.id })
       .then((next) => {
         if (live) setResult(next);
       })
@@ -59,7 +61,7 @@ export function Leaderboard({
     return () => {
       live = false;
     };
-  }, [visible, period, name, breakdown]);
+  }, [visible, period, name, breakdown, account?.id]);
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -148,7 +150,9 @@ export function Leaderboard({
                   🏁 Be the first on the leaderboard
                 </Text>
                 <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
-                  You are the only real user on this phone. Your rank appears when other people join.
+                  {result.source === "server"
+                    ? "No other real users are on the server board yet. Your rank appears when they join."
+                    : "You are the only real user on this phone. Your rank appears when other people join."}
                 </Text>
               </View>
             ) : null}

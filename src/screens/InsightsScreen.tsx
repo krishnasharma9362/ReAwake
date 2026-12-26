@@ -13,7 +13,7 @@ import {
   streakFrom,
 } from "../lib/time";
 import { useTheme } from "../theme";
-import type { Alarm, FocusEntry, MissionId, Progress, WakeLog } from "../types";
+import type { Account, Alarm, FocusEntry, MissionId, Progress, WakeLog } from "../types";
 
 const DAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
 
@@ -47,12 +47,14 @@ export function InsightsScreen({
   focusLog = [],
   progress,
   accountName = "You",
+  account,
 }: {
   log: WakeLog[];
   alarms: Alarm[];
   focusLog?: FocusEntry[];
   progress: Progress;
   accountName?: string;
+  account?: Account | null;
 }) {
   const theme = useTheme();
   const [boardOpen, setBoardOpen] = useState(false);
@@ -300,6 +302,7 @@ export function InsightsScreen({
           focusLog={focusLog}
           alarms={alarms}
           name={accountName}
+          account={account}
           onClose={() => setBoardOpen(false)}
         />
 

@@ -2,18 +2,17 @@ import { useState } from "react";
 import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Label } from "../components/ui";
+import { SUPPORT_EMAIL } from "../config";
 import { useTheme } from "../theme";
-
-export const SUPPORT_EMAIL = "support@reawake.app";
 
 const FAQS: { q: string; a: string }[] = [
   {
     q: "My alarm did not ring. What do I check?",
-    a: "Open Settings on the phone, then Apps → ReAwake Alarm → Battery and pick Unrestricted. Also allow notifications. The phone stops alarm apps that it thinks are asleep. Turn on the alarm again after you change this.",
+    a: "Open Settings on the phone, then Apps → ReWakey Alarm → Battery and pick Unrestricted. Also allow notifications. The phone stops alarm apps that it thinks are asleep. Turn on the alarm again after you change this.",
   },
   {
     q: "The alarm rings as a phone alert when the app is closed. Why?",
-    a: "Android only lets the alarm app ring on its own while it is open. When the app is closed, ReAwake Alarm sends a loud alert to the phone, and the alert repeats for about seven minutes. Tap it and the full alarm screen opens with your missions.",
+    a: "Android only lets the alarm app ring on its own while it is open. When the app is closed, ReWakey Alarm sends a loud alert to the phone, and the alert repeats for about seven minutes. Tap it and the full alarm screen opens with your missions.",
   },
   {
     q: "The timer stopped when I closed the app.",
@@ -25,7 +24,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I remove the app while an alarm rings?",
-    a: "Yes. Android blocks an app from locking the uninstall screen without special rights, so ReAwake Alarm does not do that. Back is blocked inside the ring screen, and the alarm keeps ringing in the phone alerts.",
+    a: "Yes. Android blocks an app from locking the uninstall screen without special rights, so ReWakey Alarm does not do that. Back is blocked inside the ring screen, and the alarm keeps ringing in the phone alerts.",
   },
   {
     q: "Where is my data kept?",
@@ -83,7 +82,7 @@ export function HelpScreen({ visible, onClose }: { visible: boolean; onClose: ()
                 title="Email support"
                 compact
                 onPress={() =>
-                  mail("ReAwake Alarm · I need help", "Phone model:\nAndroid version:\nWhat happened:\n\n")
+                  mail("ReWakey Alarm · I need help", "Phone model:\nAndroid version:\nWhat happened:\n\n")
                 }
               />
               <Button
@@ -91,7 +90,7 @@ export function HelpScreen({ visible, onClose }: { visible: boolean; onClose: ()
                 variant="soft"
                 compact
                 onPress={() =>
-                  mail("ReAwake Alarm · feedback", "What I like:\nWhat is hard to use:\nWhat I want next:\n\n")
+                  mail("ReWakey Alarm · feedback", "What I like:\nWhat is hard to use:\nWhat I want next:\n\n")
                 }
               />
             </View>
