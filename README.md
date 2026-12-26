@@ -61,4 +61,4 @@ The generated Gradle project currently uses the debug signing key for release bu
 
 ## Status
 
-Mobile source imported from the verified 2.3.0 handover, including the test-channel/version fix. Binary assets and remaining handover documents follow in a separate commit. Supabase Auth providers, Play purchase verification, promo redemption and app auth wiring are next backend steps; see `CURRENT_STATE.md` and `KNOWN_ISSUES.md`.
+Mobile source imported from the verified 2.3.0 handover, including the test-channel/version fix. Binary assets and remaining handover documents are included; audio is generated with `npm run generate:audio`. Supabase Auth providers, Play purchase verification, promo redemption and app auth wiring are next backend steps; see `CURRENT_STATE.md` and `KNOWN_ISSUES.md`.
