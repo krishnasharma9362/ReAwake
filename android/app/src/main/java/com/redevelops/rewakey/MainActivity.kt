@@ -1,5 +1,8 @@
 package com.redevelops.rewakey
 
+import com.redevelops.rewakey.BuildConfig
+import com.redevelops.rewakey.R
+
 import android.view.KeyEvent
 import android.view.WindowManager
 

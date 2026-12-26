@@ -1,5 +1,7 @@
 package com.redevelops.rewakey
 
+import com.redevelops.rewakey.BuildConfig
+
 import android.app.Application
 import android.content.res.Configuration
 
