@@ -58,3 +58,8 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Generated audio (regenerate with: npm run generate:audio)
+assets/sounds/*.wav
+modules/restuder-alarm/android/src/main/res/raw/*.ogg
+android/app/src/main/res/raw/*.wav
