@@ -163,6 +163,7 @@ export function SoundPicker({
         <Pressable
           onPress={() => preview(item.id)}
           hitSlop={8}
+          accessibilityLabel={`${isPlaying ? "Stop" : "Preview"} ${item.name}`}
           style={{
             width: 34,
             height: 34,
@@ -212,7 +213,11 @@ export function SoundPicker({
           ) : null}
         </Pressable>
         {onFavourite ? (
-          <Pressable onPress={() => onFavourite(item.id)} hitSlop={8}>
+          <Pressable
+            onPress={() => onFavourite(item.id)}
+            hitSlop={8}
+            accessibilityLabel={`${starredHere ? "Remove" : "Add"} ${item.name} ${starredHere ? "from" : "to"} favourites`}
+          >
             <Text
               style={{
                 color: starredHere ? theme.colors.accent : theme.colors.muted,

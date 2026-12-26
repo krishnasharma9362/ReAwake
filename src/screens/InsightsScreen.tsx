@@ -46,11 +46,13 @@ export function InsightsScreen({
   alarms,
   focusLog = [],
   progress,
+  accountName = "You",
 }: {
   log: WakeLog[];
   alarms: Alarm[];
   focusLog?: FocusEntry[];
   progress: Progress;
+  accountName?: string;
 }) {
   const theme = useTheme();
   const [boardOpen, setBoardOpen] = useState(false);
@@ -292,12 +294,14 @@ export function InsightsScreen({
         ))}
       </View>
 
-      <Leaderboard
-        visible={boardOpen}
-        log={log}
-        focusLog={focusLog}
-        onClose={() => setBoardOpen(false)}
-      />
+              <Leaderboard
+          visible={boardOpen}
+          log={log}
+          focusLog={focusLog}
+          alarms={alarms}
+          name={accountName}
+          onClose={() => setBoardOpen(false)}
+        />
 
       <View style={{ gap: 10 }}>
         <Label>Recent wake-ups</Label>

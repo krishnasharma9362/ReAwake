@@ -12,13 +12,15 @@ import { Button, Card, Divider, FadeIn, Label, ScreenHeader } from "../component
 import { AboutScreen } from "./AboutScreen";
 import { HelpScreen, SUPPORT_EMAIL } from "./HelpScreen";
 import { SoundPicker } from "./SoundPicker";
-import { DiagnosticsPage, ExtremePage, NotificationsPage, PermissionCard } from "./SettingsExtra";
+import { DiagnosticsPage, ExtremePage, NotificationsPage, PermissionCard, StatusRow } from "./SettingsExtra";
 import { TermsScreen } from "./TermsScreen";
+import { LegalScreen, type LegalDocId } from "./LegalScreen";
+import { ReferralCard } from "../components/ReferralCard";
 import { APP_VERSION } from "../lib/version";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
 import { THEMES, useTheme } from "../theme";
 import { TIMER_THEMES } from "../lib/timerThemes";
-import { MISSIONS } from "../missions/catalog";
+import { MISSIONS, MISSION_CATEGORIES, missionsByCategory } from "../missions/catalog";
 import { previewSound, stopSound } from "../lib/sound";
 import { type EngineStatus, type SettingsTarget } from "../lib/alarmEngine";
 import { alarmTime, pad } from "../lib/time";
@@ -94,6 +96,7 @@ export function SettingsScreen({
   onAddCustomSound,
   onRemoveCustomSound,
   onSignOut,
+  onSignIn,
   onRename,
   onReset,
   engine,
@@ -113,6 +116,7 @@ export function SettingsScreen({
   onAddCustomSound: (entry: CustomSoundEntry) => void;
   onRemoveCustomSound: (soundId: SoundId) => void;
   onSignOut: () => void;
+  onSignIn: () => void;
   onRename: (name: string) => void;
   onReset: () => void;
   engine?: EngineStatus | null;
@@ -124,6 +128,7 @@ export function SettingsScreen({
   const theme = useTheme();
   const [stack, setStack] = useState<Page[]>(["main"]);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
@@ -269,6 +274,19 @@ export function SettingsScreen({
           </FadeIn>
         ) : null}
 
+        <FadeIn delay={70}>
+          <Card style={{ gap: 2, paddingVertical: 4 }}>
+            <Text style={{ color: theme.colors.muted, fontSize: 9.5, letterSpacing: 1.2, fontWeight: "800", paddingHorizontal: 12, paddingTop: 5 }}>
+              LEGAL
+            </Text>
+            <LinkRow icon="📄" title="Terms & Conditions" subtitle="Draft · owner/lawyer review" onPress={() => setLegalDoc("terms")} />
+            <Divider />
+            <LinkRow icon="🔐" title="Privacy Policy" subtitle="Draft · what is stored" onPress={() => setLegalDoc("privacy")} />
+            <Divider />
+            <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" onPress={() => setLegalDoc("refunds")} />
+          </Card>
+        </FadeIn>
+
         {/* Help and About sit at the very bottom, as one group. */}
         <FadeIn delay={80}>
           <Card style={{ paddingVertical: 4, paddingHorizontal: 0 }}>
@@ -312,6 +330,9 @@ export function SettingsScreen({
         </Text>
 
         <TermsScreen visible={termsOpen} onClose={() => setTermsOpen(false)} />
+        <LegalScreen visible={legalDoc === "terms"} doc="terms" onClose={() => setLegalDoc(null)} />
+        <LegalScreen visible={legalDoc === "privacy"} doc="privacy" onClose={() => setLegalDoc(null)} />
+        <LegalScreen visible={legalDoc === "refunds"} doc="refunds" onClose={() => setLegalDoc(null)} />
         <HelpScreen visible={helpOpen} onClose={() => setHelpOpen(false)} />
         <AboutScreen visible={aboutOpen} onClose={() => setAboutOpen(false)} />
       </ScrollView>
@@ -326,11 +347,12 @@ export function SettingsScreen({
       <PageHeader title={PAGE_TITLES[page]} onBack={back} />
 
       {page === "account" ? (
-        <AccountDataPage
+                    <AccountDataPage
           account={account}
           counts={counts}
           settings={settings}
           onSignOut={onSignOut}
+          onSignIn={onSignIn}
           onRename={onRename}
           onReset={onReset}
         />
@@ -419,6 +441,9 @@ export function SettingsScreen({
       ) : null}
 
       <TermsScreen visible={termsOpen} onClose={() => setTermsOpen(false)} />
+      <LegalScreen visible={legalDoc === "terms"} doc="terms" onClose={() => setLegalDoc(null)} />
+      <LegalScreen visible={legalDoc === "privacy"} doc="privacy" onClose={() => setLegalDoc(null)} />
+      <LegalScreen visible={legalDoc === "refunds"} doc="refunds" onClose={() => setLegalDoc(null)} />
       <HelpScreen visible={helpOpen} onClose={() => setHelpOpen(false)} />
       <AboutScreen visible={aboutOpen} onClose={() => setAboutOpen(false)} />
     </ScrollView>
@@ -741,6 +766,7 @@ function AccountDataPage({
   counts,
   settings,
   onSignOut,
+  onSignIn,
   onRename,
   onReset,
 }: {
@@ -748,6 +774,7 @@ function AccountDataPage({
   counts: SettingsCounts;
   settings: Settings;
   onSignOut: () => void;
+  onSignIn: () => void;
   onRename: (name: string) => void;
   onReset: () => void;
 }) {
@@ -756,7 +783,24 @@ function AccountDataPage({
   return (
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
-        <Label>Local profile</Label>
+        <Label>Profile</Label>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800", flex: 1 }}>
+            {account ? "Signed in" : "Guest"}
+          </Text>
+          <Text style={{ color: account ? theme.colors.accent : theme.colors.muted, fontSize: 10, fontWeight: "800" }}>
+            {account ? (account.preview ? "LOCAL PREVIEW" : "ACCOUNT") : "OPTIONAL"}
+          </Text>
+        </View>
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+          {account
+            ? account.preview
+              ? "A local preview, not a real Google or Apple account."
+              : "Profile saved on this phone."
+            : "Alarms and missions work fully without an account."}
+        </Text>
+        {account ? null : <Button title="Sign in" compact onPress={onSignIn} />}
+        <Divider />
         <TextInput
           value={name}
           onChangeText={setName}
@@ -779,10 +823,9 @@ function AccountDataPage({
         <Text style={{ color: theme.colors.text, fontSize: 13 }}>
           {account?.email || account?.phone || "No email saved"}
         </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          ReAwake Alarm is offline first. This profile is stored on this phone only. It is not a
-          cloud account and no server checks it. Pro status comes from this phone in this build.
-          {isPro(settings) ? " Pro is on for testing." : ""}
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+          Offline profile. No server checks it. Pro comes from this phone in this build.
+          {isPro(settings) ? " Pro is on." : ""}
         </Text>
         <Button
           title="Sign out"
@@ -797,6 +840,10 @@ function AccountDataPage({
             )
           }
         />
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <ReferralCard account={account} compact />
       </Card>
 
       <Card style={{ gap: 8 }}>
@@ -1045,6 +1092,34 @@ function ReliabilityPage({
               }`
             : "Real engine state shows on the Android build."}
         </Text>
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <Label>Full-screen self-test</Label>
+        <StatusRow
+          label="Full-screen intent access"
+          on={engine ? engine.fullScreenAllowed : undefined}
+          note={
+            engine
+              ? engine.fullScreenAllowed
+                ? "Allowed. The alarm can open over the lock screen."
+                : "Blocked. Open the permission, then test again."
+              : "Android build only."
+          }
+        />
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Button
+            title="Open permission"
+            compact
+            variant="soft"
+            onPress={async () => {
+              const opened = await openFullScreenSettings();
+              if (!opened) await openAppSettings();
+              onRefresh?.();
+            }}
+          />
+          <Button title="Test ring screen" compact onPress={onTestRing} />
+        </View>
       </Card>
 
       <PermissionCard
@@ -1326,37 +1401,44 @@ function MissionsPage({
         <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
           New alarms start with this mission. You can change it on each alarm.
         </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {MISSIONS.slice(0, 6).map((mission) => (
-            <Pressable
-              key={mission.id}
-              onPress={() => onSettings({ defaultMission: mission.id as MissionId })}
-              style={{
-                paddingHorizontal: 10,
-                paddingVertical: 7,
-                borderRadius: 999,
-                backgroundColor:
-                  settings.defaultMission === mission.id ? theme.colors.accent : theme.colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor:
-                  settings.defaultMission === mission.id ? theme.colors.accent : theme.colors.border,
-              }}
-            >
-              <Text
-                style={{
-                  color:
-                    settings.defaultMission === mission.id
-                      ? theme.colors.accentText
-                      : theme.colors.textSoft,
-                  fontSize: 11,
-                  fontWeight: "700",
-                }}
-              >
-                {mission.emoji} {mission.name}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        {MISSION_CATEGORIES.map((category) => (
+          <View key={category.name} style={{ gap: 5 }}>
+            <Text style={{ color: theme.colors.muted, fontSize: 9.5, fontWeight: "800", letterSpacing: 0.8 }}>
+              {category.icon} {category.name.toUpperCase()}
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {missionsByCategory(category.name).map((mission) => (
+                <Pressable
+                  key={mission.id}
+                  onPress={() => onSettings({ defaultMission: mission.id as MissionId })}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    backgroundColor:
+                      settings.defaultMission === mission.id ? theme.colors.accent : theme.colors.surfaceAlt,
+                    borderWidth: 1,
+                    borderColor:
+                      settings.defaultMission === mission.id ? theme.colors.accent : theme.colors.border,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color:
+                        settings.defaultMission === mission.id
+                          ? theme.colors.accentText
+                          : theme.colors.textSoft,
+                      fontSize: 11,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {mission.emoji} {mission.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
         <Divider />
         <Label>Default difficulty</Label>
         <View style={{ flexDirection: "row", gap: 6 }}>

@@ -4,7 +4,14 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Button, Chip, Divider, Label } from "../components/ui";
 import { MissionPreview } from "../components/MissionPreview";
 import { TimeWheel } from "../components/Wheel";
-import { MISSIONS, missionLimit, type MissionInfo } from "../missions/catalog";
+import {
+  MISSIONS,
+  MISSION_CATEGORIES,
+  missionCategory,
+  missionLimit,
+  missionsByCategory,
+  type MissionInfo,
+} from "../missions/catalog";
 import { QUOTES, quoteById } from "../lib/quotes";
 import { soundName } from "../lib/sounds";
 import { WAKE_CHECK_FEATURE } from "../lib/premium";
@@ -485,10 +492,10 @@ export function AlarmEditor({
                   onChange={(ramp) => patch({ ramp })}
                 />
                 <ToggleRow
-                  title="Loud mode"
-                  subtitle="Full volume at once. Stops other audio on the phone."
+                  title="Extra-loud alarm"
+                  subtitle="Ramp to maximum and hold the media volume. Off by default."
                   value={draft.loud}
-                  onChange={(loud) => patch({ loud, ramp: loud ? false : draft.ramp })}
+                  onChange={(loud) => patch({ loud, ramp: loud ? true : draft.ramp })}
                 />
 
                 {/* Wake-up Check: the premium feature. */}
@@ -657,7 +664,19 @@ export function AlarmEditor({
               <Text style={{ color: theme.colors.muted, fontSize: 12, lineHeight: 18 }}>
                 Tap Add to put a mission on this alarm. Tap Preview to try it before you choose.
               </Text>
-              {MISSIONS.map((mission) => {
+              {MISSION_CATEGORIES.map((category) => (
+                <View key={category.name} style={{ gap: 8, marginTop: 4 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+                    <Text style={{ fontSize: 15 }}>{category.icon}</Text>
+                    <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "900", flex: 1 }}>
+                      {category.name}
+                    </Text>
+                    <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
+                      {missionsByCategory(category.name).length}
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.colors.muted, fontSize: 10, marginTop: -5 }}>{category.note}</Text>
+                  {missionsByCategory(category.name).map((mission) => {
                 const chosen = draft.missions.includes(mission.id);
                 return (
                   <View
@@ -678,7 +697,7 @@ export function AlarmEditor({
                           {mission.name}
                         </Text>
                         <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                          {mission.tag}
+                          {missionCategory(mission)}
                           {mission.sensor ? " · uses a phone sensor" : ""}
                           {mission.usesDifficulty === false ? "" : " · has difficulty levels"}
                         </Text>
@@ -700,7 +719,9 @@ export function AlarmEditor({
                     />
                   </View>
                 );
-              })}
+                  })}
+                </View>
+              ))}
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -729,7 +750,7 @@ export function AlarmEditor({
                       {missionInfo?.name}
                     </Text>
                     <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                      {missionInfo?.tag} mission{missionInfo?.sensor ? " · uses a phone sensor" : ""}
+                      {missionInfo ? missionCategory(missionInfo) : ""} mission{missionInfo?.sensor ? " · uses a phone sensor" : ""}
                     </Text>
                   </View>
                   <Pressable onPress={() => setMissionInfo(null)} hitSlop={12}>

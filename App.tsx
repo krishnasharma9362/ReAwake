@@ -125,6 +125,7 @@ function Shell() {
     addWakeLog,
     addFocus,
     setAccount,
+    setGuest,
     setAcceptedTerms,
     finishOnboarding,
     startMorningLaunch,
@@ -150,6 +151,7 @@ function Shell() {
   const [snoozeUsed, setSnoozeUsed] = useState(0);
   const [editing, setEditing] = useState<Alarm | null>(null);
   const [proOpen, setProOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   /** Real Android alarm state, read from the native engine. */
   const [engine, setEngine] = useState<EngineStatus | null>(null);
@@ -450,13 +452,18 @@ function Shell() {
 
   const pickMusic = (next: SoundId) => setSettings({ focusMusic: next });
 
-  const completeRing = () => {
+  const completeRing = (missionSeconds?: number) => {
     if (!ring) return;
     stopSound();
     void stopNativeAlarm(ring.alarmId ?? null);
     // Only an alarm counts as a wake-up. A finished timer must not raise the
     // streak or the wake-up count.
-    if (ring.kind === "alarm") addWakeLog(ring.missions);
+    if (ring.kind === "alarm") {
+      addWakeLog(ring.missions, {
+        snoozes: ring.snoozes ?? snoozeUsed,
+        missionSeconds,
+      });
+    }
     if (ring.alarmId && ring.once) {
       setAlarms((list) =>
         list.map((alarm) => (alarm.id === ring.alarmId ? { ...alarm, enabled: false } : alarm)),
@@ -481,7 +488,7 @@ function Shell() {
     if (!HAS_NATIVE_ENGINE) {
       setSnoozes((list) => [
         ...list,
-        { id: id(), at: Date.now() + ring.snoozeMin * 60_000, ring, used },
+        { id: id(), at: Date.now() + ring.snoozeMin * 60_000, ring: { ...ring, snoozes: used }, used },
       ]);
     }
     setSnoozeUsed(0);
@@ -610,6 +617,8 @@ function Shell() {
       alarmId: ringing.id,
       once: ringing.days.length === 0,
       native: true,
+      snoozes: ringing.snoozeCount ?? 0,
+      extraLoud: ringing.extraLoud ?? false,
     };
   };
 
@@ -654,7 +663,32 @@ function Shell() {
     );
   }
 
-  if (!state.account) {
+  // The alarm must show even before sign-in, onboarding or permission setup.
+  // This early return keeps the ring screen above every other gate.
+  if (ring) {
+    return (
+      <ThemeContext.Provider value={theme}>
+        <StatusBar style="light" hidden />
+        <Ringing
+          ring={ring}
+          snoozeUsed={snoozeUsed}
+          haptics={state.settings.haptics}
+          onComplete={completeRing}
+          onSnooze={snooze}
+          onEmergency={() => {
+            if (!ring) return;
+            stopSound();
+            void stopNativeAlarm(ring.alarmId ?? null);
+            setSnoozeUsed(0);
+            setRing(null);
+            setSyncTick((value) => value + 1);
+          }}
+        />
+      </ThemeContext.Provider>
+    );
+  }
+
+  if (loginOpen) {
     return (
       <ThemeContext.Provider value={theme}>
         <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
@@ -663,8 +697,33 @@ function Shell() {
           onAcceptTerms={setAcceptedTerms}
           onSignedIn={(account) => {
             setAccount(account);
+            setGuest(false);
+            setAcceptedTerms(true);
+            setLoginOpen(false);
+          }}
+          onGuest={() => {
+            setGuest(true);
+            setLoginOpen(false);
+          }}
+          onClose={() => setLoginOpen(false)}
+        />
+      </ThemeContext.Provider>
+    );
+  }
+
+  if (!state.account && !state.guest) {
+    return (
+      <ThemeContext.Provider value={theme}>
+        <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
+        <LoginScreen
+          acceptedTerms={state.acceptedTerms}
+          onAcceptTerms={setAcceptedTerms}
+          onSignedIn={(account) => {
+            setAccount(account);
+            setGuest(false);
             setAcceptedTerms(true);
           }}
+          onGuest={() => setGuest(true)}
         />
       </ThemeContext.Provider>
     );
@@ -688,6 +747,7 @@ function Shell() {
         <ProModal
           visible={proOpen}
           settings={state.settings}
+          account={state.account}
           onEntitlement={(entitlement) => setSettings(withEntitlement(entitlement))}
           onClose={() => setProOpen(false)}
         />
@@ -777,7 +837,7 @@ function Shell() {
               onToggle={(alarm) => toggleAlarm(alarm.id)}
               onUpgrade={() => setProOpen(true)}
               onOpenInsights={() => setTab("insights")}
-              accountName={state.account.name}
+              accountName={state.account?.name ?? "Guest"}
             />
           ) : tab === "timer" ? (
             <TimerScreen
@@ -850,6 +910,7 @@ function Shell() {
               alarms={state.alarms}
               focusLog={state.focusLog}
               progress={state.progress}
+              accountName={state.account?.name ?? "Guest"}
             />
           ) : (
             <SettingsScreen
@@ -863,7 +924,11 @@ function Shell() {
               }}
               onSettings={setSettings}
               onUpgrade={() => setProOpen(true)}
-              onSignOut={() => setAccount(null)}
+              onSignOut={() => {
+                setAccount(null);
+                setGuest(true);
+              }}
+              onSignIn={() => setLoginOpen(true)}
               onRename={(name) =>
                 setAccount(state.account ? { ...state.account, name } : null)
               }
@@ -1030,6 +1095,7 @@ function Shell() {
       <ProModal
         visible={proOpen}
         settings={state.settings}
+        account={state.account}
         onEntitlement={(entitlement) => setSettings(withEntitlement(entitlement))}
         onClose={() => setProOpen(false)}
       />
@@ -1052,23 +1118,6 @@ function Shell() {
         />
       ) : null}
 
-      {ring ? (
-        <Ringing
-          ring={ring}
-          snoozeUsed={snoozeUsed}
-          haptics={state.settings.haptics}
-          onComplete={completeRing}
-          onSnooze={snooze}
-          onEmergency={() => {
-            if (!ring) return;
-            stopSound();
-            void stopNativeAlarm(ring.alarmId ?? null);
-            setSnoozeUsed(0);
-            setRing(null);
-            setSyncTick((value) => value + 1);
-          }}
-        />
-      ) : null}
     </ThemeContext.Provider>
   );
 }
@@ -1092,6 +1141,8 @@ function toRing(alarm: Alarm): RingPayload {
     wakeQuote: alarm.wakeQuote,
     alarmId: alarm.id,
     once: alarm.days.length === 0,
+    snoozes: 0,
+    extraLoud: alarm.loud,
   };
 }
 

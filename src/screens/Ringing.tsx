@@ -23,7 +23,7 @@ interface Props {
   ring: RingPayload;
   snoozeUsed: number;
   haptics: boolean;
-  onComplete: () => void;
+  onComplete: (missionSeconds?: number) => void;
   onSnooze: () => void;
   /** A deliberate emergency stop. It always exists, so nobody is trapped. */
   onEmergency: () => void;
@@ -41,6 +41,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
   const [blocked, setBlocked] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const solvedRef = useRef(false);
+  const startedRef = useRef(Date.now());
   const blockedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
       return;
     }
     solvedRef.current = true;
-    onComplete();
+    onComplete(Math.max(0, Math.round((Date.now() - startedRef.current) / 1000)));
   };
 
   const missionInfo = missions[index] ? MISSION_MAP[missions[index]] : null;
@@ -113,6 +114,11 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
               <Text style={{ color: "#FBF4EA", fontSize: 22, fontWeight: "800", marginTop: 3 }}>
                 {ring.label || ring.title}
               </Text>
+              {ring.extraLoud ? (
+                <Text style={{ color: "#C9B8D6", fontSize: 10, marginTop: 2 }}>
+                  Extra-loud · media volume at maximum · silent mode can still lower it
+                </Text>
+              ) : null}
             </View>
             <Text style={{ color: "#C9B8D6", fontSize: 12 }}>
               {missions.length > 0 ? `${index + 1} / ${missions.length}` : "—"}

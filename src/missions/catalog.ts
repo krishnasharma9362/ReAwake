@@ -172,6 +172,26 @@ export function isMissionId(value: string | undefined | null): value is MissionI
   return Boolean(MISSION_MAP[value as MissionId]);
 }
 
+export type MissionCategory = "Math & Logic" | "Memory" | "Body & Movement" | "Focus";
+
+/** One visible section in the mission picker. Every mission has one tag. */
+export const MISSION_CATEGORIES: { name: MissionCategory; icon: string; note: string }[] = [
+  { name: "Math & Logic", icon: "➗", note: "Numbers, words and order" },
+  { name: "Memory", icon: "🧠", note: "Patterns and recall" },
+  { name: "Body & Movement", icon: "🏃", note: "Move, shake or speak" },
+  { name: "Focus", icon: "🎯", note: "Fast attention tasks" },
+];
+
+export function missionCategory(mission: MissionInfo): MissionCategory {
+  if (mission.tag === "Logic") return "Math & Logic";
+  if (mission.tag === "Body") return "Body & Movement";
+  return mission.tag;
+}
+
+export function missionsByCategory(category: MissionCategory): MissionInfo[] {
+  return MISSIONS.filter((mission) => missionCategory(mission) === category);
+}
+
 export const FREE_MISSION_LIMIT = 2;
 export const PRO_MISSION_LIMIT = 5;
 export const MAX_SELECTED = PRO_MISSION_LIMIT;
