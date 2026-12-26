@@ -51,7 +51,7 @@ export const SHELVES: PickerShelf[] = [
   {
     id: "featured",
     title: "Featured",
-    note: "A curated pack made for ReAwake. It is not a live chart.",
+    note: "A curated pack made for ReWakey. It is not a live chart.",
     ids: [
       "phonk",
       "arcade",
@@ -182,7 +182,7 @@ export function soundManifest(): SoundManifestEntry[] {
     format: "wav" as const,
     source: "bundled" as const,
     path: `assets/sounds/${sound.id}.wav`,
-    licence: "Original audio, generated for ReAwake Alarm. All rights reserved.",
+    licence: "Original audio, generated for ReWakey Alarm. All rights reserved.",
     downloaded: true,
   }));
 }

@@ -3,7 +3,7 @@ package expo.modules.restuderalarm
 import android.view.KeyEvent
 
 /**
- * Blocks the volume-down and mute keys while ReAwake's ringing screen is the
+ * Blocks the volume-down and mute keys while ReWakey's ringing screen is the
  * foreground app. It is switched on by the JavaScript ring screen and off when
  * the screen closes, so it never fights the phone outside a ring.
  *

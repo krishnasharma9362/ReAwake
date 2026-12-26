@@ -1,6 +1,6 @@
 # Restuder Alarm 1.9.0 — UI/UX redesign
 
-> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReAwake at version 2.3.0. The text below is kept unchanged as a record.
+> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReWakey at version 2.3.0. The text below is kept unchanged as a record.
 
 Version 1.9.0 · Android version code 11 · package `com.restuder.alarm`
 Build profile: preview (APK) · previous version: 1.8.0 (code 10)

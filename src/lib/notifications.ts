@@ -201,7 +201,7 @@ async function syncTimerNotice(timer: TimerState, focus: boolean): Promise<void>
     if (timer.pausedLeft === null) return;
     await showTimerNotice(
       `${phase} paused · ${Math.ceil(timer.pausedLeft / 60_000)} min left`,
-      "Resume the timer in ReAwake Alarm when you are ready.",
+      "Resume the timer in ReWakey Alarm when you are ready.",
     );
     return;
   }
@@ -209,7 +209,7 @@ async function syncTimerNotice(timer: TimerState, focus: boolean): Promise<void>
     `${phase} timer · ends ${clockAt(timer.endsAt)}`,
     timer.phase === "rest"
       ? "The focus timer continues when this break ends."
-      : "ReAwake Alarm keeps the timer running when the app is closed.",
+      : "ReWakey Alarm keeps the timer running when the app is closed.",
   );
 }
 
@@ -326,8 +326,8 @@ async function runSync(
         content: {
           title:
             timer.phase === "rest"
-              ? "Break finished · ReAwake Alarm"
-              : "Focus block finished · ReAwake Alarm",
+              ? "Break finished · ReWakey Alarm"
+              : "Focus block finished · ReWakey Alarm",
           body:
             timer.phase === "rest"
               ? "Your break is over. The focus timer starts again with the time you saved."
@@ -357,7 +357,7 @@ export async function sendTestNotification(delaySeconds: number): Promise<boolea
     await prepareChannels("dawn.wav");
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: "ReAwake Alarm · test reminder",
+        title: "ReWakey Alarm · test reminder",
         body: "Reminder notices work. The alarm itself uses the native alarm engine.",
         sound: "dawn.wav",
         data: { test: true },

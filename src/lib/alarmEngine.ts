@@ -83,7 +83,7 @@ export function nativeAlarm(
     enabled: alarm.enabled,
     boostSystemVolume: alarm.loud || settings.boostSystemVolume,
     extraLoud: alarm.loud,
-    // Media is the only stream ReAwake rings on. There is no choice to make.
+    // Media is the only stream ReWakey rings on. There is no choice to make.
     audioMode: "media",
   };
 }
@@ -220,7 +220,7 @@ export async function setAlarmStreamVolume(percent: number): Promise<boolean> {
 
 /**
  * Block the volume-down and mute keys while the ringing screen is in front.
- * This only works while ReAwake is the foreground app, which is honest about
+ * This only works while ReWakey is the foreground app, which is honest about
  * what Android allows.
  */
 export async function setVolumeGuard(enabled: boolean): Promise<void> {

@@ -89,7 +89,7 @@ export async function openExactAlarmSettings(): Promise<boolean> {
 }
 
 /**
- * Ask for an exemption for ReAwake's own package, not for the whole phone.
+ * Ask for an exemption for ReWakey's own package, not for the whole phone.
  * The native module sends ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS with the
  * package URI. Android shows one dialog for this app only. If the phone does not
  * allow that dialog, the app's own App Info page opens instead.
@@ -140,7 +140,7 @@ export const RELIABILITY_FACTS: string[] = [
   "Alarms are scheduled in Android itself. They keep their time when the app is closed.",
   "The alarm sound comes from a foreground service, so it keeps playing when the screen is off.",
   "Scheduled alarms are restored after a restart, unless Android blocks the app.",
-  "If you force-stop ReAwake Alarm in Android settings, Android cancels its alarms until you open the app again.",
+  "If you force-stop ReWakey Alarm in Android settings, Android cancels its alarms until you open the app again.",
   "No app can stop you from powering off the phone, force-stopping it or uninstalling it.",
   "Battery saving can delay alarms on some phones. An exemption helps, but it is your choice.",
   "Samsung and some other brands add their own background limits. Sleep the app only if you accept later alarms.",
@@ -148,4 +148,4 @@ export const RELIABILITY_FACTS: string[] = [
 
 /** Extra step that some Samsung phones need after the Android exemption. */
 export const SAMSUNG_HINT =
-  "On Samsung phones, also open Settings > Battery > Background usage limits and make sure ReAwake Alarm is not in \"Sleeping apps\" or \"Deep sleeping apps\".";
+  "On Samsung phones, also open Settings > Battery > Background usage limits and make sure ReWakey Alarm is not in \"Sleeping apps\" or \"Deep sleeping apps\".";

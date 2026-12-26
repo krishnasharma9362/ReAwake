@@ -5,15 +5,15 @@
 | Item | Value |
 | --- | --- |
 | Organisation | ReDevelops |
-| App name | ReAwake |
-| Package | `com.redevelops.reawake` |
+| App name | ReWakey |
+| Package | `com.redevelops.rewakey` |
 | Version name | 2.3.0 |
 | Android versionCode | 15 |
-| Scheme / deep link | `reawake://` (alarm deep link: `reawake://alarm/<id>`) |
+| Scheme / deep link | `rewakey://` (alarm deep link: `rewakey://alarm/<id>`) |
 | Expo project owner | `iamdeaths-team` |
 | EAS project id | `4cb07db3-7680-47c9-a6f9-6d1731e345c1` |
 
-The app was renamed from Restuder Alarm to ReAwake at 2.3.0. The alarm engine, native services, receivers, audio, missions, storage and UI were kept. Internal native module names and storage keys were not renamed, to avoid breaking the alarm engine and saved data. `REBRAND_2.3.0.md` lists every change and every remaining Restuder reference.
+The app was renamed from Restuder Alarm to ReWakey at 2.3.0. The alarm engine, native services, receivers, audio, missions, storage and UI were kept. Internal native module names and storage keys were not renamed, to avoid breaking the alarm engine and saved data. `REBRAND_2.3.0.md` lists every change and every remaining Restuder reference.
 
 ## Framework and SDK versions
 
@@ -75,11 +75,11 @@ Run after all rebrand edits, in this environment:
 
 - `npx tsc --noEmit` — exit 0.
 - `node scripts/check_content.mjs` — exit 0 (17 missions, 95 sounds, 8 categories).
-- `npx expo config --type public` — exit 0; reports name ReAwake, slug reawake, scheme reawake, package `com.redevelops.reawake`.
+- `npx expo config --type public` — exit 0; reports name ReWakey, slug rewakey, scheme rewakey, package `com.redevelops.rewakey`.
 - `npx expo prebuild --platform android --clean` — exit 0.
 - `npx expo export --platform web` — exit 0.
 - `./gradlew assembleRelease` (arm64-v8a, then all three ABIs) — `BUILD SUCCESSFUL`.
-- APK inspected with `apkanalyzer`: application id `com.redevelops.reawake`, version name 2.3.0, versionCode 15, label `ReAwake`, deep-link scheme `reawake`, activity `com.redevelops.reawake.MainActivity`, minSdk 24, targetSdk 36.
+- APK inspected with `apkanalyzer`: application id `com.redevelops.rewakey`, version name 2.3.0, versionCode 15, label `ReWakey`, deep-link scheme `rewakey`, activity `com.redevelops.rewakey.MainActivity`, minSdk 24, targetSdk 36.
 - APK contains native libraries for arm64-v8a, armeabi-v7a and x86_64.
 - `apksigner verify` — APK is signed, with the Android debug certificate.
 - The release APK was built with `-Pandroid.enableMinifyInReleaseBuilds=false` because the R8 step ran out of memory in this 8 GB environment. The default in `gradle.properties` is still `true`.
@@ -93,12 +93,12 @@ Run after all rebrand edits, in this environment:
 4. **Promo backend (optional).** Set `expo.extra.promoApiUrl` to a server that validates codes.
 5. **GitHub.** Create the repository, upload the project, and use the initial commit message below. No remote was contacted.
 6. **Device test.** Run a full alarm test on a real phone: closed app, lock screen, reboot, exact-alarm permission on and off, each mission, custom sound.
-7. **New Play listing.** The package id is now `com.redevelops.reawake`, so this is a new app identity in Google Play. Existing installs of `com.restuder.alarm` cannot upgrade in place. A production keystore must be created and kept safe before the first upload.
+7. **New Play listing.** The package id is now `com.redevelops.rewakey`, so this is a new app identity in Google Play. Existing installs of `com.restuder.alarm` cannot upgrade in place. A production keystore must be created and kept safe before the first upload.
 
 ## Recommended initial commit message
 
 ```
-chore: rebrand Restuder Alarm to ReAwake 2.3.0 under ReDevelops
+chore: rebrand Restuder Alarm to ReWakey 2.3.0 under ReDevelops
 
 Complete source, assets, native Android module and generated project.
 Adds setup, feature, native, environment and known-issue documents.

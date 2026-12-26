@@ -127,7 +127,7 @@ class RestuderAlarmModule : Module() {
 
     /**
      * Blocks the volume-down and mute keys while the ring screen is in front.
-     * This only works while ReAwake owns the screen, which is all Android
+     * This only works while ReWakey owns the screen, which is all Android
      * allows an ordinary app to do.
      */
     AsyncFunction("setVolumeGuard") { enabled: Boolean ->
@@ -151,7 +151,7 @@ class RestuderAlarmModule : Module() {
       val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         ?: return@AsyncFunction false
       try {
-        clipboard.setPrimaryClip(ClipData.newPlainText("ReAwake", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText("ReWakey", text))
         true
       } catch (_: Exception) {
         false
@@ -278,7 +278,7 @@ class RestuderAlarmModule : Module() {
   }
 
   /**
-   * Opens a settings screen that is specific to ReAwake, never the full list
+   * Opens a settings screen that is specific to ReWakey, never the full list
    * of every app. Each branch has one fallback: this app's App Info page.
    */
   private fun openSettings(kind: String): Boolean {
@@ -296,7 +296,7 @@ class RestuderAlarmModule : Module() {
       }
       "battery" -> {
         // The app-specific exemption request. Android shows one dialog for
-        // ReAwake only. A phone without this screen falls back to App Info.
+        // ReWakey only. A phone without this screen falls back to App Info.
         val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
           .setData(packageUri)
         if (canOpen(request)) request else appDetails(packageUri)

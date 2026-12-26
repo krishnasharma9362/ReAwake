@@ -1,6 +1,6 @@
 # Restuder Alarm 2.0.0 — native alarm engine, Extreme Wake Mode, bigger sound library
 
-> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReAwake at version 2.3.0. The text below is kept unchanged as a record.
+> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReWakey at version 2.3.0. The text below is kept unchanged as a record.
 
 Version 2.0.0 (version code 12). Package stays `com.restuder.alarm`.
 The approved 1.9.0 screen design is kept. This release adds the alarm engine

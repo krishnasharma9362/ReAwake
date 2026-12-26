@@ -45,7 +45,7 @@ One-time alarms (`days` empty) fire once. After dismiss, `AlarmEngine.dismiss()`
 1. `AlarmManager` fires `AlarmReceiver`.
 2. `AlarmReceiver` calls `AlarmService.ring(context, id, false)`.
 3. `AlarmService` runs as a foreground service (`mediaPlayback` type), starts a high-importance notification, acquires a partial wake lock, and plays the sound with `MediaPlayer`.
-4. The notification has a full-screen intent when `ringFullScreen` is on. It opens `reawake://alarm/<id>`.
+4. The notification has a full-screen intent when `ringFullScreen` is on. It opens `rewakey://alarm/<id>`.
 5. JS polls `nativeRinging()` every 3 seconds and also listens for the deep link. It opens the `Ringing` screen.
 6. After the missions, JS calls `stopAlarm`. `AlarmEngine.dismiss()` stops the service, clears the ring state, disables a one-time alarm or schedules the next repeat.
 
@@ -71,7 +71,7 @@ The service is `START_NOT_STICKY`. Android may kill it; the notification and ala
 | `AlarmActionReceiver` | Handles the notification "Snooze" action |
 | `BootReceiver` | Reschedules on `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED`, exact-alarm permission change |
 | `AlarmService` | Foreground service that plays sound, vibration and the notification |
-| `ReAwakeAlarmModule` | Expo module bridge (sync, stop, snooze, status, test, volume, settings, immersive) |
+| `ReWakeyAlarmModule` | Expo module bridge (sync, stop, snooze, status, test, volume, settings, immersive) |
 
 ## Permissions
 

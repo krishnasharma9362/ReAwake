@@ -55,7 +55,7 @@ module.exports = function withAlarmActivity(config) {
       );
     }
     const override = `
-  // Blocks volume down and mute while ReAwake's ringing screen is in front.
+  // Blocks volume down and mute while ReWakey's ringing screen is in front.
   // Volume up still works, and the keys behave normally in every other screen.
   override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
     if (expo.modules.restuderalarm.VolumeKeyGuard.onKeyDown(keyCode)) return true

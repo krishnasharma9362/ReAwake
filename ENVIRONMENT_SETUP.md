@@ -75,10 +75,10 @@ The repository does not contain a keystore. The generated release build currentl
 
 | Variable | Required for Play | Use |
 | --- | --- | --- |
-| `REAWAKE_STORE_FILE` | Yes | absolute path to the `.jks` file |
-| `REAWAKE_STORE_PASSWORD` | Yes | store password |
-| `REAWAKE_KEY_ALIAS` | Yes | key alias |
-| `REAWAKE_KEY_PASSWORD` | Yes | key password |
+| `REWAKEY_STORE_FILE` | Yes | absolute path to the `.jks` file |
+| `REWAKEY_STORE_PASSWORD` | Yes | store password |
+| `REWAKEY_KEY_ALIAS` | Yes | key alias |
+| `REWAKEY_KEY_PASSWORD` | Yes | key password |
 
 These names are a suggestion. They are not read by the current build.
 

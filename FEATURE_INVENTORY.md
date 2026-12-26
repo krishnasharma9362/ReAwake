@@ -25,8 +25,8 @@ No item below was tested on a physical device or emulator in this environment. T
 | Full-screen ringing UI | `Ringing.tsx`, `plugins/withAlarmActivity.js` | Working (code + build) |
 | Native alarm rings with app closed | `AlarmService.kt`, `AlarmReceiver` | Working (code + build) |
 | Reboot / clock-change rescheduling | `BootReceiver`, `AlarmScheduler.rescheduleAll` | Working (code + build) |
-| Exact alarm permission flow | `AlarmSetup.tsx`, `reliability.ts`, `ReAwakeAlarmModule.kt` | Partially working — Android may delay without exact access |
-| Battery optimisation flow | `SettingsScreen.tsx`, `ReAwakeAlarmModule.kt` | Partially working — OEM screens differ |
+| Exact alarm permission flow | `AlarmSetup.tsx`, `reliability.ts`, `ReWakeyAlarmModule.kt` | Partially working — Android may delay without exact access |
+| Battery optimisation flow | `SettingsScreen.tsx`, `ReWakeyAlarmModule.kt` | Partially working — OEM screens differ |
 | Alarm sound library | `src/lib/sounds.ts`, `assets/sounds`, native `res/raw` | Working (code + build) |
 | Custom sound from phone | `src/lib/pickSound.ts`, `AlarmService.createFromUri` | Partially working — `file://` access can fail after cleanup |
 | Loud mode / volume ramp | `AlarmService.kt`, `alarmEngine.ts` | Working (code + build) |

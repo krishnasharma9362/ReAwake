@@ -251,7 +251,7 @@ object AlarmScheduler {
   fun ringIntent(context: Context, id: String): Intent =
     Intent(context, AlarmReceiver::class.java).apply {
       action = ACTION_RING
-      data = Uri.parse("reawake://alarm/" + Uri.encode(id))
+      data = Uri.parse("rewakey://alarm/" + Uri.encode(id))
       putExtra("alarmId", id)
     }
 

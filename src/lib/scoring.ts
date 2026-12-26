@@ -2,7 +2,7 @@ import type { Alarm, FocusEntry, WakeLog } from "../types";
 import { dateKey, streakFrom } from "./time";
 
 /**
- * ReAwake score, version 1.
+ * ReWakey score, version 1.
  *
  * Only data this app actually records is used:
  * - a wake-up entry (`WakeLog`) for a finished alarm;

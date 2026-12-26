@@ -1,6 +1,6 @@
 # Restuder Alarm 1.8.0 — what changed
 
-> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReAwake at version 2.3.0. The text below is kept unchanged as a record.
+> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReWakey at version 2.3.0. The text below is kept unchanged as a record.
 
 Version 1.8.0 (Android versionCode 10) builds on 1.7.0. No existing feature was removed.
 Package id stays `com.restuder.alarm`.

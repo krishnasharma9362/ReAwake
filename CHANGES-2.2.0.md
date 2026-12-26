@@ -1,6 +1,6 @@
 # Restuder Alarm 2.2.0
 
-> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReAwake at version 2.3.0. The text below is kept unchanged as a record.
+> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReWakey at version 2.3.0. The text below is kept unchanged as a record.
 
 Version 2.2.0, versionCode 14. Same package `com.restuder.alarm`, same signing key.
 

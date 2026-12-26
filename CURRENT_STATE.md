@@ -1,8 +1,8 @@
-# ReAwake current state
+# ReWakey current state
 
 Prepared: 2026-12-26  
 Purpose: handover to another AI for audit and continued building.  
-Basis: direct inspection of the current `reawake/` tree and the current APK. No app code was changed for this package.
+Basis: direct inspection of the current `rewakey/` tree and the current APK. No app code was changed for this package.
 
 ## Verification labels used here
 
@@ -15,15 +15,15 @@ No Android device or emulator was available. `adb devices` returned no device an
 
 ## 1. Identity and relationship to Restuder Alarm
 
-ReAwake is the **rebranded continuation of Restuder Alarm**, not a successor project. It is the same source tree and feature set, renamed at version 2.3.0 for organisation ReDevelops. The Android package changed, so Google Play and Android treat it as a new app with a new private data sandbox.
+ReWakey is the **rebranded continuation of Restuder Alarm**, not a successor project. It is the same source tree and feature set, renamed at version 2.3.0 for organisation ReDevelops. The Android package changed, so Google Play and Android treat it as a new app with a new private data sandbox.
 
 | Item | Current value | Evidence |
 | --- | --- | --- |
-| App name | ReAwake | `app.json`; APK label |
-| Expo slug | `reawake` | `app.json` |
-| URL scheme | `reawake` / `reawake://alarm/<id>` | `app.json`, Kotlin, `App.tsx` |
-| Android package / namespace | `com.redevelops.reawake` | `app.json`, Gradle, APK |
-| iOS bundle identifier | `com.redevelops.reawake` | `app.json` only; no iOS project |
+| App name | ReWakey | `app.json`; APK label |
+| Expo slug | `rewakey` | `app.json` |
+| URL scheme | `rewakey` / `rewakey://alarm/<id>` | `app.json`, Kotlin, `App.tsx` |
+| Android package / namespace | `com.redevelops.rewakey` | `app.json`, Gradle, APK |
+| iOS bundle identifier | `com.redevelops.rewakey` | `app.json` only; no iOS project |
 | Version name | 2.3.0 | `app.json`, Gradle, APK |
 | Android versionCode | 15 | `app.json`, Gradle, APK |
 | Expo owner | `iamdeaths-team` | `app.json`; still the old owner |
@@ -41,7 +41,7 @@ The changelogs give version order but do not give release dates. Dates below are
 4. **2.1.0 — versionCode 13 — date unknown.** Battery-limit fix; Settings back stack; top save notice; full-screen deep link; mission-id preservation; Wake-up Check improvements; volume-key guard; sleep autoplay; 95-sound library; Pro theme locks; reliability rebuild. Checks recorded; alarm runtime not tested.
 5. **2.2.0 — versionCode 14 — date unknown.** Alarm audio changed to the media stream only; permission setup rebuilt; missions self-check; shorter text; 20 additional calm tracks. APK build reported with the then-current EAS keystore; phone runtime not tested.
 6. **2.3.0 — versionCode 15 — app changes before rebrand, date unknown.** Central Pro entitlement; test/promo/purchase sources; billing state machine with Play Billing explicitly unconfigured; break timer and full Pomodoro cycle; timestamp recovery; scrollable time wheels and type-in; safe-area fixes.
-7. **2.3.0 rebrand — 2026-12-26.** Restuder Alarm renamed to ReAwake; app name, slug, scheme, Android package, iOS bundle id, launcher label, notifications, user-facing text and docs updated. Internal native module names and storage keys kept. Package became `com.redevelops.reawake`. The release APK was rebuilt on 2026-12-26; see section 7.
+7. **2.3.0 rebrand — 2026-12-26.** Restuder Alarm renamed to ReWakey; app name, slug, scheme, Android package, iOS bundle id, launcher label, notifications, user-facing text and docs updated. Internal native module names and storage keys kept. Package became `com.redevelops.rewakey`. The release APK was rebuilt on 2026-12-26; see section 7.
 
 ## 3. Current status
 
@@ -49,15 +49,15 @@ The changelogs give version order but do not give release dates. Dates below are
 
 | Item | Result |
 | --- | --- |
-| APK exists | `reawake-build/reawake-2.3.0.apk`, 91,157,558 bytes, 2026-12-26 14:48:28 UTC |
-| APK package | `com.redevelops.reawake` |
+| APK exists | `rewakey-build/rewakey-2.3.0.apk`, 91,157,558 bytes, 2026-12-26 14:48:28 UTC |
+| APK package | `com.redevelops.rewakey` |
 | APK version | 2.3.0, versionCode 15 |
 | APK SDK range | minSdk 24, targetSdk 36, compiled with SDK 37 |
 | APK native ABIs | arm64-v8a, armeabi-v7a, x86_64 |
 | APK archive | `unzip -t` reports no errors |
 | APK signature | Valid, but signed with the **Android Debug** certificate, not a production key |
 | APK SHA-256 | `7f201cdf275832a04a246db208982cdb896b3ed207c172ac1f96a3fc2cc89edc` |
-| Source identity | `app.json`, Gradle and the Kotlin package path agree on `com.redevelops.reawake` |
+| Source identity | `app.json`, Gradle and the Kotlin package path agree on `com.redevelops.rewakey` |
 
 ### Recorded in the project, not re-run in this packaging pass
 
@@ -128,11 +128,11 @@ These are historical results, not checks repeated for this package. The current 
 
 6. **EAS identity still points at the old owner/project.**
    - File: `app.json`: `owner: "iamdeaths-team"` and the old EAS project id.
-   - The slug is now `reawake`. EAS may reject or misattribute a build until the Expo project is moved/renamed and both values are updated.
+   - The slug is now `rewakey`. EAS may reject or misattribute a build until the Expo project is moved/renamed and both values are updated.
    - No GitHub or Expo account access was available to check the remote state.
 
 7. **No data migration from the old package.**
-   - Files: `src/store.tsx` keeps `restuder.state.v4`; Android gives `com.redevelops.reawake` a new sandbox.
+   - Files: `src/store.tsx` keeps `restuder.state.v4`; Android gives `com.redevelops.rewakey` a new sandbox.
    - Existing `com.restuder.alarm` alarms, settings, logs and XP are not visible to the new package. No export/import or migration is implemented.
 
 8. **The default release build path may fail in this 8 GB environment.**
@@ -165,14 +165,14 @@ These are historical results, not checks repeated for this package. The current 
 - Branch: `freebuff/b9bbe14a8fa5b1dbe128fb99`.
 - Commits: 2, both dated 2026-12-23: `d16cf40 Import cloud project files`, `f27521d Initial cloud project`.
 - Tracked files: 0 (`git ls-files` is empty).
-- The whole `reawake/` folder is **untracked**. The root status has 28 untracked entries, including the project, build artefacts and baseline copies. Nothing is committed for this project.
+- The whole `rewakey/` folder is **untracked**. The root status has 28 untracked entries, including the project, build artefacts and baseline copies. Nothing is committed for this project.
 - Remotes: none. `git remote -v` is empty; no `origin` or `upstream` URL exists.
 - GitHub repository: **unknown**. No remote is configured and no GitHub CLI/account access was available. It is not possible to say whether a private repository exists.
 - No credential-bearing URL was found in the packaged files. No credential was included.
 
 ## 6. Last work, failures and next step
 
-- The last app work completed the ReAwake rebrand at 2.3.0, rebuilt the Android release APK, inspected its identity/signature and prepared the source handover.
+- The last app work completed the ReWakey rebrand at 2.3.0, rebuilt the Android release APK, inspected its identity/signature and prepared the source handover.
 - **Build failure seen:** release builds with R8/minification enabled terminated with the exact message `Gradle build daemon disappeared unexpectedly`. The successful workaround was `-Pandroid.enableMinifyInReleaseBuilds=false`; the project default was not changed.
 - **Runtime checks could not be done:** no device or emulator was available (`adb devices` empty; `/dev/kvm` absent). This is the main disappointment: the native alarm has not been proven on a phone.
 - **Next fix wanted:** fix `src/lib/testChannels.ts` first so a production build really removes test Pro and reads the promo URL, then correct `APP_VERSION` and the lockfile version. After that, run a full device test of exact alarms, closed-app ringing, reboot rescheduling, notifications, each mission and custom audio.
@@ -191,7 +191,7 @@ These are historical results, not checks repeated for this package. The current 
 ### Install and static checks
 
 ```bash
-cd reawake
+cd rewakey
 npm ci
 npx tsc --noEmit
 node scripts/check_content.mjs
@@ -242,7 +242,7 @@ The reported success used the command above with minification disabled. The proj
 
 Both files are historical (version 1.7.0) and must not be used as current instructions. Specific stale statements:
 
-- Both say the current version is 1.7.0 with versionCode 9 and package `com.restuder.alarm`. Current: 2.3.0, code 15, `com.redevelops.reawake`.
+- Both say the current version is 1.7.0 with versionCode 9 and package `com.restuder.alarm`. Current: 2.3.0, code 15, `com.redevelops.rewakey`.
 - Both say there is no `android/` folder and native projects are generated only during EAS builds. Current: `android/` exists and is generated by `npx expo prebuild`; custom native code also exists in `modules/restuder-alarm`.
 - Both say the alarm needs the app open or that the notification is only a backup. Current: a native `AlarmManager`/foreground-service path is implemented for a closed app. It is unverified on hardware.
 - BUILD.md says a full-screen alarm over the lock screen needs native code and is not in the build. Current: native lock-screen/full-screen flags and a full-screen intent exist; device behaviour is unverified.
@@ -255,4 +255,4 @@ Both files are historical (version 1.7.0) and must not be used as current instru
 
 ## Current local data note
 
-The new package cannot read the old app's private AsyncStorage. The unchanged keys (`restuder.state.v4`, `restuder_alarm_engine`) make an import or same-package build possible in future, but no migration exists now. A user upgrading by installing `com.redevelops.reawake` starts with fresh app data.
+The new package cannot read the old app's private AsyncStorage. The unchanged keys (`restuder.state.v4`, `restuder_alarm_engine`) make an import or same-package build possible in future, but no migration exists now. A user upgrading by installing `com.redevelops.rewakey` starts with fresh app data.

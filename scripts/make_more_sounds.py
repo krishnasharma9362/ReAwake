@@ -1,6 +1,6 @@
-"""Make the extra ReAwake sounds for version 2.1.
+"""Make the extra ReWakey sounds for version 2.1.
 
-Every sound is generated here from maths, so ReAwake owns the audio. Calm
+Every sound is generated here from maths, so ReWakey owns the audio. Calm
 tracks use filtered noise and slow pads with no sharp hits, so they can loop
 under sleep and study. Alarm sounds use clear tone patterns.
 

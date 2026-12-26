@@ -17,7 +17,7 @@ const LEVEL_TITLES = [
   "Focus Fox",
   "Study Hawk",
   "Dawn Master",
-  "ReAwake Legend",
+  "ReWakey Legend",
 ];
 
 export interface LevelInfo {

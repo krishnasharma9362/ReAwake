@@ -1,17 +1,17 @@
-# ReAwake 2.3.0
+# ReWakey 2.3.0
 
-> **Rebrand note:** ReDevelops renamed this app from Restuder Alarm to **ReAwake** at version 2.3.0. The app name, Expo slug, scheme and Android package are now `ReAwake`, `reawake`, `reawake://` and `com.redevelops.reawake`. The historical changelogs (`CHANGES-*.md`, `PROJECT_HANDOFF.md`, `BUILD.md`) and a few internal identifiers still say Restuder. See `REBRAND_2.3.0.md` for the full list.
+> **Rebrand note:** ReDevelops renamed this app from Restuder Alarm to **ReWakey** at version 2.3.0. The app name, Expo slug, scheme and Android package are now `ReWakey`, `rewakey`, `rewakey://` and `com.redevelops.rewakey`. The historical changelogs (`CHANGES-*.md`, `PROJECT_HANDOFF.md`, `BUILD.md`) and a few internal identifiers still say Restuder. See `REBRAND_2.3.0.md` for the full list.
 
-ReAwake is an Android alarm clock built with Expo and React Native. It does not stop from one tap. The user must finish short wake-up missions (math, memory, typing, movement, shouting) before the alarm stops. It also has a Pomodoro focus timer, sleep sounds, a school timetable, XP and achievements, four themes, and a Pro screen.
+ReWakey is an Android alarm clock built with Expo and React Native. It does not stop from one tap. The user must finish short wake-up missions (math, memory, typing, movement, shouting) before the alarm stops. It also has a Pomodoro focus timer, sleep sounds, a school timetable, XP and achievements, four themes, and a Pro screen.
 
 ## Current version
 
 | Item | Value |
 | --- | --- |
-| App name | ReAwake |
+| App name | ReWakey |
 | Version | 2.3.0 |
 | Android versionCode | 15 |
-| Package | `com.redevelops.reawake` |
+| Package | `com.redevelops.rewakey` |
 | Expo SDK | 58 |
 | React Native | 0.88.2 |
 | React | 19.3.0 |
@@ -36,7 +36,7 @@ Requirements:
 - An Android device or emulator for `run:android`
 
 ```bash
-cd reawake
+cd rewakey
 npm ci
 ```
 
@@ -83,7 +83,7 @@ The generated Gradle project uses the debug signing key for the release build. T
 - **Gradle cannot find the SDK:** set `ANDROID_HOME` and `ANDROID_SDK_ROOT`, and make sure Platform 36 and build-tools 36.0.0 are installed.
 - **Wrong Java version:** use JDK 17. Newer JDKs may fail the React Native Gradle plugins.
 - **Alarm rings late:** allow exact alarms and remove battery limits for the app. The in-app Reliability screen shows the real permission state.
-- **Alarm is silent:** media volume must be up. ReAwake rings only on the media stream.
+- **Alarm is silent:** media volume must be up. ReWakey rings only on the media stream.
 - **Notification does not appear:** allow notifications and the "Alarms & reminders" permission.
 - **Test Pro unlock is missing:** this build has `expo.extra.buildChannel = "test"`. A production build must set it to `"production"`.
 

@@ -1,6 +1,6 @@
 # Project structure
 
-Root folder: `reawake/`
+Root folder: `rewakey/`
 
 ```
 app.json                  Expo config: name, version, permissions, plugins, build channel
@@ -40,11 +40,11 @@ modules/restuder-alarm/   local Expo module (native alarm engine)
     AlarmCore.kt          NativeAlarm model, AlarmStore, AlarmScheduler
     AlarmService.kt       foreground ring service, MediaPlayer, receivers,
                           BootReceiver, AlarmEngine actions
-    ReAwakeAlarmModule.kt JS bridge: sync, stop, snooze, status, settings
+    ReWakeyAlarmModule.kt JS bridge: sync, stop, snooze, status, settings
     VolumeKeyGuard.kt     blocks volume-down/mute while ring screen is in front
   android/src/main/res/raw/*.ogg   native copies of alarm sounds
-  src/ReAwakeAlarmModule.ts       typed JS bridge
-  src/ReAwakeAlarm.types.ts       bridge payload types
+  src/ReWakeyAlarmModule.ts       typed JS bridge
+  src/ReWakeyAlarm.types.ts       bridge payload types
 
 scripts/
   check_content.mjs       verifies mission ids, sound ids and files
@@ -59,7 +59,7 @@ android/                  generated native project (Expo prebuild)
   gradle/wrapper/         Gradle 9.4.1 wrapper
   app/build.gradle        app id, version, signing, SDK levels
   app/src/main/AndroidManifest.xml
-  app/src/main/java/com/redevelops/reawake/
+  app/src/main/java/com/redevelops/rewakey/
     MainActivity.kt       React activity + volume-key override
     MainApplication.kt    React Native / Expo application
   app/src/main/res/       icons, splash, notification sounds

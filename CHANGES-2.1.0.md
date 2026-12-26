@@ -1,6 +1,6 @@
 # Restuder Alarm 2.1.0
 
-> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReAwake at version 2.3.0. The text below is kept unchanged as a record.
+> **Historical document.** This file was written when the app was called Restuder Alarm. ReDevelops renamed it to ReWakey at version 2.3.0. The text below is kept unchanged as a record.
 
 Version 2.1.0 · Android versionCode 13 · package `com.restuder.alarm`
 Build type: preview APK, same keystore as 1.9.0 and 2.0.0.

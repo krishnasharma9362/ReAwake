@@ -136,7 +136,7 @@ class AlarmService : Service() {
 
   private fun startAudio(alarm: NativeAlarm) {
     val manager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-    // ReAwake always rings on the media stream. The phone alarm and ringtone
+    // ReWakey always rings on the media stream. The phone alarm and ringtone
     // streams are never used, so the media slider is the only control.
     val stream = AudioManager.STREAM_MUSIC
     requestFocus(manager, alarm)
@@ -289,7 +289,7 @@ class AlarmService : Service() {
   private fun acquireWakeLock() {
     val power = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
     if (wakeLock?.isHeld == true) return
-    wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReAwakeAlarm:ring").apply {
+    wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReWakeyAlarm:ring").apply {
       setReferenceCounted(false)
       try {
         acquire(ringMinutes * 60_000L + 60_000L)
@@ -322,7 +322,7 @@ class AlarmService : Service() {
     // The alarm opens the app through its own scheme, so the ring screen shows
     // at once even when the app was closed. The extra is a fallback for a phone
     // that drops the data URI.
-    val open = Intent(Intent.ACTION_VIEW, Uri.parse("reawake://alarm/" + Uri.encode(alarm.id))).apply {
+    val open = Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://alarm/" + Uri.encode(alarm.id))).apply {
       setPackage(packageName)
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or
         Intent.FLAG_ACTIVITY_CLEAR_TOP or
@@ -345,7 +345,7 @@ class AlarmService : Service() {
 
     val time = AlarmScheduler.humanTime(alarm.hour, alarm.minute)
     val title = if (alarm.label.isNotEmpty()) "${alarm.label} · $time" else "Alarm · $time"
-    val mission = if (alarm.mission.isNotEmpty()) "Mission: ${alarm.mission}" else "Open ReAwake to stop the alarm"
+    val mission = if (alarm.mission.isNotEmpty()) "Mission: ${alarm.mission}" else "Open ReWakey to stop the alarm"
 
     val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)

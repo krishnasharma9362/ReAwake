@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.redevelops.reawake'
+    namespace 'com.redevelops.rewakey'
     defaultConfig {
-        applicationId 'com.redevelops.reawake'
+        applicationId 'com.redevelops.rewakey'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 15
