@@ -37,6 +37,8 @@ data class NativeAlarm(
   val ringMinutes: Int,
   val enabled: Boolean,
   val boostSystemVolume: Boolean,
+  /** Extra-loud: hold the media stream at maximum while ringing. */
+  val extraLoud: Boolean,
   /** "media" or "alarm". Chooses the audio stream the player follows. */
   val audioMode: String
 ) {
@@ -62,6 +64,7 @@ data class NativeAlarm(
     json.put("ringMinutes", ringMinutes)
     json.put("enabled", enabled)
     json.put("boostSystemVolume", boostSystemVolume)
+    json.put("extraLoud", extraLoud)
     json.put("audioMode", audioMode)
     return json
   }
@@ -103,6 +106,7 @@ data class NativeAlarm(
         ringMinutes = json.optInt("ringMinutes", 10),
         enabled = json.optBoolean("enabled", true),
         boostSystemVolume = json.optBoolean("boostSystemVolume", false),
+        extraLoud = json.optBoolean("extraLoud", false),
         // Media is the only stream. An alarm saved by an older build may still
         // say "alarm", so it is forced to media here.
         audioMode = "media"
@@ -199,6 +203,7 @@ class AlarmStore(context: Context) {
     val json = alarm.toJson()
     json.put("startedAt", startedAt)
     json.put("fromSnooze", fromSnooze)
+    json.put("snoozeCount", snoozeCount(alarm.id))
     prefs.edit().putString(KEY_RINGING, json.toString()).apply()
   }
 

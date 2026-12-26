@@ -1,6 +1,7 @@
 package com.redevelops.reawake
 
 import android.view.KeyEvent
+import android.view.WindowManager
 
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +20,21 @@ class MainActivity : ReactActivity() {
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
     super.onCreate(null)
+
+    // Keep the ring screen over the lock screen and wake the display. The
+    // manifest flags do this too; setting them at runtime covers phones that
+    // ignore the manifest values.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+      setShowWhenLocked(true)
+      setTurnScreenOn(true)
+    } else {
+      @Suppress("DEPRECATION")
+      window.addFlags(
+        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+          WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+      )
+    }
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
   }
 
   /**

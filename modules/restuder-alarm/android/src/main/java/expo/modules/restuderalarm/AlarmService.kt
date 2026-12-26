@@ -35,6 +35,7 @@ class AlarmService : Service() {
   private var ringMinutes = 10
   private var activeAlarm: NativeAlarm? = null
   private var boostedVolume = false
+  private var extraLoud = false
   private var boostStream = AudioManager.STREAM_MUSIC
   private var focusRequest: AudioFocusRequest? = null
   private var elapsed = 0.0
@@ -61,6 +62,28 @@ class AlarmService : Service() {
         return
       }
       if (ratio < 1.0) handler.postDelayed(this, 500)
+    }
+  }
+
+  /**
+   * Extra-loud keeps the media stream at max while the alarm rings. Some phones
+   * block stream changes, so this is best effort and never crashes the ring.
+   */
+  private val volumeHoldRunnable = object : Runnable {
+    override fun run() {
+      if (!extraLoud) return
+      val manager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+      if (manager != null) {
+        try {
+          val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+          if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) < max) {
+            manager.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0)
+          }
+        } catch (_: Exception) {
+          // The phone locks the stream. In-app gain still stays at max.
+        }
+      }
+      if (extraLoud) handler.postDelayed(this, 500)
     }
   }
 
@@ -98,6 +121,7 @@ class AlarmService : Service() {
     activeAlarm = alarm
     ringMinutes = alarm.ringMinutes.coerceIn(1, 60)
     elapsed = 0.0
+    extraLoud = alarm.extraLoud
     store.setRinging(alarm, System.currentTimeMillis(), fromSnooze)
     store.setLastScheduledAt(System.currentTimeMillis())
 
@@ -116,7 +140,7 @@ class AlarmService : Service() {
     // streams are never used, so the media slider is the only control.
     val stream = AudioManager.STREAM_MUSIC
     requestFocus(manager, alarm)
-    if (alarm.boostSystemVolume && manager != null) {
+    if ((alarm.boostSystemVolume || alarm.extraLoud) && manager != null) {
       try {
         if (store.originalAlarmVolume() < 0) {
           store.setOriginalAlarmVolume(manager.getStreamVolume(stream))
@@ -131,6 +155,7 @@ class AlarmService : Service() {
         // Some phones lock the stream. In-app gain still works.
       }
     }
+    if (alarm.extraLoud) handler.post(volumeHoldRunnable)
 
     val created = try {
       if (alarm.soundUri != null) {
@@ -333,7 +358,6 @@ class AlarmService : Service() {
       .setOngoing(true)
       .setAutoCancel(false)
       .setOnlyAlertOnce(true)
-      .setSilent(true)
       .setColor(0xFFE3B368.toInt())
       .setContentIntent(openIntent)
       .setFullScreenIntent(openIntent, alarm.fullScreen)
@@ -405,6 +429,7 @@ class AlarmService : Service() {
   }
 
   private fun restoreVolume() {
+    extraLoud = false
     if (!boostedVolume) return
     boostedVolume = false
     val saved = store.originalAlarmVolume()

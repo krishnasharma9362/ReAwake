@@ -31,7 +31,28 @@ module.exports = function withAlarmActivity(config) {
       return cfg;
     }
     if (!src.includes("import android.view.KeyEvent")) {
-      src = src.replace(/^(package .*\r?\n)/m, "$1\nimport android.view.KeyEvent\n");
+      src = src.replace(/^(package .*\r?\n)/m, "$1\nimport android.view.KeyEvent\nimport android.view.WindowManager\n");
+    } else if (!src.includes("import android.view.WindowManager")) {
+      src = src.replace("import android.view.KeyEvent", "import android.view.KeyEvent\nimport android.view.WindowManager");
+    }
+    if (!src.includes("setShowWhenLocked(true)")) {
+      src = src.replace(
+        /super\.onCreate\(null\);/,
+        `super.onCreate(null);
+
+    // Runtime lock-screen flags sit beside the manifest flags.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+      setShowWhenLocked(true)
+      setTurnScreenOn(true)
+    } else {
+      @Suppress("DEPRECATION")
+      window.addFlags(
+        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+          WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+      )
+    }
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);`,
+      );
     }
     const override = `
   // Blocks volume down and mute while ReAwake's ringing screen is in front.

@@ -1,6 +1,8 @@
 package expo.modules.restuderalarm
 
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -142,6 +144,18 @@ class RestuderAlarmModule : Module() {
         VolumeKeyGuard.onBlocked = null
       }
       true
+    }
+
+    /** Copies a short text, for example a referral code. */
+    AsyncFunction("copyText") { text: String ->
+      val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        ?: return@AsyncFunction false
+      try {
+        clipboard.setPrimaryClip(ClipData.newPlainText("ReAwake", text))
+        true
+      } catch (_: Exception) {
+        false
+      }
     }
 
     /** Opens a real Android settings screen. Returns false if none exists. */
