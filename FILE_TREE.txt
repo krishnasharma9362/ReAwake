@@ -1,0 +1,403 @@
+ReAwake project file tree
+Generated: 2026-12-26
+Root: reawake/
+
+Every listed file gives its size in bytes. Excluded: node_modules, .expo, Android/Gradle build output, .cxx, .kotlin, dist, caches, APKs/AABs, logs, temporary files, local.properties, generated JS bundle, signing material and .env files.
+All paths are relative to reawake/.
+
+reawake/
+            92  .easignore
+           706  .gitignore
+          6193  AGENTS.md
+          2182  app.json
+         40182  App.tsx
+         11276  BUILD.md
+        105906  CHANGES-1.7.0.md
+          2751  CHANGES-1.8.0.md
+          6110  CHANGES-1.9.0.md
+          7825  CHANGES-2.0.0.md
+          8596  CHANGES-2.1.0.md
+          4414  CHANGES-2.2.0.md
+          4671  CHANGES-2.3.0.md
+         18233  CURRENT_STATE.md
+           336  eas.json
+          4389  ENVIRONMENT_SETUP.md
+          7329  FEATURE_INVENTORY.md
+          6063  HANDOVER.md
+           307  index.ts
+          4778  KNOWN_ISSUES.md
+          1106  LICENSE
+          6428  NATIVE_ANDROID.md
+        257645  package-lock.json
+          1029  package.json
+         75013  PROJECT_HANDOFF.md
+          7193  PROJECT_STRUCTURE.md
+          5128  README.md
+          9250  REBRAND_2.3.0.md
+            85  tsconfig.json
+android/
+           219  .gitignore
+           695  build.gradle
+          3353  gradle.properties
+          8618  gradlew
+          3093  gradlew.bat
+          1260  settings.gradle
+android/app/
+          8216  build.gradle
+           562  proguard-rules.pro
+android/app/src/debug/
+           374  AndroidManifest.xml
+android/app/src/debugOptimized/
+           374  AndroidManifest.xml
+android/app/src/main/
+          3724  AndroidManifest.xml
+android/app/src/main/java/com/redevelops/reawake/
+          2577  MainActivity.kt
+          1494  MainApplication.kt
+android/app/src/main/res/drawable/
+           245  ic_launcher_background.xml
+          1917  rn_edit_text_material.xml
+android/app/src/main/res/drawable-hdpi/
+         20754  splashscreen_logo.png
+android/app/src/main/res/drawable-mdpi/
+         12863  splashscreen_logo.png
+android/app/src/main/res/drawable-xhdpi/
+         29081  splashscreen_logo.png
+android/app/src/main/res/drawable-xxhdpi/
+         47123  splashscreen_logo.png
+android/app/src/main/res/drawable-xxxhdpi/
+         66529  splashscreen_logo.png
+android/app/src/main/res/mipmap-anydpi-v26/
+           334  ic_launcher.xml
+           334  ic_launcher_round.xml
+android/app/src/main/res/mipmap-hdpi/
+          5789  ic_launcher.webp
+          5960  ic_launcher_background.webp
+         11190  ic_launcher_foreground.webp
+          2139  ic_launcher_monochrome.webp
+          6510  ic_launcher_round.webp
+android/app/src/main/res/mipmap-mdpi/
+          3051  ic_launcher.webp
+          3411  ic_launcher_background.webp
+          5598  ic_launcher_foreground.webp
+          1317  ic_launcher_monochrome.webp
+          3426  ic_launcher_round.webp
+android/app/src/main/res/mipmap-xhdpi/
+          9246  ic_launcher.webp
+          8772  ic_launcher_background.webp
+         18945  ic_launcher_foreground.webp
+          2629  ic_launcher_monochrome.webp
+         10413  ic_launcher_round.webp
+android/app/src/main/res/mipmap-xxhdpi/
+         18415  ic_launcher.webp
+         15702  ic_launcher_background.webp
+         39763  ic_launcher_foreground.webp
+          5065  ic_launcher_monochrome.webp
+         20119  ic_launcher_round.webp
+android/app/src/main/res/mipmap-xxxhdpi/
+         29396  ic_launcher.webp
+         23353  ic_launcher_background.webp
+         67631  ic_launcher_foreground.webp
+          5325  ic_launcher_monochrome.webp
+         31698  ic_launcher_round.webp
+android/app/src/main/res/raw/
+        192044  beeps.wav
+        192044  chime.wav
+        224044  dawn.wav
+        192044  siren.wav
+android/app/src/main/res/values/
+           172  colors.xml
+            67  strings.xml
+           592  styles.xml
+android/gradle/wrapper/
+         46175  gradle-wrapper.jar
+           252  gradle-wrapper.properties
+assets/
+         17549  android-icon-background.png
+         78796  android-icon-foreground.png
+          4140  android-icon-monochrome.png
+          1129  favicon.png
+        393493  icon.png
+         17547  splash-icon.png
+assets/sounds/
+        160044  airhorn.wav
+        352844  airRaid.wav
+        352844  alarmWave.wav
+        160044  arcade.wav
+        192044  beeps.wav
+        256044  binaural.wav
+        224044  birds.wav
+        352844  blast.wav
+        160044  boing.wav
+        256044  breathe.wav
+        256044  brownNoise.wav
+        160044  buzzer.wav
+        352844  cartoon.wav
+        256044  cassette.wav
+        192044  chime.wav
+        256044  crickets.wav
+        224044  dawn.wav
+        352844  dawnBirds.wav
+        256044  deepFocus.wav
+        425610  distantThunder.wav
+        160044  drop.wav
+        160044  duck.wav
+        425610  dustyPiano.wav
+        352844  electricStorm.wav
+        425610  eveningTape.wav
+        160044  fail.wav
+        352844  finalBoss.wav
+        425610  forestNight.wav
+        256044  forestRain.wav
+        352844  frog.wav
+        256044  gentlePad.wav
+        352844  glassChimes.wav
+        256044  glassRain.wav
+        160044  glitch.wav
+        224044  harp.wav
+        352844  hype.wav
+        160044  hyper.wav
+        352844  kalimba.wav
+        352844  kazoo.wav
+        160044  klaxon.wav
+        425610  lakeDawn.wav
+        352844  laserRush.wav
+        256044  leaves.wav
+        224044  lofi.wav
+        425610  lofiChords.wav
+        256044  lofiStudy.wav
+        425610  longBreath.wav
+        352844  machineGun.wav
+        224044  marimba.wav
+        425610  midnightKeys.wav
+        425610  mountainBreeze.wav
+        256044  musicBox.wav
+        192044  neon.wav
+        256044  nightDesk.wav
+        352844  nightDrive.wav
+        352844  nitro.wav
+        160044  nokia.wav
+        256044  oceanCalm.wav
+        352844  oldBell.wav
+        425610  pageTurns.wav
+        192044  phonk.wav
+        224044  piano.wav
+        425610  pinkNoise.wav
+        160044  pulse.wav
+        425610  quietRoom.wav
+        224044  rain.wav
+        425610  rainyLibrary.wav
+        425610  rainyLoop.wav
+        160044  rampage.wav
+        352844  redAlert.wav
+        160044  robot.wav
+        192044  siren.wav
+        352844  sledge.wav
+        256044  slowStrings.wav
+        425610  slowTicks.wav
+        224044  softbell.wav
+        425610  softGroove.wav
+        256044  softPiano.wav
+        425610  stillWater.wav
+        352844  stomp.wav
+        256044  stream.wav
+        352844  sunrise.wav
+        192044  synthwave.wav
+        256044  tapeDust.wav
+        352844  thunderClap.wav
+        352844  thunderRain.wav
+        352844  tornado.wav
+        425610  velvetPad.wav
+        425610  warmDrone.wav
+        256044  warmKeys.wav
+        425610  waterfall.wav
+        256044  waves.wav
+        256044  whiteSoft.wav
+        256044  wind.wav
+        352844  yodel.wav
+modules/restuder-alarm/
+          3709  CHANGELOG.md
+           117  expo-module.config.json
+          1106  LICENSE
+modules/restuder-alarm/android/
+           289  build.gradle
+modules/restuder-alarm/android/src/main/
+          1835  AndroidManifest.xml
+modules/restuder-alarm/android/src/main/java/expo/modules/restuderalarm/
+         12072  AlarmCore.kt
+         19024  AlarmService.kt
+         11620  RestuderAlarmModule.kt
+           879  VolumeKeyGuard.kt
+modules/restuder-alarm/android/src/main/res/raw/
+         19057  airhorn.ogg
+         46739  airraid.ogg
+         13549  alarmwave.ogg
+         27733  arcade.ogg
+          7656  beeps.ogg
+         10290  binaural.ogg
+         40687  birds.ogg
+         42091  blast.ogg
+          9174  boing.ogg
+         12408  breathe.ogg
+         36828  brownnoise.ogg
+         20755  buzzer.ogg
+         33562  cartoon.ogg
+         38498  cassette.ogg
+         13582  chime.ogg
+         39771  crickets.ogg
+         13776  dawn.ogg
+         14715  dawnbirds.ogg
+         12228  deepfocus.ogg
+         50410  distantthunder.ogg
+         25651  drop.ogg
+         15767  duck.ogg
+         17183  dustypiano.ogg
+         45985  electricstorm.ogg
+         50978  eveningtape.ogg
+         22979  fail.ogg
+         54786  finalboss.ogg
+         51267  forestnight.ogg
+         37769  forestrain.ogg
+         15571  frog.ogg
+         33528  gentlepad.ogg
+         20337  glasschimes.ogg
+         37503  glassrain.ogg
+         22324  glitch.ogg
+         22884  harp.ogg
+         40867  hype.ogg
+         28251  hyper.ogg
+         20560  kalimba.ogg
+         40305  kazoo.ogg
+         27159  klaxon.ogg
+         51035  lakedawn.ogg
+         51424  laserrush.ogg
+         37774  leaves.ogg
+         32781  lofi.ogg
+         22229  lofichords.ogg
+         36548  lofistudy.ogg
+         16737  longbreath.ogg
+         51461  machinegun.ogg
+         13400  marimba.ogg
+         21577  midnightkeys.ogg
+         50518  mountainbreeze.ogg
+         16243  musicbox.ogg
+         30886  neon.ogg
+         36384  nightdesk.ogg
+         52517  nightdrive.ogg
+         47807  nitro.ogg
+         27548  nokia.ogg
+         36926  oceancalm.ogg
+         21315  oldbell.ogg
+         54846  pageturns.ogg
+         33851  phonk.ogg
+         14713  piano.ogg
+         51653  pinknoise.ogg
+          6512  pulse.ogg
+         50660  quietroom.ogg
+         33660  rain.ogg
+         52108  rainylibrary.ogg
+         51632  rainyloop.ogg
+         26736  rampage.ogg
+         37716  redalert.ogg
+         20091  robot.ogg
+         31051  siren.ogg
+         22305  sledge.ogg
+         34572  slowstrings.ogg
+         15957  slowticks.ogg
+         12837  softbell.ogg
+         15184  softgroove.ogg
+         14275  softpiano.ogg
+         50518  stillwater.ogg
+         24246  stomp.ogg
+         37877  stream.ogg
+         12843  sunrise.ogg
+         30637  synthwave.ogg
+         40331  tapedust.ogg
+         42502  thunderclap.ogg
+         46854  thunderrain.ogg
+         42928  tornado.ogg
+         15849  velvetpad.ogg
+         14265  warmdrone.ogg
+         14897  warmkeys.ogg
+         52898  waterfall.ogg
+         37895  waves.ogg
+         37843  whitesoft.ogg
+         37164  wind.ogg
+         44381  yodel.ogg
+modules/restuder-alarm/src/
+          2167  RestuderAlarm.types.ts
+           931  RestuderAlarmModule.ts
+          1085  RestuderAlarmModule.web.ts
+plugins/
+          1949  withAlarmActivity.js
+scripts/
+          3267  check_content.mjs
+          8305  make-music.mjs
+         10868  make-sounds.mjs
+         10741  make_more_sounds.py
+          7980  make_sounds.py
+src/
+         19740  store.tsx
+          4985  theme.ts
+          8491  types.ts
+src/components/
+          5736  AlarmToast.tsx
+         14352  MissionPreview.tsx
+          4568  MusicPanel.tsx
+          6796  progress.tsx
+         10129  ui.tsx
+         13154  Wheel.tsx
+src/games/
+         11664  bodyGames.tsx
+          1589  index.tsx
+          3942  shared.tsx
+         12154  textGames.tsx
+         14568  visualGames.tsx
+src/lib/
+          7673  alarmEngine.ts
+          5408  billing.ts
+          5533  entitlements.ts
+          1222  feedback.ts
+          5786  gamification.ts
+         13103  notifications.ts
+           378  permissionText.ts
+           954  pickSound.ts
+          2598  pomodoro.ts
+          2542  premium.ts
+          5379  quotes.ts
+          5521  reliability.ts
+          3529  sound.ts
+          5331  soundCatalog.ts
+         19096  sounds.ts
+          1424  surprise.ts
+          1066  testChannels.ts
+          3905  time.ts
+          1746  timerMethods.ts
+          2465  timerThemes.ts
+            93  version.ts
+src/missions/
+          5648  catalog.ts
+src/screens/
+          4475  AboutScreen.tsx
+         37437  AlarmEditor.tsx
+         13094  AlarmSetup.tsx
+         18919  FocusTimer.tsx
+          6140  HelpScreen.tsx
+         15274  HomeScreen.tsx
+         13978  InsightsScreen.tsx
+          5890  Leaderboard.tsx
+         10634  LoginScreen.tsx
+         17923  Onboarding.tsx
+         25630  ProModal.tsx
+         11338  Ringing.tsx
+         21284  SettingsExtra.tsx
+         51316  SettingsScreen.tsx
+         13357  SleepScreen.tsx
+         19294  SoundPicker.tsx
+          5021  TermsScreen.tsx
+         21853  TimerScreen.tsx
+         28454  TimetableScreen.tsx
+          6105  WakeCheckOverlay.tsx
+
+Listed files: 355
+Listed bytes: 34317594
