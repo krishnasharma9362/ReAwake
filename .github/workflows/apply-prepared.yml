@@ -18,7 +18,7 @@ jobs:
       - name: Apply bundle and commit
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/reawake-changes.tgz "https://tmpfiles.org/dl/1798321199.f1f9eef5ff813c5c/wlA9N3Bshhby/reawake-changes.tgz"
+          curl -fL --retry 3 -o /tmp/reawake-changes.tgz "https://tmpfiles.org/dl/1798321642.27c9a74c712b61cb/wXAuNFsyJR14/reawake-changes.tgz"
           echo "fabbca6dadb9dffd6acb327ee0a6c5f01ff4593d76e90e96879eb90b43bfb3ea  /tmp/reawake-changes.tgz" | sha256sum -c -
           tar -xzf /tmp/reawake-changes.tgz -C .
           rm -f .github/workflows/build-apk.yml
