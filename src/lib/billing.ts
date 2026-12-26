@@ -60,7 +60,7 @@ export const PRO_PLANS: ProPlan[] = [
 
 /** The old lifetime placeholder was removed from the UI and product list. */
 export const LEGACY_LIFETIME_NOTE =
-  "A legacy restuder_pro_lifetime placeholder existed in the old build. It had no store product and is no longer sold or shown.";
+  "An old lifetime placeholder existed in the old build. It had no store product and is no longer sold or shown.";
 
 /** Server endpoint that verifies a purchase token. Empty = not configured. */
 export const VERIFY_URL = "";
