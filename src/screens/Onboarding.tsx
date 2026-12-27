@@ -84,9 +84,7 @@ export function Onboarding({
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom", "left", "right"]}>
         <View style={{ paddingHorizontal: 20, paddingTop: 10, gap: 10 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 2.4, fontWeight: "800" }}>
-              LET US SET YOUR FIRST ALARM
-            </Text>
+            
             <Pressable onPress={onSkip} hitSlop={10}>
               <Text style={{ color: theme.colors.muted, fontSize: 12 }}>Skip</Text>
             </Pressable>
@@ -116,8 +114,8 @@ export function Onboarding({
         >
           {step === 0 ? (
             <View style={{ alignItems: "center", gap: 10 }}>
-              <Text style={heading(theme)}>What time do you want to wake up?</Text>
-              <Text style={sub(theme)}>Turn the wheels, or tap the time to type it.</Text>
+              
+              
               <View style={{ marginTop: 6 }}>
                 <TimeWheel
                   hour={hour}
@@ -134,7 +132,7 @@ export function Onboarding({
           {step === 1 ? (
             <View style={{ gap: 10 }}>
               <Text style={heading(theme)}>How often?</Text>
-              <Text style={sub(theme)}>You can change this later.</Text>
+              
               {REPEAT_PRESETS.map((item) => {
                 const selected = item.days.join() === days.join();
                 return (
@@ -155,11 +153,8 @@ export function Onboarding({
 
           {step === 2 ? (
             <View style={{ gap: 10 }}>
-              <Text style={heading(theme)}>Pick a wake-up mission</Text>
-              <Text style={sub(theme)}>
-                You must finish it to stop the alarm. Free plan: {limit} mission. {MISSIONS.length}{" "}
-                games in total.
-              </Text>
+              
+              
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {MISSIONS.map((item) => {
                   const selected = mission === item.id;
@@ -198,8 +193,8 @@ export function Onboarding({
 
           {step === 3 ? (
             <View style={{ gap: 10 }}>
-              <Text style={heading(theme)}>Choose your wake sound</Text>
-              <Text style={sub(theme)}>Lo-fi, soft and nature tracks. Tap to hear one.</Text>
+              
+              
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                 {SOUND_CATEGORIES.map((name) => {
                   const selected = category === name;
@@ -270,9 +265,7 @@ export function Onboarding({
               </View>
               {!pro ? (
                 <Pressable onPress={onUpgrade} style={{ paddingVertical: 8 }}>
-                  <Text style={{ color: theme.colors.accent, fontSize: 12, fontWeight: "800" }}>
-                    Get Pro for all 20 calm tracks and every mission →
-                  </Text>
+                  
                 </Pressable>
               ) : null}
             </View>
@@ -280,11 +273,11 @@ export function Onboarding({
 
           {step === 4 ? (
             <View style={{ gap: 12 }}>
-              <Text style={heading(theme)}>Ready. name your alarm.</Text>
+              
               <TextInput
                 value={label}
                 onChangeText={setLabel}
-                placeholder="Morning run"
+                placeholder="Morning"
                 placeholderTextColor={theme.colors.muted}
                 style={{
                   backgroundColor: theme.colors.surface,
@@ -319,9 +312,7 @@ export function Onboarding({
                   </View>
                 ))}
               </View>
-              <Text style={sub(theme)}>
-                You can add more missions, a wake-up check and snooze rules in the alarm editor.
-              </Text>
+              
             </View>
           ) : null}
         </ScrollView>
@@ -367,9 +358,7 @@ export function Onboarding({
               <Text style={{ color: theme.colors.textSoft, fontSize: 13, lineHeight: 20 }}>
                 {missionInfo?.how}
               </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                The alarm stops only when you finish this mission.
-              </Text>
+              
 
               <Pressable
                 onPress={() => {

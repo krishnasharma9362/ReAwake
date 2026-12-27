@@ -154,13 +154,7 @@ export function SleepScreen({
                 >
                   {playing ? soundName(track) : "Nothing playing"}
                 </Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 2 }}>
-                  {playing
-                    ? minutesLeft === null
-                      ? "Plays until you stop it."
-                      : `Sleep timer stops it in ${clockLeft(minutesLeft)}.`
-                    : "Tap any track below to start it."}
-                </Text>
+                
               </View>
               <View
                 style={{
@@ -251,15 +245,13 @@ export function SleepScreen({
                 gap: 7,
               }}
             >
-              <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>
-                🔒 {lockedName} needs ReWakey Pro
-              </Text>
+              
               <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
                 Nothing was selected or started. Three free tracks in each category stay open, and
                 the current sound keeps playing.
               </Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <Button title="See Pro" compact onPress={onUpgrade} />
+                <Button title="See" compact onPress={onUpgrade} />
                 <Button title="Close" compact variant="ghost" onPress={() => setLockedName(null)} />
               </View>
             </View>
@@ -348,14 +340,10 @@ export function SleepScreen({
               <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
                 {breathing ? phase.label : "Ready"}
               </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 2 }}>
-                {breathing ? `${breathLeft}s left` : "1 minute"}
-              </Text>
+              
             </Animated.View>
           </View>
-          <Text style={{ color: theme.colors.textSoft, fontSize: 11.5, textAlign: "center", lineHeight: 17 }}>
-            Slow breathing lowers your heart rate before bed. In for 4, hold for 2, out for 6.
-          </Text>
+          
           <Button
             title={breathing ? "Stop breathing" : "Start 1-minute breath"}
             variant={breathing ? "soft" : "primary"}

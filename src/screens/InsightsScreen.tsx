@@ -128,9 +128,7 @@ export function InsightsScreen({
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "800" }}>Morning report</Text>
-          <Text style={{ color: theme.colors.muted, fontSize: 13, marginTop: 4 }}>
-            Your wake-ups, week by week.
-          </Text>
+          
         </View>
         <Pressable
           onPress={() => setBoardOpen(true)}
@@ -170,25 +168,19 @@ export function InsightsScreen({
           <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "800" }}>
             {todayEntry ? `Up at ${clockOf(minutesOf(todayEntry))}` : "Not up yet today"}
           </Text>
-          <Text style={{ color: theme.colors.muted, fontSize: 12, marginTop: 2 }}>
-            {todayEntry
-              ? `${todayEntry.missions.length} mission${todayEntry.missions.length === 1 ? "" : "s"} done`
-              : upcoming
-                ? `Next alarm ${alarmTime(upcoming.alarm)} · in ${formatCountdown(upcoming.at.getTime() - now.getTime())}`
-                : "No alarm is on. Turn one on for tomorrow."}
-          </Text>
+          
         </View>
       </View>
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <Stat label="Current streak" value={`${streak}d`} hint={streak === 1 ? "day" : "days"} />
-        <Stat label="Best streak" value={`${best}d`} hint={best === 1 ? "day" : "days"} />
+        <Stat label="Current" value={`${streak}d`} hint={streak === 1 ? "day" : "days"} />
+        <Stat label="Best" value={`${best}d`} hint={best === 1 ? "day" : "days"} />
       </View>
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <Stat label="This week" value={String(weekHits)} hint="wake-ups" />
+        <Stat label="This" value={String(weekHits)} hint="wake-ups" />
         <Stat
-          label="Plan met"
+          label="Plan"
           value={planRate === null ? "—" : `${planRate}%`}
           hint={plannedDays === 0 ? "no plan yet" : `${weekHits} of ${plannedDays} days`}
         />
@@ -247,18 +239,12 @@ export function InsightsScreen({
             </View>
           ))}
         </View>
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          {trend === 0
-            ? "Same as last week."
-            : trend > 0
-              ? `${trend} more wake-up${trend === 1 ? "" : "s"} than last week. Keep it up.`
-              : `${Math.abs(trend)} fewer wake-up${Math.abs(trend) === 1 ? "" : "s"} than last week.`}
-        </Text>
+        
       </View>
 
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <Stat label="Avg wake time" value={avgMinutes === null ? "—" : clockOf(avgMinutes)} hint="this week" />
-        <Stat label="Earliest" value={earliest === null ? "—" : clockOf(earliest)} hint="this week" />
+        <Stat label="Avg" value={avgMinutes === null ? "—" : clockOf(avgMinutes)} hint="this" />
+        <Stat label="Earliest" value={earliest === null ? "—" : clockOf(earliest)} hint="this" />
       </View>
 
       <View
@@ -272,16 +258,8 @@ export function InsightsScreen({
         }}
       >
         <Label>Most used mission</Label>
-        <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800", marginTop: 2 }}>
-          {topMission
-            ? `${MISSION_MAP[topMission[0]]?.emoji ?? "✅"} ${MISSION_MAP[topMission[0]]?.name ?? "Mission"} · ${topMission[1]}×`
-            : "No mission yet"}
-        </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          {upcoming
-            ? `Next alarm: ${alarmTime(upcoming.alarm)} · ${upcoming.alarm.label || "Alarm"}`
-            : "No alarm is on right now."}
-        </Text>
+        
+        
       </View>
 
       <View style={{ gap: 8 }}>
@@ -321,9 +299,7 @@ export function InsightsScreen({
             <Text style={{ color: theme.colors.text, fontWeight: "700", marginTop: 8 }}>
               Nothing here yet
             </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 12, marginTop: 4, textAlign: "center" }}>
-              Finish a mission and your first wake-up lands here.
-            </Text>
+            
           </View>
         ) : (
           log.slice(0, 6).map((entry) => {

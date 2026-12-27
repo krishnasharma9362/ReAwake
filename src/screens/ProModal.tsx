@@ -137,7 +137,7 @@ export function ProModal({
           <Pressable
             onPress={onClose}
             hitSlop={14}
-            accessibilityLabel="Close Pro page"
+            accessibilityLabel="Close"
             style={{
               width: 34,
               height: 34,
@@ -165,25 +165,14 @@ export function ProModal({
         >
           {pro ? (
             <View style={{ gap: 4 }}>
-              <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-                {entitlement.source === "purchase"
-                  ? "Google Play purchase"
-                  : entitlement.source === "promo"
-                    ? entitlement.label ?? "Promo code"
-                    : "Developer test unlock"}{" "}
-                · every Pro feature is open.
-              </Text>
+              
               {entitlement.source !== "purchase" ? (
                 <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
                   This is not a paid subscription. No payment was made.
                 </Text>
               ) : null}
             </View>
-          ) : (
-            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-              More missions, every sound and the tools that make mornings stick.
-            </Text>
-          )}
+          ) : (null)}
 
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {BENEFITS.map(([icon, title, line]) => (
@@ -250,11 +239,7 @@ export function ProModal({
                   <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: "900" }}>
                     {item.priceLabel}
                   </Text>
-                  {item.trialDays > 0 ? (
-                    <Text style={{ color: theme.colors.accent, fontSize: 10, fontWeight: "800" }}>
-                      {item.trialDays}-day free trial
-                    </Text>
-                  ) : null}
+                  {item.trialDays > 0 ? (null) : null}
                   {item.perMonthLabel ? (
                     <Text style={{ color: theme.colors.accent, fontSize: 10, fontWeight: "800" }}>
                       {item.perMonthLabel}
@@ -280,9 +265,7 @@ export function ProModal({
               {plan.id === "monthly" ? "Google Play charges ₹149 after 2 days. " : "No free trial on yearly. "}
               {PREVIEW_PRICE_LABEL}.
             </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 9.5 }}>
-              Product: {plan.productId} · renews automatically · cancel in Google Play.
-            </Text>
+            
           </View>
 
           <Pressable onPress={() => setConsent(!consent)} style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
@@ -315,9 +298,7 @@ export function ProModal({
             }}
           >
             <Text style={{ fontSize: 14 }}>🎟️</Text>
-            <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "700", flex: 1 }}>
-              Have a redeem code?
-            </Text>
+            
             <Text style={{ color: theme.colors.muted, fontSize: 11 }}>{promoOpen ? "▴" : "▾"}</Text>
           </Pressable>
 
@@ -330,12 +311,12 @@ export function ProModal({
                     setCode(value);
                     setCodeMessage(null);
                   }}
-                  placeholder="Enter code"
+                  placeholder="Enter"
                   placeholderTextColor={theme.colors.muted}
                   autoCapitalize="characters"
                   autoCorrect={false}
                   maxLength={40}
-                  accessibilityLabel="Redeem code"
+                  accessibilityLabel="Redeem"
                   style={{
                     flex: 1,
                     color: theme.colors.text,
@@ -355,11 +336,7 @@ export function ProModal({
                   {codeMessage}
                 </Text>
               ) : null}
-              {!promo.available ? (
-                <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                  Codes are disabled in this build. The server checks expiry, limits and abuse.
-                </Text>
-              ) : TEST_UNLOCK_ENABLED ? (
+              {!promo.available ? (null) : TEST_UNLOCK_ENABLED ? (
                 <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
                   TEST: code {`"1"`} unlocks Pro in this test channel only.
                 </Text>
@@ -397,14 +374,10 @@ export function ProModal({
 
           {!pro ? (
             <View style={{ borderRadius: 14, borderWidth: 1, borderColor: theme.colors.border, padding: 11, gap: 6 }}>
-              <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>
-                Watch one ad for 24 hours of Pro
-              </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
-                Granted after server verification. Stacks up to 3 days.
-              </Text>
+              
+              
               <Button
-                title="Watch ad"
+                title="Watch"
                 compact
                 onPress={async () => {
                   setBusy(true);
@@ -420,11 +393,7 @@ export function ProModal({
           ) : null}
 
           <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
-            {(["terms", "privacy", "refunds"] as const).map((id) => (
-              <Text key={id} onPress={() => setLegal(id)} style={{ color: theme.colors.muted, fontSize: 10, textDecorationLine: "underline" }}>
-                {id === "terms" ? "Terms" : id === "privacy" ? "Privacy" : "Refunds"}
-              </Text>
-            ))}
+            {(["terms", "privacy", "refunds"] as const).map((id) => null)}
           </View>
 
           {TEST_UNLOCK_ENABLED ? (
@@ -434,7 +403,7 @@ export function ProModal({
               </Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <Button
-                  title="Enable test Pro"
+                  title="Enable"
                   compact
                   onPress={() => {
                     onEntitlement(testEntitlement());
@@ -453,9 +422,7 @@ export function ProModal({
             </View>
           ) : null}
 
-          <Text style={{ color: theme.colors.muted, fontSize: 9.5, lineHeight: 14, textAlign: "center" }}>
-            {LEGACY_LIFETIME_NOTE} No card details are collected by ReWakey.
-          </Text>
+          
         </ScrollView>
       </View>
 

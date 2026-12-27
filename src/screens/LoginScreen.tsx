@@ -100,26 +100,22 @@ export function LoginScreen({
               REWAKEY
             </Text>
             {onClose ? (
-              <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close sign-in">
+              <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close">
                 <Text style={{ color: theme.colors.textSoft, fontSize: 20 }}>×</Text>
               </Pressable>
             ) : null}
           </View>
 
           <View style={{ gap: 6, marginTop: 4 }}>
-            <Text style={{ color: theme.colors.text, fontSize: 32, fontWeight: "900", letterSpacing: -0.8 }}>
-              Wake up your way.
-            </Text>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 13, lineHeight: 19 }}>
-              Alarms, missions and focus stay free without an account.
-            </Text>
+            
+            
           </View>
 
           <View style={{ gap: 8, marginTop: 10 }}>
             <Pressable
               onPress={() => void signIn("google")}
               disabled={busy}
-              accessibilityLabel="Continue with Google"
+              accessibilityLabel="Continue"
               style={{
                 backgroundColor: theme.colors.surface,
                 borderRadius: 14,
@@ -134,9 +130,7 @@ export function LoginScreen({
               }}
             >
               <Text style={{ fontSize: 17, width: 22, color: "#4285F4", fontWeight: "900" }}>G</Text>
-              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 13.5, flex: 1 }}>
-                Continue with Google
-              </Text>
+              
               {busy ? <ActivityIndicator color={theme.colors.accent} /> : <Text style={{ color: theme.colors.muted }}>›</Text>}
             </Pressable>
             {service.configured ? (
@@ -151,18 +145,16 @@ export function LoginScreen({
           </View>
 
           <View style={{ gap: 8, marginTop: 2 }}>
-            <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 13.5 }}>
-              Login with email or number
-            </Text>
+            
             <TextInput
               value={loginValue}
               onChangeText={setLoginValue}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
-              placeholder="Email or phone number"
+              placeholder="Email"
               placeholderTextColor={theme.colors.muted}
-              accessibilityLabel="Login with email or number"
+              accessibilityLabel="Login"
               style={{
                 color: theme.colors.text,
                 backgroundColor: theme.colors.surfaceAlt,
@@ -180,9 +172,7 @@ export function LoginScreen({
               onPress={handleEmailOrNumber}
               disabled={busy}
             />
-            <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-              Email/phone OTP is coming soon for real users. Test code 101 works in debug builds only.
-            </Text>
+            
           </View>
 
           {notice ? (
@@ -224,10 +214,7 @@ export function LoginScreen({
             </Text>
           </Pressable>
 
-          <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15, marginTop: "auto" }}>
-            Signed-in wake events go to the ReWakey leaderboard.
-            Need help? {SUPPORT_EMAIL}
-          </Text>
+          
         </ScrollView>
       </SafeAreaView>
 

@@ -187,7 +187,7 @@ export function AlarmEditor({
             <TextInput
               value={draft.label}
               onChangeText={(label) => patch({ label })}
-              placeholder="Wake up, college, gym"
+              placeholder="Wake"
               placeholderTextColor={theme.colors.muted}
               maxLength={40}
               style={{
@@ -283,9 +283,7 @@ export function AlarmEditor({
                 <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "700" }}>
                   {summary}
                 </Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
-                  You must finish it to stop the alarm.
-                </Text>
+                
               </View>
               <Text style={{ color: theme.colors.muted, fontSize: 12 }}>{missionOpen ? "▴" : "▾"}</Text>
             </Pressable>
@@ -341,9 +339,7 @@ export function AlarmEditor({
                 </View>
 
                 <Pressable onPress={() => setCatalogOpen(true)} style={{ paddingVertical: 6 }}>
-                  <Text style={{ color: theme.colors.accent, fontSize: 12, fontWeight: "800" }}>
-                    See all {MISSIONS.length} missions ›
-                  </Text>
+                  
                 </Pressable>
               </View>
             ) : null}
@@ -413,9 +409,7 @@ export function AlarmEditor({
                 <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "700" }}>
                   {soundName(draft.sound)}
                 </Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
-                  Tap to change or add a sound
-                </Text>
+                
               </View>
               <Text style={{ color: theme.colors.accent, fontSize: 16 }}>›</Text>
             </Pressable>
@@ -475,24 +469,20 @@ export function AlarmEditor({
                         ))}
                       </View>
                     </>
-                  ) : (
-                    <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                      The mission must be finished in one go.
-                    </Text>
-                  )}
+                  ) : (null)}
                 </View>
 
                 <Divider />
 
                 <ToggleRow
-                  title="Volume ramp"
+                  title="Volume"
                   subtitle="Start quiet and get louder over about 15 seconds."
                   value={draft.ramp && !draft.loud}
                   disabled={draft.loud}
                   onChange={(ramp) => patch({ ramp })}
                 />
                 <ToggleRow
-                  title="Extra-loud alarm"
+                  title="Extra-loud"
                   subtitle="Ramp to maximum and hold the media volume. Off by default."
                   value={draft.loud}
                   onChange={(loud) => patch({ loud, ramp: loud ? true : draft.ramp })}
@@ -510,9 +500,7 @@ export function AlarmEditor({
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                        <Text style={{ color: theme.colors.text, fontWeight: "700", fontSize: 13 }}>
-                          Wake-up Check
-                        </Text>
+                        
                         {pro ? null : (
                           <Text
                             style={{
@@ -553,9 +541,7 @@ export function AlarmEditor({
                   </View>
                   {!pro ? (
                     <Pressable onPress={() => setWakeInfo(true)} hitSlop={6}>
-                      <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>
-                        What is Wake-up Check?
-                      </Text>
+                      
                     </Pressable>
                   ) : null}
                   {draft.wakeCheck ? (
@@ -574,9 +560,7 @@ export function AlarmEditor({
                           gap: 3,
                         }}
                       >
-                        <Text style={{ color: theme.colors.muted, fontSize: 9, letterSpacing: 1.2, fontWeight: "800" }}>
-                          QUOTE TO TYPE
-                        </Text>
+                        
                         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>
                           “{quoteById(draft.wakeQuote).text}”
                         </Text>
@@ -602,7 +586,7 @@ export function AlarmEditor({
           </View>
 
           {!isNew ? (
-            <Button title="Delete alarm" variant="danger" onPress={() => onDelete(draft.id)} />
+            <Button title="Delete" variant="danger" onPress={() => onDelete(draft.id)} />
           ) : null}
         </ScrollView>
 
@@ -624,9 +608,7 @@ export function AlarmEditor({
             </Text>
           ) : null}
           <Button title={isNew ? "Save alarm" : "Save changes"} onPress={save} />
-          <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center" }}>
-            Saved alarms are on and ring on this phone.
-          </Text>
+          
         </View>
 
         <SoundPicker
@@ -661,9 +643,7 @@ export function AlarmEditor({
               <Text style={{ color: theme.colors.muted, fontSize: 11 }}>{limit} max</Text>
             </View>
             <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 8 }}>
-              <Text style={{ color: theme.colors.muted, fontSize: 12, lineHeight: 18 }}>
-                Tap Add to put a mission on this alarm. Tap Preview to try it before you choose.
-              </Text>
+              
               {MISSION_CATEGORIES.map((category) => (
                 <View key={category.name} style={{ gap: 8, marginTop: 4 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
@@ -770,9 +750,7 @@ export function AlarmEditor({
                     gap: 6,
                   }}
                 >
-                  <Text style={{ color: theme.colors.muted, fontSize: 9, letterSpacing: 1.4, fontWeight: "800" }}>
-                    HOW IT PLAYS
-                  </Text>
+                  
                   <Text style={{ color: theme.colors.textSoft, fontSize: 13, lineHeight: 20 }}>
                     {missionInfo?.how}
                   </Text>
@@ -836,7 +814,7 @@ export function AlarmEditor({
                 {WAKE_CHECK_FEATURE.why}
               </Text>
               <Button
-                title="See Pro"
+                title="See"
                 onPress={() => {
                   setWakeInfo(false);
                   onUpgrade();
@@ -862,14 +840,10 @@ export function AlarmEditor({
               <Pressable onPress={() => setQuoteOpen(false)} hitSlop={12}>
                 <Text style={{ color: theme.colors.textSoft, fontSize: 13 }}>Cancel</Text>
               </Pressable>
-              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14 }}>
-                Wake-up quote
-              </Text>
+              
               <View style={{ width: 44 }} />
             </View>
-            <Text style={{ color: theme.colors.muted, fontSize: 12, paddingHorizontal: 16, lineHeight: 18 }}>
-              After you stop the alarm, you must type this line. Pick one that wakes you up.
-            </Text>
+            
             <ScrollView contentContainerStyle={{ padding: 16, gap: 6, paddingBottom: 40 }}>
               {QUOTES.map((quote) => {
                 const selected = quoteDraft === quote.id;
@@ -901,7 +875,7 @@ export function AlarmEditor({
             </ScrollView>
             <View style={{ padding: 16 }}>
               <Button
-                title="Use this quote"
+                title="Use"
                 onPress={() => {
                   patch({ wakeCheck: true, wakeQuote: quoteDraft });
                   setQuoteOpen(false);

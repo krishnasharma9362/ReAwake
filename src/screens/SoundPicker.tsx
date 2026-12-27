@@ -289,7 +289,7 @@ export function SoundPicker({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search sounds"
+            placeholder="Search"
             placeholderTextColor={theme.colors.muted}
             style={{
               marginTop: 8,
@@ -352,17 +352,15 @@ export function SoundPicker({
                 gap: 8,
               }}
             >
-              <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-                🔒 {lockedItem.name} needs ReWakey Pro
-              </Text>
+              
               <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
                 This track is not selected and has not started. Three sounds in each category stay
                 free, and all of your own phone files always work.
               </Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <Button title="See Pro" compact onPress={onUpgrade} />
+                <Button title="See" compact onPress={onUpgrade} />
                 <Button
-                  title="Keep browsing"
+                  title="Keep"
                   compact
                   variant="ghost"
                   onPress={() => setLockedItem(null)}
@@ -401,12 +399,8 @@ export function SoundPicker({
                     padding: 14,
                   }}
                 >
-                  <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>
-                    No sounds from your phone yet
-                  </Text>
-                  <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 3 }}>
-                    Add a song or a recording to use it as an alarm.
-                  </Text>
+                  
+                  
                 </View>
               ) : (
                 mine.map((item) => {
@@ -451,7 +445,7 @@ export function SoundPicker({
                         >
                           {item.name}
                         </Text>
-                        <Text style={{ color: theme.colors.muted, fontSize: 10 }}>From your phone</Text>
+                        
                       </Pressable>
                       <Pressable onPress={() => choose(item.id)} hitSlop={6}>
                         <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>
@@ -472,7 +466,7 @@ export function SoundPicker({
                   );
                 })
               )}
-              <Button title="Add from phone" compact variant="soft" onPress={addMine} />
+              <Button title="Add" compact variant="soft" onPress={addMine} />
               {note ? <Text style={{ color: theme.colors.muted, fontSize: 11 }}>{note}</Text> : null}
             </View>
           ) : shelf === "favourites" ? (
@@ -480,12 +474,7 @@ export function SoundPicker({
               <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800", marginBottom: 4 }}>
                 Favourites
               </Text>
-              {starred.length === 0 ? (
-                <Text style={{ color: theme.colors.muted, fontSize: 12, lineHeight: 18 }}>
-                  Tap the star next to any sound. It appears here, so your best sounds are one tap
-                  away.
-                </Text>
-              ) : (
+              {starred.length === 0 ? (null) : (
                 starred.map(row)
               )}
             </View>
@@ -504,9 +493,7 @@ export function SoundPicker({
                   marginBottom: 8,
                 }}
               >
-                <Text style={{ color: theme.colors.text, fontSize: 11 }}>
-                  Featured pack, last update: December 2026 · 12 sounds
-                </Text>
+                
               </View>
               {featured.map(row)}
             </View>
@@ -533,10 +520,7 @@ export function SoundPicker({
                 </View>
               ))}
               <Divider />
-              <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-                One sound is used for this alarm. It is saved with the alarm and stays after a
-                restart. All sounds are generated for ReWakey or come from your phone.
-              </Text>
+              
             </View>
           )}
         </ScrollView>

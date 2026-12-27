@@ -192,9 +192,7 @@ export function SupportScreen({
               <Text style={{ color: theme.colors.muted, fontSize: 24 }}>×</Text>
             </Pressable>
           </View>
-          <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-            Create a ticket and track replies. We reply within 72 hours.
-          </Text>
+          
 
           <Card style={{ gap: 8 }}>
             <Label>New ticket</Label>
@@ -230,7 +228,7 @@ export function SupportScreen({
               editable={!emailLocked}
               autoCapitalize="none"
               keyboardType="email-address"
-              placeholder="Contact email"
+              placeholder="Contact"
               placeholderTextColor={theme.colors.muted}
               style={[inputStyle(theme), emailLocked ? { opacity: 0.7 } : null]}
             />
@@ -254,15 +252,13 @@ export function SupportScreen({
               multiline
               style={[inputStyle(theme), { minHeight: 90, textAlignVertical: "top" }]}
             />
-            <Button title="Create ticket" onPress={() => void createTicket()} />
+            <Button title="Create" onPress={() => void createTicket()} />
             {notice ? <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>{notice}</Text> : null}
           </Card>
 
           <Card style={{ gap: 8 }}>
             <Label>Your tickets</Label>
-            {tickets.length === 0 ? (
-              <Text style={{ color: theme.colors.muted, fontSize: 11 }}>No tickets yet.</Text>
-            ) : (
+            {tickets.length === 0 ? (null) : (
               tickets.map((ticket) => (
                 <View
                   key={ticket.id}
@@ -313,7 +309,7 @@ export function SupportScreen({
                         onChangeText={(value) =>
                           setReplyText((current) => ({ ...current, [ticket.id]: value }))
                         }
-                        placeholder="Add a reply"
+                        placeholder="Add"
                         placeholderTextColor={theme.colors.muted}
                         style={inputStyle(theme)}
                       />
@@ -321,7 +317,7 @@ export function SupportScreen({
                         <Button title="Reply" compact onPress={() => void sendReply(ticket.id)} />
                         {ticket.status === "open" ? (
                           <Button
-                            title="Cancel ticket"
+                            title="Cancel"
                             compact
                             variant="danger"
                             onPress={() => void cancelTicket(ticket.id)}

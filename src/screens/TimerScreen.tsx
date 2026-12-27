@@ -190,7 +190,7 @@ export function TimerScreen({
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", gap: 6 }}>
             <StyleTab
-              label="Timer look"
+              label="Timer"
               hint={activeTheme.name}
               active={styleTab === "look"}
               accent={activeTheme.accent}
@@ -273,9 +273,7 @@ export function TimerScreen({
                 </Text>
               </View>
 
-              <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-                Music plays only while the timer runs. It stops on pause and at the end.
-              </Text>
+              
 
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {MUSIC_CATEGORIES.map((name) => (
@@ -349,7 +347,7 @@ export function TimerScreen({
             <>
               <Stepper
                 label="Focus"
-                hint="One work block"
+                hint="One"
                 value={settings.pomodoroFocusMin}
                 min={1}
                 max={180}
@@ -357,8 +355,8 @@ export function TimerScreen({
                 onChange={(value) => onSettings({ pomodoroFocusMin: clampMinutes(value, 1, 180) })}
               />
               <Stepper
-                label="Short break"
-                hint="After each block"
+                label="Short"
+                hint="After"
                 value={settings.pomodoroShortBreakMin}
                 min={1}
                 max={60}
@@ -366,8 +364,8 @@ export function TimerScreen({
                 onChange={(value) => onSettings({ pomodoroShortBreakMin: clampMinutes(value, 1, 60) })}
               />
               <Stepper
-                label="Long break"
-                hint="After the last round"
+                label="Long"
+                hint="After"
                 value={settings.pomodoroLongBreakMin}
                 min={1}
                 max={120}
@@ -375,8 +373,8 @@ export function TimerScreen({
                 onChange={(value) => onSettings({ pomodoroLongBreakMin: clampMinutes(value, 1, 120) })}
               />
               <Stepper
-                label="Rounds before a long break"
-                hint="Standard is 4"
+                label="Rounds"
+                hint="Standard"
                 value={settings.pomodoroLongBreakAfter}
                 min={2}
                 max={12}
@@ -384,12 +382,12 @@ export function TimerScreen({
                 onChange={(value) => onSettings({ pomodoroLongBreakAfter: clampMinutes(value, 2, 12) })}
               />
               <Toggle
-                label="Start breaks automatically"
+                label="Start"
                 value={settings.pomodoroAutoStartBreaks}
                 onChange={(value) => onSettings({ pomodoroAutoStartBreaks: value })}
               />
               <Toggle
-                label="Start the next focus automatically"
+                label="Start"
                 value={settings.pomodoroAutoStartFocus}
                 onChange={(value) => onSettings({ pomodoroAutoStartFocus: value })}
               />
@@ -399,13 +397,11 @@ export function TimerScreen({
                 onChange={(value) => onSettings({ pomodoroChime: value })}
               />
               <Toggle
-                label="Vibrate at a change"
+                label="Vibrate"
                 value={settings.pomodoroVibrate}
                 onChange={(value) => onSettings({ pomodoroVibrate: value })}
               />
-              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-                These lengths apply to the Pomodoro method. Break and End show on the running timer.
-              </Text>
+              
             </>
           ) : null}
         </Card>

@@ -197,23 +197,7 @@ export function FocusTimer({
               </View>
             </View>
 
-            <Text
-              style={{
-                color: look.soft,
-                textAlign: "center",
-                fontSize: 11,
-                lineHeight: 16,
-                marginBottom: 12,
-              }}
-            >
-              {resting
-                ? breakKind === "manual"
-                  ? "Manual break. Your focus time is saved and starts again when the break ends."
-                  : `Break time. Focus ${sinceLongBreak}/${longBreakAfter} towards the long break.`
-                : paused
-                  ? "Paused. The session waits for you."
-                  : `Ends at ${endLabel(remaining)}.`}
-            </Text>
+            
 
             {panel === "music" ? (
               <View
@@ -350,7 +334,7 @@ export function FocusTimer({
                   <TextInput
                     value={customBreak}
                     onChangeText={(text) => setCustomBreak(text.replace(/[^0-9]/g, "").slice(0, 3))}
-                    placeholder="Custom minutes"
+                    placeholder="Custom"
                     placeholderTextColor={look.soft}
                     keyboardType="number-pad"
                     style={{

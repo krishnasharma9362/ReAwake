@@ -148,11 +148,11 @@ export function NotificationsPage({
           {permissionText(permission)}
         </Text>
         <StatusRow
-          label="Alarm can ring from a closed app"
+          label="Alarm"
           on={engine ? engine.notificationsAllowed : undefined}
         />
         <StatusRow
-          label="Full-screen alarm access"
+          label="Full-screen"
           on={engine ? engine.fullScreenAllowed : undefined}
         />
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
@@ -176,7 +176,7 @@ export function NotificationsPage({
       <Card style={{ gap: 10 }}>
         <Label>Reminders</Label>
         <Toggle
-          title="Upcoming alarm"
+          title="Upcoming"
           subtitle="One notice 30 minutes before your next alarm."
           value={settings.notifyUpcoming}
           onChange={(notifyUpcoming) => onSettings({ notifyUpcoming })}
@@ -207,14 +207,14 @@ export function NotificationsPage({
         ) : null}
         <Divider />
         <Toggle
-          title="Focus timer"
+          title="Focus"
           subtitle="A silent notice while a focus block runs, and one when it ends."
           value={settings.notifyFocus}
           onChange={(notifyFocus) => onSettings({ notifyFocus })}
         />
         <Divider />
         <Toggle
-          title="School timetable"
+          title="School"
           subtitle="A reminder before each class on your timetable."
           value={settings.notifyTimetable}
           onChange={(notifyTimetable) => onSettings({ notifyTimetable })}
@@ -241,11 +241,7 @@ export function NotificationsPage({
         <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "700" }}>
           Reminder channels
         </Text>
-        {channels.length === 0 ? (
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            Channel state is available on the phone build.
-          </Text>
-        ) : (
+        {channels.length === 0 ? (null) : (
           channels.map((channel) => (
             <View key={channel.id} style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ color: theme.colors.textSoft, fontSize: 11, flex: 1 }}>
@@ -264,7 +260,7 @@ export function NotificationsPage({
           ))
         )}
         <Divider />
-        <Button title="Send test reminder (10 s)" variant="soft" compact onPress={onTest} />
+        <Button title="Send" variant="soft" compact onPress={onTest} />
         {notice ? <Text style={{ color: theme.colors.accent, fontSize: 11 }}>{notice}</Text> : null}
       </Card>
     </View>
@@ -293,7 +289,7 @@ export function ExtremePage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Toggle
-          title="Extreme Wake Mode"
+          title="Extreme"
           subtitle="Start quiet and become louder over the first minute. This is the strongest wake-up."
           value={settings.extremeWake}
           onChange={(extremeWake) => onSettings({ extremeWake })}
@@ -330,9 +326,7 @@ export function ExtremePage({
         </View>
         <Divider />
         <Label>Maximum app gain</Label>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
-          100% is loudest. Lower is gentler.
-        </Text>
+        
         <View style={{ flexDirection: "row", gap: 6 }}>
           {[0.7, 0.85, 1].map((value) => (
             <Chip
@@ -347,27 +341,15 @@ export function ExtremePage({
 
       <Card style={{ gap: 10 }}>
         <Toggle
-          title="Raise media volume while ringing"
+          title="Raise"
           subtitle="Sets media volume to maximum, then puts it back."
           value={settings.boostSystemVolume}
           onChange={(boostSystemVolume) => onSettings({ boostSystemVolume })}
         />
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          Off by default. This also changes music volume while it rings. The old value comes back
-          when the alarm stops.
-        </Text>
-        {volume ? (
-          <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
-            Media volume now:{" "}
-            {Math.round((volume.current / Math.max(1, volume.max)) * 100)}% of {volume.max} steps
-          </Text>
-        ) : (
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            Media volume can be read on the phone build.
-          </Text>
-        )}
+        
+        {volume ? (null) : (null)}
         <Button
-          title="Set media volume to 100% now"
+          title="Set"
           variant="soft"
           compact
           onPress={async () => {
@@ -423,59 +405,46 @@ export function DiagnosticsPage({
             </Text>
           </Pressable>
         </View>
-        <StatusRow label="Exact alarm access" on={engine?.exactAllowed} />
+        <StatusRow label="Exact" on={engine?.exactAllowed} />
         <StatusRow label="Notifications" on={engine?.notificationsAllowed} />
-        <StatusRow label="Full-screen alarm access" on={engine?.fullScreenAllowed} />
-        <StatusRow label="Battery limits removed" on={engine?.batteryUnrestricted} />
+        <StatusRow label="Full-screen" on={engine?.fullScreenAllowed} />
+        <StatusRow label="Battery" on={engine?.batteryUnrestricted} />
         <StatusRow
-          label="Reboot recovery"
+          label="Reboot"
           on={engine ? true : undefined}
           note="Alarms are saved on the phone and restored after a restart."
         />
         <StatusRow
-          label="Registered with Android"
+          label="Registered"
           on={engine ? engine.registered.length > 0 : undefined}
         />
         <Divider />
         <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
           Next alarm: {engine && engine.nextTriggerAt > 0 ? stamp(engine.nextTriggerAt) : "none scheduled"}
         </Text>
-        <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
-          Last successful schedule: {engine ? stamp(engine.lastScheduledAt) : "unknown"}
-        </Text>
-        <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
-          Alarms in Android: {engine ? engine.registered.length : 0}
-        </Text>
-        {engine?.ringing ? (
-          <Text style={{ color: theme.colors.accent, fontSize: 11 }}>
-            Ringing now: {alarmTime({ hour: engine.ringing.hour, minute: engine.ringing.minute } as never)}
-            {engine.ringing.label ? ` · ${engine.ringing.label}` : ""}
-          </Text>
-        ) : null}
+        
+        
+        {engine?.ringing ? (null) : null}
         {engine?.lastError ? (
           <Text style={{ color: theme.colors.danger, fontSize: 11, lineHeight: 16 }}>
             Last error: {engine.lastError}
           </Text>
-        ) : (
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            No scheduling error is recorded.
-          </Text>
-        )}
+        ) : (null)}
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Label>Open a system screen</Label>
         {onOpen ? (
           <>
-            <Button title="Exact alarm access" variant="soft" compact onPress={() => onOpen("exact")} />
+            <Button title="Exact" variant="soft" compact onPress={() => onOpen("exact")} />
             <Button
-              title="Full-screen alarm access"
+              title="Full-screen"
               variant="soft"
               compact
               onPress={() => onOpen("fullscreen")}
             />
             <Button
-              title="Battery optimisation"
+              title="Battery"
               variant="soft"
               compact
               onPress={() => onOpen("batteryList")}
@@ -487,26 +456,19 @@ export function DiagnosticsPage({
               onPress={() => onOpen("notifications")}
             />
           </>
-        ) : (
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            System screens open on the phone build.
-          </Text>
-        )}
+        ) : (null)}
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Label>Test the real path</Label>
         <Button
-          title="Real Android alarm (30 s)"
+          title="Real"
           compact
           onPress={onTestNativeAlarm ?? onTestRing}
         />
-        <Button title="Ring screen inside the app" variant="soft" compact onPress={onTestRing} />
+        <Button title="Ring" variant="soft" compact onPress={onTestRing} />
         {notice ? <Text style={{ color: theme.colors.accent, fontSize: 11 }}>{notice}</Text> : null}
-        <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15 }}>
-          The real test goes through AlarmManager, the alarm receiver and the ring service. Lock the
-          screen or remove the app from Recents after you start it.
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 6 }}>

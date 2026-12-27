@@ -214,9 +214,7 @@ export function SettingsScreen({
               <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 15 }}>
                 Account & Data
               </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 2 }}>
-                {account?.name ?? "Guest"} · profile, privacy, storage
-              </Text>
+              
             </View>
             <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
           </Pressable>
@@ -274,10 +272,8 @@ export function SettingsScreen({
                 </Text>
                 <Text style={{ color: theme.colors.muted, fontSize: 10 }}>Free plan</Text>
               </View>
-              <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-                All sounds, 5 missions per alarm, Aurora, Ember and Wake-up Check.
-              </Text>
-              <Button title="See Pro" compact onPress={onUpgrade} />
+              
+              <Button title="See" compact onPress={onUpgrade} />
             </Card>
           </FadeIn>
         ) : null}
@@ -293,7 +289,7 @@ export function SettingsScreen({
             <Divider />
             <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" onPress={() => setLegalDoc("refunds")} />
             <Divider />
-            <LinkRow icon="🛠️" title="Support tickets" subtitle="Create and track requests" onPress={() => setSupportOpen(true)} />
+            <LinkRow icon="🛠️" title="Support" subtitle="Create and track requests" onPress={() => setSupportOpen(true)} />
             <Divider />
             <LinkRow icon="🔒" title="Privacy options (ads)" subtitle="Manage ad consent and personalised ads" onPress={() => void showPrivacyOptions()} />
           </Card>
@@ -339,11 +335,9 @@ export function SettingsScreen({
 
         <FadeIn delay={75}>
           <Card style={{ gap: 8 }}>
-            <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-              Device protection (optional)
-            </Text>
+            
             <ToggleLine
-              title="Uninstall protection"
+              title="Uninstall"
               subtitle="Ask Android to block uninstall until you turn this off in Settings."
               value={settings.uninstallProtectionEnabled === true}
               onChange={async (uninstallProtectionEnabled) => {
@@ -357,7 +351,7 @@ export function SettingsScreen({
               }}
             />
             <ToggleLine
-              title="Anti-sleep bypass"
+              title="Anti-sleep"
               subtitle="Recommend full-screen alarm, loud volume and mission to dismiss."
               value={settings.antiSleepBypassEnabled !== false}
               onChange={(antiSleepBypassEnabled) => onSettings({ antiSleepBypassEnabled })}
@@ -369,9 +363,7 @@ export function SettingsScreen({
           </Card>
         </FadeIn>
 
-        <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 4 }}>
-          ReWakey Alarm · v{APP_VERSION}
-        </Text>
+        
 
         <TermsScreen visible={termsOpen} onClose={() => setTermsOpen(false)} />
         <LegalScreen visible={legalDoc === "terms"} doc="terms" onClose={() => setLegalDoc(null)} />
@@ -646,9 +638,9 @@ function AlarmHub({
       <Card style={{ gap: 8 }}>
         <Label>At a glance</Label>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          <MiniStat label="Alarms in Android" value={engine ? String(engine.registered.length) : "—"} />
+          <MiniStat label="Alarms" value={engine ? String(engine.registered.length) : "—"} />
           <MiniStat
-            label="Exact alarms"
+            label="Exact"
             value={engine ? (engine.exactAllowed ? "On" : "Off") : "—"}
           />
           <MiniStat
@@ -656,7 +648,7 @@ function AlarmHub({
             value={engine ? (engine.batteryUnrestricted ? "Free" : "Limited") : "—"}
           />
           <MiniStat
-            label="Next ring"
+            label="Next"
             value={
               engine && engine.nextTriggerAt > 0
                 ? new Date(engine.nextTriggerAt).toLocaleTimeString([], {
@@ -673,7 +665,7 @@ function AlarmHub({
             ? "Wake-up Check is unlocked on this phone."
             : "Wake-up Check needs Pro. Alarms, missions and every reliability setting stay free."}
         </Text>
-        {pro ? null : <Button title="See Pro" compact variant="soft" onPress={onUpgrade} />}
+        {pro ? null : <Button title="See" compact variant="soft" onPress={onUpgrade} />}
       </Card>
     </View>
   );
@@ -715,10 +707,7 @@ function AppearancePage({
   return (
     <Card style={{ gap: 10 }}>
       <Label>App theme</Label>
-      <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16, marginTop: -4 }}>
-        Midnight and Ivory are free. Aurora and Ember need Pro. The alarm screen keeps its own dark
-        design so it is readable at night.
-      </Text>
+      
       {THEMES.map((option) => {
         const selected = settings.theme === option.id;
         const locked = themeLocked(option.id, pro);
@@ -770,7 +759,7 @@ function AppearancePage({
       <Divider />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Label>Timer look</Label>
-        {!pro ? <Text style={{ color: theme.colors.muted, fontSize: 10 }}>Pro looks locked</Text> : null}
+        {!pro ? null : null}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {TIMER_THEMES.map((item) => {
@@ -837,7 +826,7 @@ function AccountDataPage({
           {account?.avatarUrl ? (
             <Image
               source={{ uri: account.avatarUrl }}
-              accessibilityLabel="Google profile photo"
+              accessibilityLabel="Google"
               style={{ width: 38, height: 38, borderRadius: 19 }}
             />
           ) : (
@@ -875,12 +864,12 @@ function AccountDataPage({
             ? "This profile comes from Supabase. Your alarms stay on this phone."
             : "Alarms and missions work fully without an account."}
         </Text>
-        {account ? null : <Button title="Sign in with Google" compact onPress={onSignIn} />}
+        {account ? null : <Button title="Sign" compact onPress={onSignIn} />}
         <Divider />
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Your name"
+          placeholder="Your"
           placeholderTextColor={theme.colors.muted}
           maxLength={32}
           style={{
@@ -894,7 +883,7 @@ function AccountDataPage({
             borderColor: theme.colors.border,
           }}
         />
-        <Button title="Save name" compact onPress={() => onRename(name.trim() || "ReWakey User")} />
+        <Button title="Save" compact onPress={() => onRename(name.trim() || "ReWakey User")} />
         <Divider />
         <Text style={{ color: theme.colors.text, fontSize: 13 }}>
           {account?.email || account?.phone || "No email saved"}
@@ -904,12 +893,9 @@ function AccountDataPage({
             Referral code: {account.referralCode}
           </Text>
         ) : null}
-        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-          Pro is read from the server and cached until its expiry. Offline use keeps the last known
-          state. {isPro(settings) ? "Pro is on." : "No active Pro."}
-        </Text>
+        
         <Button
-          title="Sign out"
+          title="Sign"
           variant="danger"
           compact
           onPress={() =>
@@ -962,7 +948,7 @@ function AccountDataPage({
             alarms stay on this phone. This cannot be undone.
           </Text>
           <Button
-            title="Delete account"
+            title="Delete"
             variant="danger"
             compact
             onPress={() =>
@@ -982,13 +968,13 @@ function AccountDataPage({
       ) : null}
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Delete all data</Text>
+        
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
           This erases alarms, timetable, sounds, progress, badges and your profile from this phone.
           It cannot be undone.
         </Text>
         <Button
-          title="Delete all data"
+          title="Delete"
           variant="danger"
           compact
           onPress={() =>
@@ -1022,9 +1008,7 @@ function BehaviourPage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Label>Default snooze</Label>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
-          New alarms start with this. Each alarm can still change it.
-        </Text>
+        
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
           {[0, 5, 10, 15, 20].map((value) => (
             <ChipButton
@@ -1066,14 +1050,12 @@ function BehaviourPage({
 
       <Card style={{ gap: 10 }}>
         <ToggleLine
-          title="Full-screen alarm screen"
+          title="Full-screen"
           subtitle="Show the alarm over the lock screen and wake the screen when Android allows it."
           value={settings.ringFullScreen}
           onChange={(ringFullScreen) => onSettings({ ringFullScreen })}
         />
-        <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
-          Android also needs the full-screen permission. See Reliability.
-        </Text>
+        
         <Divider />
         <Label>Ring duration</Label>
         <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
@@ -1102,27 +1084,21 @@ function BehaviourPage({
             Always
           </Text>
         </View>
-        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-          The alarm uses the same slider as music. Keep it above half before bed.
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Test</Text>
-        <Button title="Open the ring screen now" variant="soft" compact onPress={onTestRing} />
+        <Button title="Open" variant="soft" compact onPress={onTestRing} />
         {onTestNativeAlarm ? (
           <Button
-            title="Test the real Android alarm (30 s)"
+            title="Test"
             variant="soft"
             compact
             onPress={onTestNativeAlarm}
           />
         ) : null}
-        <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15 }}>
-          The first test opens the ringing screen inside the app. The second test goes through
-          Android itself: lock the screen or close the app after you start it. Neither test changes
-          your wake-up statistics.
-        </Text>
+        
       </Card>
     </View>
   );
@@ -1194,24 +1170,13 @@ function ReliabilityPage({
             <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>Refresh</Text>
           </Pressable>
         </View>
-        <Text style={{ color: theme.colors.text, fontSize: 13, lineHeight: 19 }}>
-          {engine
-            ? `${engine.registered.length} alarm${engine.registered.length === 1 ? "" : "s"} in Android${
-                engine.nextTriggerAt > 0
-                  ? ` · next at ${new Date(engine.nextTriggerAt).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}`
-                  : ""
-              }`
-            : "Real engine state shows on the Android build."}
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Label>Full-screen self-test</Label>
         <StatusRow
-          label="Full-screen intent access"
+          label="Full-screen"
           on={engine ? engine.fullScreenAllowed : undefined}
           note={
             engine
@@ -1223,7 +1188,7 @@ function ReliabilityPage({
         />
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Button
-            title="Open permission"
+            title="Open"
             compact
             variant="soft"
             onPress={async () => {
@@ -1232,7 +1197,7 @@ function ReliabilityPage({
               onRefresh?.();
             }}
           />
-          <Button title="Test ring screen" compact onPress={onTestRing} />
+          <Button title="Test" compact onPress={onTestRing} />
         </View>
       </Card>
 
@@ -1256,7 +1221,7 @@ function ReliabilityPage({
 
       <PermissionCard
         icon="⏰"
-        title="Alarms and reminders"
+        title="Alarms"
         state={exactState}
         summary="Rings on the exact minute, even in Doze."
         note="When this is off, Android may move the alarm a few minutes later. It still rings."
@@ -1270,7 +1235,7 @@ function ReliabilityPage({
 
       <PermissionCard
         icon="🖥️"
-        title="Full-screen alarm access"
+        title="Full-screen"
         state={fullScreenState}
         summary="Shows the alarm over the lock screen on Android 14 and later."
         note={
@@ -1288,7 +1253,7 @@ function ReliabilityPage({
 
       <PermissionCard
         icon="🔋"
-        title="Battery limits"
+        title="Battery"
         state={batteryState}
         summary="Keeps Android from delaying ReWakey's alarms."
         note={(samsung ? `${SAMSUNG_HINT} ` : "") + "This asks for ReWakey only, never for the whole phone."}
@@ -1302,19 +1267,13 @@ function ReliabilityPage({
       />
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-          Reminders and channels
-        </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          Upcoming alarm, bedtime, class and focus reminders.
-        </Text>
-        <Button title="Open reminders" variant="soft" compact onPress={onReminders} />
+        
+        
+        <Button title="Open" variant="soft" compact onPress={onReminders} />
       </Card>
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-          What Android allows
-        </Text>
+        
         {RELIABILITY_FACTS.map((line) => (
           <View key={line} style={{ flexDirection: "row", gap: 7 }}>
             <Text style={{ color: theme.colors.accent, fontSize: 11 }}>•</Text>
@@ -1323,7 +1282,7 @@ function ReliabilityPage({
             </Text>
           </View>
         ))}
-        <Button title="Test alarm ring now" variant="soft" compact onPress={onTestRing} />
+        <Button title="Test" variant="soft" compact onPress={onTestRing} />
       </Card>
     </View>
   );
@@ -1371,25 +1330,16 @@ function SoundsPage({
             <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "700" }}>
               {soundName(settings.defaultSound)}
             </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 10, marginTop: 1 }}>
-              New alarms start with this sound
-            </Text>
+            
           </View>
           <Text style={{ color: theme.colors.accent, fontSize: 15 }}>›</Text>
         </Pressable>
-        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-          {SOUNDS.length} sounds across 8 categories. {freeCount} are free (3 in each category) and
-          the rest need Pro. All of them ship inside the app and play offline.
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Label>My sounds</Label>
-        {mine.length === 0 ? (
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            No phone files yet. Your own sounds are always free.
-          </Text>
-        ) : (
+        {mine.length === 0 ? (null) : (
           mine.map((sound) => (
             <View key={sound.id} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Pressable
@@ -1414,7 +1364,7 @@ function SoundsPage({
           ))
         )}
         <Button
-          title="Add from phone"
+          title="Add"
           compact
           variant="soft"
           onPress={async () => {
@@ -1422,16 +1372,12 @@ function SoundsPage({
             if (picked) onAddCustomSound(picked);
           }}
         />
-        <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-          A closed app rings with a bundled fallback sound.
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 8 }}>
         <Label>Favourite sounds</Label>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          {settings.favouriteSounds.length} starred. Tap the star on any sound in the picker.
-        </Text>
+        
         <Divider />
         <Label>Focus music</Label>
         <TrackRow value={settings.focusMusic} onPick={(focusMusic) => onSettings({ focusMusic })} />
@@ -1512,9 +1458,7 @@ function MissionsPage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Label>Default mission</Label>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
-          New alarms start with this mission. You can change it on each alarm.
-        </Text>
+        
         {MISSION_CATEGORIES.map((category) => (
           <View key={category.name} style={{ gap: 5 }}>
             <Text style={{ color: theme.colors.muted, fontSize: 9.5, fontWeight: "800", letterSpacing: 0.8 }}>
@@ -1567,7 +1511,7 @@ function MissionsPage({
         </View>
         <Divider />
         <ToggleLine
-          title="Surprise missions"
+          title="Surprise"
           subtitle="Pick a different mission from this alarm's own list each time it rings. A mission you picked is never swapped for another game."
           value={settings.surpriseMissions}
           onChange={(surpriseMissions) => onSettings({ surpriseMissions })}
@@ -1576,9 +1520,7 @@ function MissionsPage({
 
       <Card style={{ gap: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-            Wake-up Check
-          </Text>
+          
           <Text
             style={{
               color: theme.colors.accentText,
@@ -1599,7 +1541,7 @@ function MissionsPage({
         <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
           Status: {pro ? "Unlocked on this phone" : "Locked on the free plan"}
         </Text>
-        {pro ? null : <Button title="Unlock with Pro" compact onPress={onUpgrade} />}
+        {pro ? null : <Button title="Unlock" compact onPress={onUpgrade} />}
       </Card>
     </View>
   );
@@ -1623,24 +1565,18 @@ function HelpAboutPage({
         <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800" }}>
           ReWakey Alarm {APP_VERSION}
         </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          Android package com.redevelops.rewakey · {counts.alarms} alarms saved
-        </Text>
+        
         <Divider />
         <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
           Support: {SUPPORT_EMAIL}
         </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          Every alarm sound and calm track is original audio, generated for ReWakey Alarm and
-          shipped inside the app. No third-party alarm audio is copied. Mission games and artwork
-          are original to this app.
-        </Text>
+        
       </Card>
 
       <Card style={{ gap: 4, paddingVertical: 4 }}>
-        <LinkRow icon="💬" title="Help and FAQ" subtitle="Answers and the support inbox" onPress={onHelp} />
+        <LinkRow icon="💬" title="Help" subtitle="Answers and the support inbox" onPress={onHelp} />
         <Divider />
-        <LinkRow icon="🌅" title="About ReWakey" subtitle="Our story and a review inbox" onPress={onAbout} />
+        <LinkRow icon="🌅" title="About" subtitle="Our story and a review inbox" onPress={onAbout} />
         <Divider />
         <LinkRow
           icon="📄"

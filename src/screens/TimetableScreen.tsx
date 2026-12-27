@@ -167,9 +167,7 @@ export function TimetableScreen({
             />
             <Label>{next ? "Next class" : "Week"}</Label>
             <View style={{ flex: 1 }} />
-            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-              {onCount} of {weekCount} reminders on
-            </Text>
+            
           </View>
 
           {next ? (
@@ -210,18 +208,10 @@ export function TimetableScreen({
                   compact
                   onPress={() => setDay(next.target)}
                 />
-                <Text style={{ color: theme.colors.muted, fontSize: 11, flex: 1 }}>
-                  {next.entry.remindBefore > 0
-                    ? `Reminder ${next.entry.remindBefore} min before`
-                    : "Reminder at the start"}
-                </Text>
+                
               </View>
             </>
-          ) : (
-            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-              No classes left this week. Add one and the reminder comes on its own.
-            </Text>
-          )}
+          ) : (null)}
         </Card>
       </FadeIn>
 
@@ -296,14 +286,10 @@ export function TimetableScreen({
       {dayEntries.length === 0 ? (
         <Card style={{ alignItems: "center", gap: 6, paddingVertical: 22 }}>
           <Text style={{ fontSize: 26 }}>🎓</Text>
-          <Text style={{ color: theme.colors.text, fontWeight: "700" }}>
-            No classes on {DAY_NAMES[day]}
-          </Text>
-          <Text style={{ color: theme.colors.muted, fontSize: 12, textAlign: "center" }}>
-            A free day. Add a class if your timetable changed.
-          </Text>
+          
+          
           <Button
-            title="Add a class"
+            title="Add"
             variant="soft"
             compact
             onPress={() => setEditing({ ...newClass(), day })}
@@ -331,11 +317,7 @@ export function TimetableScreen({
                   </View>
                 ) : null}
 
-                {gap >= 60 ? (
-                  <Text style={{ color: theme.colors.muted, fontSize: 10, paddingLeft: 4 }}>
-                    {gapLabel(gap)} free before this class
-                  </Text>
-                ) : null}
+                {gap >= 60 ? (null) : null}
 
                 <Pressable
                   onPress={() => setEditing({ ...entry })}
@@ -371,17 +353,13 @@ export function TimetableScreen({
                     >
                       {pad(entry.hour)}:{pad(entry.minute)}
                     </Text>
-                    <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                      {entry.remindBefore > 0 ? `-${entry.remindBefore} min` : "at start"}
-                    </Text>
+                    
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: theme.colors.text, fontWeight: "700", fontSize: 14 }}>
                       {entry.subject || "Class"}
                     </Text>
-                    <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                      {entry.room ? `Room ${entry.room}` : "No room"} · tap to edit
-                    </Text>
+                    
                   </View>
                   <Switch
                     value={entry.enabled}
@@ -396,11 +374,11 @@ export function TimetableScreen({
 
           <View style={{ flexDirection: "row", gap: 8, marginTop: 2 }}>
             <Button
-              title="＋ Add a class"
+              title="＋"
               onPress={() => setEditing({ ...newClass(), day })}
               style={{ flex: 1 }}
             />
-            <Button title="Copy day" variant="ghost" onPress={() => setCopyOpen(true)} />
+            <Button title="Copy" variant="ghost" onPress={() => setCopyOpen(true)} />
           </View>
         </View>
       )}
@@ -498,9 +476,7 @@ export function TimetableScreen({
       {entries.length === 0 ? (
         <Card style={{ gap: 8 }}>
           <Label>Start fast</Label>
-          <Text style={{ color: theme.colors.muted, fontSize: 12, lineHeight: 18 }}>
-            Add one of these, then change the time and room.
-          </Text>
+          
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {["Maths", "Science", "English", "Computer"].map((subject) => (
               <Chip
@@ -554,9 +530,7 @@ export function TimetableScreen({
               <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 16 }}>
                 Copy {DAY_NAMES[day]} to
               </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 12 }}>
-                {`The same ${dayEntries.length} class${dayEntries.length === 1 ? " goes" : "es go"} on the day you pick.`}
-              </Text>
+              
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {DAY_NAMES.map((name, index) =>
                   index === day ? null : (
@@ -640,7 +614,7 @@ function ClassEditor({
               <TextInput
                 value={draft.subject}
                 onChangeText={(subject) => patch({ subject })}
-                placeholder="Maths, Biology, English…"
+                placeholder="Maths,"
                 placeholderTextColor={theme.colors.muted}
                 style={inputStyle(theme)}
               />
@@ -756,9 +730,9 @@ function ClassEditor({
               />
             </View>
 
-            <Button title="Save class" onPress={() => onSave(draft)} />
+            <Button title="Save" onPress={() => onSave(draft)} />
             {entry.subject ? (
-              <Button title="Delete class" variant="danger" onPress={() => onDelete(draft.id)} />
+              <Button title="Delete" variant="danger" onPress={() => onDelete(draft.id)} />
             ) : null}
           </ScrollView>
         </SafeAreaView>

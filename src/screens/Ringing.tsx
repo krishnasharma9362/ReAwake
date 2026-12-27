@@ -114,11 +114,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
               <Text style={{ color: "#FBF4EA", fontSize: 22, fontWeight: "800", marginTop: 3 }}>
                 {ring.label || ring.title}
               </Text>
-              {ring.extraLoud ? (
-                <Text style={{ color: "#C9B8D6", fontSize: 10, marginTop: 2 }}>
-                  Extra-loud · media volume at maximum · silent mode can still lower it
-                </Text>
-              ) : null}
+              {ring.extraLoud ? (null) : null}
             </View>
             <Text style={{ color: "#C9B8D6", fontSize: 12 }}>
               {missions.length > 0 ? `${index + 1} / ${missions.length}` : "—"}
@@ -138,9 +134,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 paddingVertical: 6,
               }}
             >
-              <Text style={{ color: "#E3B368", fontSize: 11, fontWeight: "800" }}>
-                Volume stays up while the alarm rings
-              </Text>
+              
             </View>
           ) : null}
 
@@ -157,13 +151,8 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 }}
               >
                 <Text style={{ fontSize: 34 }}>⚠️</Text>
-                <Text style={{ color: GAME_THEME.colors.text, fontSize: 18, fontWeight: "800" }}>
-                  This alarm has no mission ReWakey can run
-                </Text>
-                <Text style={{ color: GAME_THEME.colors.textSoft, fontSize: 13, lineHeight: 19 }}>
-                  Saved mission ids: {missing.join(", ") || "none"}. The alarm will keep ringing
-                  until you stop it. Edit the alarm and pick a mission again.
-                </Text>
+                
+                
                 <Pressable
                   onPress={onEmergency}
                   style={{
@@ -174,9 +163,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                     backgroundColor: GAME_THEME.colors.accent,
                   }}
                 >
-                  <Text style={{ color: "#FFFFFF", fontWeight: "900", fontSize: 14 }}>
-                    Stop this alarm
-                  </Text>
+                  
                 </Pressable>
               </View>
             ) : (
@@ -235,10 +222,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
             )}
           </View>
 
-          <Text style={{ color: "#8E7EA0", textAlign: "center", fontSize: 10, marginBottom: 6 }}>
-            Back is blocked. The sound keeps playing if you leave. Finish every mission to stop
-            it.
-          </Text>
+          
 
           <View style={{ marginTop: 12, gap: 8 }}>
             {canSnooze ? (
@@ -253,9 +237,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                   opacity: pressed ? 0.7 : 1,
                 })}
               >
-                <Text style={{ color: "#FBF4EA", fontWeight: "700", fontSize: 13 }}>
-                  Snooze {ring.snoozeMin} min · {snoozeLeft} left
-                </Text>
+                
               </Pressable>
             ) : (
               <Text style={{ color: "#C9B8D6", textAlign: "center", fontSize: 12 }}>

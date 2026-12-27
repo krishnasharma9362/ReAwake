@@ -87,17 +87,7 @@ export function AlarmSetup({
             >
               ALARM SETUP
             </Text>
-            <Text
-              style={{
-                color: theme.colors.text,
-                fontSize: 24,
-                fontWeight: "900",
-                lineHeight: 30,
-                marginTop: 4,
-              }}
-            >
-              Let your alarm ring
-            </Text>
+            
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
               <View
                 style={{
@@ -123,11 +113,7 @@ export function AlarmSetup({
             </View>
           </FadeIn>
 
-          {!HAS_NATIVE_ENGINE ? (
-            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-              Real states show on the Android build.
-            </Text>
-          ) : null}
+          {!HAS_NATIVE_ENGINE ? (null) : null}
 
           {busy && !status ? (
             <ActivityIndicator color={theme.colors.accent} style={{ marginTop: 20 }} />
@@ -157,7 +143,7 @@ export function AlarmSetup({
           <FadeIn delay={60}>
             <PermissionRow
               icon="⏰"
-              title="Alarms and reminders"
+              title="Alarms"
               state={exact}
               action={exact === "allowed" ? "Manage" : "Enable"}
               onAction={async () => {
@@ -174,7 +160,7 @@ export function AlarmSetup({
           <FadeIn delay={90}>
             <PermissionRow
               icon="🖥️"
-              title="Full-screen alarm"
+              title="Full-screen"
               state={full}
               action={full === "unavailable" ? "Manage" : full === "allowed" ? "Manage" : "Enable"}
               onAction={async () => {
@@ -195,7 +181,7 @@ export function AlarmSetup({
           <FadeIn delay={120}>
             <PermissionRow
               icon="🔋"
-              title="Battery protection"
+              title="Battery"
               state={battery}
               action={battery === "allowed" ? "Manage" : "Fix"}
               onAction={async () => {
@@ -231,12 +217,8 @@ export function AlarmSetup({
             }}
           >
             <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-                Full-screen alarm mode
-              </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                Open the alarm over the lock screen.
-              </Text>
+              
+              
             </View>
             <Switch
               value={settings.ringFullScreen}
@@ -265,7 +247,7 @@ export function AlarmSetup({
             </Text>
           </Pressable>
           <Pressable onPress={onDone} style={{ alignSelf: "center", padding: 8 }}>
-            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>Skip for now</Text>
+            
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -388,9 +370,7 @@ function PermissionRow({
           </Text>
           {state === "not_allowed" || state === "attention" ? (
             <Pressable onPress={onAction} style={{ marginTop: 8 }}>
-              <Text style={{ color: theme.colors.accent, fontWeight: "800", fontSize: 11 }}>
-                Open the Android page for this
-              </Text>
+              
             </Pressable>
           ) : null}
         </View>

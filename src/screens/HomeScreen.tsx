@@ -167,13 +167,7 @@ export function HomeScreen({
             <Text style={{ color: theme.colors.muted, fontSize: 9, letterSpacing: 1.6, fontWeight: "800" }}>
               {next ? "NEXT ALARM" : "STATUS"}
             </Text>
-            <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 16, marginTop: 3 }}>
-              {next
-                ? `${alarmTime(next.alarm)} · in ${formatCountdown(next.at.getTime() - now.getTime())}`
-                : active.length > 0
-                  ? "Alarm is on, but no next time found."
-                  : "No alarm is on. Sleep in."}
-            </Text>
+            
             {next ? (
               <Text style={{ color: theme.colors.textSoft, fontSize: 11, marginTop: 2 }}>
                 {next.alarm.label || "Alarm"} · {repeatLabel(next.alarm.days)}
@@ -200,17 +194,15 @@ export function HomeScreen({
                 <Text style={{ color: theme.colors.accentText, fontSize: 15, fontWeight: "900" }}>
                   Morning Launch
                 </Text>
-                <Text style={{ color: theme.colors.accentText, fontSize: 11, opacity: 0.8, marginTop: 1 }}>
-                  Start a 25-minute focus session now
-                </Text>
+                
               </View>
               <Text style={{ color: theme.colors.accentText, fontSize: 18, fontWeight: "900" }}>›</Text>
             </LinearGradient>
           </PressScale>
 
           <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-            <Button title="+ New alarm" onPress={onNew} style={{ flex: 1 }} />
-            <Button title="⏳ Focus" variant="soft" onPress={onOpenTimer} />
+            <Button title="+" onPress={onNew} style={{ flex: 1 }} />
+            <Button title="⏳" variant="soft" onPress={onOpenTimer} />
           </View>
         </HeroGradient>
       </FadeIn>
@@ -224,7 +216,7 @@ export function HomeScreen({
         <View style={{ flexDirection: "row", gap: 10 }}>
           <MiniCard label="STREAK" value={String(streak)} hint={streak === 1 ? "day" : "days"} />
           <MiniCard
-            label="THIS WEEK"
+            label="THIS"
             value={String(log.length)}
             hint="wake-ups"
             accent={theme.colors.accent}
@@ -265,13 +257,11 @@ export function HomeScreen({
               }}
             >
               <Text style={{ fontSize: 38 }}>😴</Text>
-              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 17, marginTop: 8 }}>
-                No alarms yet
-              </Text>
+              
               <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 4 }}>
                 Make one with a wake-up mission. You will not sleep through it.
               </Text>
-              <Button title="Set my first alarm" onPress={onNew} style={{ marginTop: 14 }} />
+              <Button title="Set" onPress={onNew} style={{ marginTop: 14 }} />
             </View>
           ) : (
             <View style={{ gap: 12 }}>
@@ -372,9 +362,7 @@ export function HomeScreen({
               <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14 }}>
                 {wokeToday ? "Morning report ready" : "See your morning report"}
               </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 12, marginTop: 3 }}>
-                Streaks, badges, wake-up times and how often you hit snooze.
-              </Text>
+              
             </View>
             <Text style={{ color: theme.colors.accent, fontSize: 18 }}>→</Text>
           </View>
