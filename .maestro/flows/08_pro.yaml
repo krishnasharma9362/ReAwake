@@ -8,13 +8,13 @@ appId: com.redevelops.rewakey
     visible: "Wake up stronger"
     timeout: 20000
 - assertVisible: "Payments coming soon"
-- takeScreenshot: screenshots/08-pro
+- takeScreenshot: 08-pro
 - scrollUntilVisible:
     element:
-      text: "Invite a friend"
+      text: "Share invite"
     direction: DOWN
     timeout: 15000
-- takeScreenshot: screenshots/08-pro-referral
+- takeScreenshot: 08-pro-referral
 - tapOn:
     id: "pro-close"
 - extendedWaitUntil:

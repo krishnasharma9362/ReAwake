@@ -19,7 +19,7 @@ appId: com.redevelops.rewakey
     visible:
       id: "legal-close"
     timeout: 15000
-- takeScreenshot: screenshots/11-legal-terms
+- takeScreenshot: 11-legal-terms
 - tapOn:
     id: "legal-close"
 - tapOn:
@@ -28,7 +28,7 @@ appId: com.redevelops.rewakey
     visible:
       id: "legal-close"
     timeout: 15000
-- takeScreenshot: screenshots/11-legal-privacy
+- takeScreenshot: 11-legal-privacy
 - tapOn:
     id: "legal-close"
 - tapOn:
@@ -37,7 +37,7 @@ appId: com.redevelops.rewakey
     visible:
       id: "legal-close"
     timeout: 15000
-- takeScreenshot: screenshots/11-legal-refunds
+- takeScreenshot: 11-legal-refunds
 - tapOn:
     id: "legal-close"
 - extendedWaitUntil:

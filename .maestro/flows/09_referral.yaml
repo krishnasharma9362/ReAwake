@@ -8,15 +8,15 @@ appId: com.redevelops.rewakey
 - tapOn: "Account & Data"
 - scrollUntilVisible:
     element:
-      text: "Invite a friend"
+      text: "Share invite"
     direction: DOWN
     timeout: 20000
 - assertVisible: "TEST-.*"
 - assertNotVisible: "Sign in to see your code"
-- takeScreenshot: screenshots/09-referral
+- takeScreenshot: 09-referral
 - scrollUntilVisible:
     element:
       text: "Share invite"
     direction: DOWN
     timeout: 10000
-- takeScreenshot: screenshots/09-referral-share
+- takeScreenshot: 09-referral-share

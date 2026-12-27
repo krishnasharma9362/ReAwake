@@ -151,5 +151,6 @@ jobs:
           path: |
             maestro-report/
             screenshots/
+            .maestro/**/*.png
           if-no-files-found: warn
           retention-days: 30

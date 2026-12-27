@@ -16,12 +16,12 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "settings-support"
 - extendedWaitUntil:
-    visible: "New ticket"
+    visible: "Create"
     timeout: 20000
-- takeScreenshot: screenshots/10-support
+- takeScreenshot: 10-support
 - tapOn:
     id: "support-close"
 - extendedWaitUntil:
     visible: "Terms & Conditions"
     timeout: 15000
-- takeScreenshot: screenshots/10-support-closed
+- takeScreenshot: 10-support-closed

@@ -7,22 +7,17 @@ appId: com.redevelops.rewakey
     id: "settings"
 - tapOn: "Sounds and audio"
 - extendedWaitUntil:
-    visible: "Default alarm sound"
+    visible: "Used for every new alarm."
     timeout: 20000
-- takeScreenshot: screenshots/06-sounds-settings
-- scrollUntilVisible:
-    element:
-      text: "Used for every new alarm."
-    direction: DOWN
-    timeout: 15000
+- takeScreenshot: 06-sounds-settings
 - tapOn: "Used for every new alarm."
 - extendedWaitUntil:
     visible: "Alarm sound"
     timeout: 20000
-- takeScreenshot: screenshots/06-sound-picker
+- takeScreenshot: 06-sound-picker
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "Default alarm sound"
+    visible: "Used for every new alarm."
     timeout: 15000
 - tapOn:
     id: "settings-back"

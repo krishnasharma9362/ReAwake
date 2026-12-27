@@ -188,29 +188,33 @@ export function LoginScreen({
           ) : null}
           {error ? <Text style={{ color: theme.colors.danger, fontSize: 11 }}>{error}</Text> : null}
 
-          <Pressable
-            onPress={() => onAcceptTerms(!acceptedTerms)}
-            testID="accept-terms"
-            accessibilityLabel="Accept terms"
-            style={{ flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 4 }}
-          >
-            <View
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: 6,
-                borderWidth: 2,
-                borderColor: acceptedTerms ? theme.colors.accent : theme.colors.border,
-                backgroundColor: acceptedTerms ? theme.colors.accent : "transparent",
-                alignItems: "center",
-                justifyContent: "center",
-                marginTop: 1,
-              }}
+          {/* The box is its own tap target, so the Terms and Privacy links
+              inside the sentence keep their own taps. */}
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 4 }}>
+            <Pressable
+              onPress={() => onAcceptTerms(!acceptedTerms)}
+              testID="accept-terms"
+              accessibilityLabel="Accept terms"
+              hitSlop={8}
             >
-              {acceptedTerms ? (
-                <Text style={{ color: theme.colors.accentText, fontSize: 12, fontWeight: "900" }}>✓</Text>
-              ) : null}
-            </View>
+              <View
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: 6,
+                  borderWidth: 2,
+                  borderColor: acceptedTerms ? theme.colors.accent : theme.colors.border,
+                  backgroundColor: acceptedTerms ? theme.colors.accent : "transparent",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginTop: 1,
+                }}
+              >
+                {acceptedTerms ? (
+                  <Text style={{ color: theme.colors.accentText, fontSize: 12, fontWeight: "900" }}>✓</Text>
+                ) : null}
+              </View>
+            </Pressable>
             <Text style={{ color: theme.colors.textSoft, fontSize: 11.5, lineHeight: 17, flex: 1 }}>
               I accept the{" "}
               <Text onPress={() => setLegal("terms")} style={legalLink(theme.colors.accent)}>
@@ -222,7 +226,7 @@ export function LoginScreen({
               </Text>
               .
             </Text>
-          </Pressable>
+          </View>
 
           
         </ScrollView>

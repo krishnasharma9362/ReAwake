@@ -10,15 +10,15 @@ appId: com.redevelops.rewakey
     timeout: 20000
 - tapOn: "Missions and challenges"
 - extendedWaitUntil:
-    visible: "Default mission"
+    visible: "Added to each new alarm."
     timeout: 20000
-- takeScreenshot: screenshots/05-missions-settings
+- takeScreenshot: 05-missions-settings
 - tapOn:
     id: "settings-back"
 - tapOn:
     id: "tab-alarms"
 - extendedWaitUntil:
-    visible: "Your alarms"
+    visible: "Morning Launch"
     timeout: 15000
 - tapOn:
     id: "new-alarm"
@@ -27,10 +27,10 @@ appId: com.redevelops.rewakey
     timeout: 20000
 - scrollUntilVisible:
     element:
-      text: "Mission"
+      text: "See all .* missions .*"
     direction: DOWN
     timeout: 20000
-- takeScreenshot: screenshots/05-alarm-missions
+- takeScreenshot: 05-alarm-missions
 - tapOn: "Cancel"
 - extendedWaitUntil:
     visible: "Morning Launch"

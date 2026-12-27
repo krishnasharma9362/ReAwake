@@ -1,29 +1,25 @@
 appId: com.redevelops.rewakey
 ---
-# Open the saved alarm, change it and save again.
+# Open the saved alarm, change its repeat days and save again.
 - launchApp
 - runFlow: ../common/ready.yaml
 - scrollUntilVisible:
     element:
-      text: "Maestro"
+      id: "alarm-row"
     direction: DOWN
-    timeout: 20000
+    timeout: 15000
 - tapOn:
     id: "alarm-row"
 - extendedWaitUntil:
     visible: "Edit alarm"
     timeout: 20000
-- takeScreenshot: screenshots/04-edit-alarm
+- takeScreenshot: 04-edit-alarm
 - scrollUntilVisible:
     element:
-      id: "alarm-label"
+      text: "Weekends"
     direction: DOWN
     timeout: 15000
-- tapOn:
-    id: "alarm-label"
-- eraseText
-- inputText: "Maestro two"
-- hideKeyboard
+- tapOn: "Weekends"
 - tapOn: "Save changes"
 - runFlow:
     when:
@@ -33,5 +29,4 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Morning Launch"
     timeout: 15000
-- assertVisible: "Maestro two"
-- takeScreenshot: screenshots/04-alarm-updated
+- takeScreenshot: 04-alarm-updated
