@@ -1,0 +1,31 @@
+appId: com.redevelops.rewakey
+---
+# Sounds: settings page and the alarm sound picker.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "Settings"
+- tapOn: "Sounds and audio"
+- extendedWaitUntil:
+    visible: "Default alarm sound"
+    timeout: 20000
+- takeScreenshot: screenshots/06-sounds-settings
+- scrollUntilVisible:
+    element:
+      text: "Used for every new alarm."
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Used for every new alarm."
+- extendedWaitUntil:
+    visible: "Alarm sound"
+    timeout: 20000
+- takeScreenshot: screenshots/06-sound-picker
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Default alarm sound"
+    timeout: 15000
+- tapOn:
+    id: "settings-back"
+- extendedWaitUntil:
+    visible: "Account & Data"
+    timeout: 15000

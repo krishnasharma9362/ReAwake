@@ -1,0 +1,26 @@
+appId: com.redevelops.rewakey
+---
+# Create one alarm and save it.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "new-alarm"
+- extendedWaitUntil:
+    visible: "New alarm"
+    timeout: 20000
+- takeScreenshot: screenshots/03-alarm-editor
+- tapOn:
+    id: "alarm-label"
+- inputText: "Maestro"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Save alarm"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Save alarm"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000
+- assertVisible: "Maestro"
+- takeScreenshot: screenshots/03-alarm-saved

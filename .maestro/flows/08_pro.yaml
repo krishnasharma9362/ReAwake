@@ -1,0 +1,22 @@
+appId: com.redevelops.rewakey
+---
+# Pro screen: benefits, plans, referral card, honest payment status.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn: "UPGRADE"
+- extendedWaitUntil:
+    visible: "Wake up stronger"
+    timeout: 20000
+- assertVisible: "Payments coming soon"
+- takeScreenshot: screenshots/08-pro
+- scrollUntilVisible:
+    element:
+      text: "Invite a friend"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: screenshots/08-pro-referral
+- tapOn:
+    id: "pro-close"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000

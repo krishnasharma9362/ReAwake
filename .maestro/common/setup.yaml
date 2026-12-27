@@ -1,0 +1,6 @@
+appId: com.redevelops.rewakey
+---
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 20000

@@ -1,4 +1,4 @@
-import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Label } from "../components/ui";
 import { LEGAL_ENTITY, LEGAL_LOCATION, SUPPORT_EMAIL } from "../config";
@@ -60,6 +60,17 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
         </View>
 
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
+          <View style={{ alignItems: "center", gap: 8, paddingVertical: 6 }}>
+            <Image
+              source={require("../../assets/brand-mark.png")}
+              accessibilityLabel="ReWakey logo"
+              style={{ width: 76, height: 76, borderRadius: 20 }}
+            />
+            <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "900" }}>
+              ReWakey Alarm
+            </Text>
+          </View>
+
           <Card style={{ gap: 6 }}>
             <Label>Our motive</Label>
             <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>

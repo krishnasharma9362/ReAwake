@@ -187,6 +187,7 @@ export function AlarmEditor({
             <TextInput
               value={draft.label}
               onChangeText={(label) => patch({ label })}
+              testID="alarm-label"
               placeholder="Wake"
               placeholderTextColor={theme.colors.muted}
               maxLength={40}

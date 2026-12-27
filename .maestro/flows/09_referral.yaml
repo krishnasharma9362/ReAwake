@@ -1,0 +1,22 @@
+appId: com.redevelops.rewakey
+---
+# Refer & Earn: a signed-in TEST account must see a TEST code, not a sign-in hint.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "Settings"
+- tapOn: "Account & Data"
+- scrollUntilVisible:
+    element:
+      text: "Invite a friend"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "TEST-.*"
+- assertNotVisible: "Sign in to see your code"
+- takeScreenshot: screenshots/09-referral
+- scrollUntilVisible:
+    element:
+      text: "Share invite"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: screenshots/09-referral-share

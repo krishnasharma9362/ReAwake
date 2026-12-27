@@ -1,0 +1,96 @@
+appId: com.redevelops.rewakey
+---
+# Every settings section, with a screenshot of each page.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "Settings"
+- extendedWaitUntil:
+    visible: "Account & Data"
+    timeout: 20000
+- takeScreenshot: screenshots/07-settings-main
+- tapOn: "Account & Data"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-account
+- tapOn:
+    id: "settings-back"
+- tapOn: "Alarm & Wake-up"
+- extendedWaitUntil:
+    visible: "Alarm behaviour"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-alarm-hub
+- tapOn: "Alarm behaviour"
+- extendedWaitUntil:
+    visible: "Full-screen alarm"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-behaviour
+- tapOn:
+    id: "settings-back"
+- tapOn: "Extreme Wake Mode"
+- extendedWaitUntil:
+    visible: "Extreme Wake"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-extreme
+- tapOn:
+    id: "settings-back"
+- tapOn: "Alarm reliability"
+- extendedWaitUntil:
+    visible: "Full-screen self-test"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-reliability
+- scrollUntilVisible:
+    element:
+      text: "Reminder settings"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Reminder settings"
+- extendedWaitUntil:
+    visible: "Reminders"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-notifications
+- tapOn:
+    id: "settings-back"
+- tapOn:
+    id: "settings-back"
+- tapOn: "Diagnostics"
+- extendedWaitUntil:
+    visible: "Engine state"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-diagnostics
+- tapOn:
+    id: "settings-back"
+- tapOn:
+    id: "settings-back"
+- tapOn: "Missions and challenges"
+- extendedWaitUntil:
+    visible: "Default mission"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-missions
+- tapOn:
+    id: "settings-back"
+- tapOn: "Sounds and audio"
+- extendedWaitUntil:
+    visible: "Default alarm sound"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-sounds
+- tapOn:
+    id: "settings-back"
+- tapOn: "Appearance and personalisation"
+- extendedWaitUntil:
+    visible: "App theme"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-appearance
+- tapOn:
+    id: "settings-back"
+- tapOn: "Help & About"
+- extendedWaitUntil:
+    visible: "Support:"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-help
+- tapOn: "Help"
+- extendedWaitUntil:
+    visible: "Help & FAQ"
+    timeout: 15000
+- takeScreenshot: screenshots/07-settings-faq

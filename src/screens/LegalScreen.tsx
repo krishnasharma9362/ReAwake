@@ -39,7 +39,7 @@ export function LegalScreen({
           <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "800", flex: 1 }}>
             {content.title}
           </Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close">
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close" testID="legal-close">
             <Text style={{ color: theme.colors.muted, fontSize: 24, lineHeight: 26 }}>×</Text>
           </Pressable>
         </View>

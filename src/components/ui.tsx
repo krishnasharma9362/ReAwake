@@ -135,6 +135,7 @@ export function Button({
   disabled,
   style,
   compact,
+  testID,
 }: {
   title: string;
   onPress: () => void;
@@ -142,6 +143,7 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
+  testID?: string;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -163,6 +165,7 @@ export function Button({
     <Animated.View style={[{ transform: [{ scale }] }, disabled ? { opacity: 0.45 } : null, style]}>
       <Pressable
         accessibilityRole="button"
+        testID={testID}
         disabled={disabled}
         onPress={onPress}
         onPressIn={() => spring(0.96)}

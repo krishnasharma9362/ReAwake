@@ -1,0 +1,176 @@
+name: Maestro emulator test
+
+# Builds an installable release APK, runs the Maestro flows on a real Android
+# emulator, and keeps screenshots, video, logs and the JUnit report.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  maestro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      # Local "101" test account, for this CI build only. A normal release
+      # build does not set this, so the account stays off in the APK users get.
+      EXPO_PUBLIC_ALLOW_TEST_LOGIN: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Use the preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install \
+            "platforms;android-36" \
+            "platforms;android-37.0" \
+            "build-tools;36.0.0" \
+            "build-tools;37.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
+
+      - name: Install JavaScript packages
+        run: npm install --no-audit --no-fund
+
+      - name: Read the app version
+        id: version
+        run: |
+          VERSION="$(node -p "require('./app.json').expo.version")"
+          CODE="$(node -p "require('./app.json').expo.android.versionCode")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "ReWakey $VERSION ($CODE)"
+
+      - name: Static checks
+        run: |
+          node scripts/build_legal.mjs
+          npx tsc --noEmit
+          node scripts/check_content.mjs
+
+      - name: Create CI debug keystore
+        run: |
+          if [ ! -f android/app/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore android/app/debug.keystore \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Regenerate app assets from the master logo
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 scripts/generate_assets.py
+          python3 scripts/generate_android_icons.py
+
+      - name: Build the test release APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m" \
+            -Pandroid.enableMinifyInReleaseBuilds=false \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+
+      - name: Collect and verify the APK
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/release/app-release.apk \
+            "artifacts/ReWakey-${{ steps.version.outputs.version }}-maestro.apk"
+          bash scripts/verify_release_apk.sh \
+            "artifacts/ReWakey-${{ steps.version.outputs.version }}-maestro.apk" \
+            "${{ steps.version.outputs.version }}" \
+            "${{ steps.version.outputs.code }}"
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Maestro flows on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -euo pipefail
+            export PATH="$HOME/.maestro/bin:$PATH"
+            mkdir -p screenshots maestro-report
+            adb install -r "artifacts/ReWakey-${{ steps.version.outputs.version }}-maestro.apk"
+            adb shell screenrecord --bit-rate 4000000 --size 720x1280 \
+              --time-limit 180 /sdcard/maestro-run.mp4 &
+            REC=$!
+            set +e
+            maestro test .maestro/flows \
+              --format junit \
+              --output maestro-report/junit.xml \
+              2>&1 | tee maestro-report/maestro.log
+            STATUS=${PIPESTATUS[0]}
+            set -e
+            sleep 2
+            kill "$REC" 2>/dev/null || true
+            adb pull /sdcard/maestro-run.mp4 maestro-report/screen-recording.mp4 || true
+            adb logcat -d > maestro-report/logcat.txt || true
+            adb shell dumpsys activity activities > maestro-report/activities.txt || true
+            node scripts/maestro_summary.mjs maestro-report/junit.xml \
+              | tee -a "$GITHUB_STEP_SUMMARY" || true
+            exit "$STATUS"
+
+      - name: Save the flow report when the run fails early
+        if: always()
+        run: |
+          node scripts/maestro_summary.mjs maestro-report/junit.xml \
+            >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload maestro-report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-report
+          path: |
+            maestro-report/
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 30

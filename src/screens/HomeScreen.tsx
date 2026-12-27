@@ -239,7 +239,7 @@ export function HomeScreen({
               <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
                 {active.length} on · {alarms.length} total
               </Text>
-              <Pressable onPress={onNew} hitSlop={8}>
+              <Pressable onPress={onNew} hitSlop={8} testID="new-alarm">
                 <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>+ New</Text>
               </Pressable>
             </View>
@@ -273,6 +273,7 @@ export function HomeScreen({
                     <FadeIn key={alarm.id} delay={140 + index * 40}>
                       <PressScale onPress={() => onEdit(alarm)}>
                         <View
+                          testID="alarm-row"
                           style={{
                             backgroundColor: theme.colors.surface,
                             borderRadius: 20,

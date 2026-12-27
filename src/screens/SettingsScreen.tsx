@@ -535,6 +535,7 @@ function PageHeader({ title, onBack }: { title: string; onBack: () => void }) {
         onPress={onBack}
         hitSlop={10}
         accessibilityLabel="Back"
+        testID="settings-back"
         style={{
           width: 34,
           height: 34,

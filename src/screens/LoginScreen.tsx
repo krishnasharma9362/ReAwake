@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -10,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../components/ui";
-import { SUPPORT_EMAIL } from "../config";
+import { ALLOW_TEST_LOGIN } from "../config";
 import { note } from "../lib/feedback";
 import { authService, type AuthProvider, createTestAccount } from "../services/auth";
 import { useTheme } from "../theme";
@@ -51,7 +52,7 @@ export function LoginScreen({
     setError(null);
     setNotice(null);
     const value = loginValue.trim();
-    if (value === "101" && (typeof __DEV__ !== "undefined" ? __DEV__ : false)) {
+    if (value === "101" && ALLOW_TEST_LOGIN) {
       const testAccount = createTestAccount();
       onSignedIn(testAccount, referralCode.trim() || undefined);
       return;
@@ -95,7 +96,12 @@ export function LoginScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, gap: 9 }}>
+            <Image
+              source={require("../../assets/brand-mark.png")}
+              accessibilityLabel="ReWakey logo"
+              style={{ width: 34, height: 34, borderRadius: 10 }}
+            />
             <Text style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 2.6, fontWeight: "900", flex: 1 }}>
               REWAKEY
             </Text>
@@ -155,6 +161,7 @@ export function LoginScreen({
               placeholder="Email"
               placeholderTextColor={theme.colors.muted}
               accessibilityLabel="Login"
+              testID="login-input"
               style={{
                 color: theme.colors.text,
                 backgroundColor: theme.colors.surfaceAlt,
@@ -168,6 +175,7 @@ export function LoginScreen({
             />
             <Button
               title={busy ? "Please wait…" : "Continue"}
+              testID="login-continue"
               compact
               onPress={handleEmailOrNumber}
               disabled={busy}
@@ -182,6 +190,8 @@ export function LoginScreen({
 
           <Pressable
             onPress={() => onAcceptTerms(!acceptedTerms)}
+            testID="accept-terms"
+            accessibilityLabel="Accept terms"
             style={{ flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 4 }}
           >
             <View

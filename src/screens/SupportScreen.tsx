@@ -188,7 +188,7 @@ export function SupportScreen({
             <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "900", flex: 1 }}>
               Support
             </Text>
-            <Pressable onPress={onClose} hitSlop={12}>
+            <Pressable onPress={onClose} hitSlop={12} testID="support-close">
               <Text style={{ color: theme.colors.muted, fontSize: 24 }}>×</Text>
             </Pressable>
           </View>

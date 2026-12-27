@@ -1,0 +1,6 @@
+appId: com.redevelops.rewakey
+---
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "ALARM SETUP"
+    timeout: 20000

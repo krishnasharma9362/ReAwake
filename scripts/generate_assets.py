@@ -36,17 +36,25 @@ def main():
     # Splash screen image.
     save(icon.convert("RGB"), "splash-icon.png")
 
+    # In-app brand mark: the same logo, small, for headers and the About page.
+    save(resize(master, (256, 256)).convert("RGB"), "brand-mark.png")
+
     # Web favicon.
     save(resize(master, (48, 48)).convert("RGB"), "favicon.png")
 
-    # Adaptive icon layers. The foreground is the logo; the background is the
-    # app's splash colour so the adaptive icon matches the in-app theme.
-    save(resize(master, MASTER_SIZE), "android-icon-foreground.png")
-    bg = Image.new("RGB", MASTER_SIZE, (23, 15, 34))
+    # Adaptive icon layers. Android crops the outer third of the foreground,
+    # so the logo is drawn smaller in the safe zone. The background is the
+    # logo's own black, so the adaptive icon matches the master art.
+    fg = Image.new("RGBA", MASTER_SIZE, (0, 0, 0, 0))
+    fg.paste(resize(master, (700, 700)), ((1024 - 700) // 2, (1024 - 700) // 2))
+    save(fg, "android-icon-foreground.png")
+    bg = Image.new("RGB", MASTER_SIZE, (2, 2, 10))
     save(bg, "android-icon-background.png")
 
     # Monochrome layer: white silhouette of the logo on transparency.
-    gray = resize(master, MASTER_SIZE).convert("L")
+    small = resize(master, (700, 700))
+    gray = Image.new("L", MASTER_SIZE, 0)
+    gray.paste(small.convert("L"), ((1024 - 700) // 2, (1024 - 700) // 2))
     mono = Image.new("RGBA", MASTER_SIZE, (0, 0, 0, 0))
     mono.putalpha(gray)
     # Tint to white.
@@ -61,6 +69,11 @@ def main():
     nwhite = Image.new("RGB", (96, 96), (255, 255, 255))
     notif_rgba.paste(nwhite, mask=notif)
     save(notif_rgba, "notification-icon.png")
+
+    print("Regenerated assets from rewakey-logo.png")
+    for name in sorted(os.listdir(ASSETS)):
+        if name.endswith(".png"):
+            print("  assets/" + name)
 
 
 if __name__ == "__main__":

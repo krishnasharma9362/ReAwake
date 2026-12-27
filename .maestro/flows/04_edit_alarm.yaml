@@ -1,0 +1,27 @@
+appId: com.redevelops.rewakey
+---
+# Open the saved alarm, change it and save again.
+- launchApp
+- runFlow: ../common/ready.yaml
+- scrollUntilVisible:
+    element:
+      text: "Maestro"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "alarm-row"
+- extendedWaitUntil:
+    visible: "Edit alarm"
+    timeout: 20000
+- takeScreenshot: screenshots/04-edit-alarm
+- tapOn:
+    id: "alarm-label"
+- eraseText
+- inputText: "Maestro two"
+- hideKeyboard
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000
+- assertVisible: "Maestro two"
+- takeScreenshot: screenshots/04-alarm-updated

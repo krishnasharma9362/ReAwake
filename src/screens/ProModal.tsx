@@ -134,6 +134,7 @@ export function ProModal({
             onPress={onClose}
             hitSlop={14}
             accessibilityLabel="Close"
+            testID="pro-close"
             style={{
               width: 34,
               height: 34,

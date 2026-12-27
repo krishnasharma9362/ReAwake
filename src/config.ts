@@ -44,3 +44,12 @@ export const REFERRAL_BASE_URL =
   typeof extra.referralBaseUrl === "string" ? extra.referralBaseUrl.trim() : "";
 
 export const ADMOB = extra.admob ?? {};
+
+/**
+ * The local "101" test account. Development builds always allow it. A CI
+ * emulator build can turn it on with EXPO_PUBLIC_ALLOW_TEST_LOGIN=1 at bundle
+ * time. A normal release build leaves it off.
+ */
+export const ALLOW_TEST_LOGIN =
+  process.env.EXPO_PUBLIC_ALLOW_TEST_LOGIN === "1" ||
+  (typeof __DEV__ !== "undefined" && __DEV__);

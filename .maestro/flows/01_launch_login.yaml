@@ -1,0 +1,32 @@
+appId: com.redevelops.rewakey
+---
+# Fresh install: login with the local 101 test account, then skip onboarding.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 40000
+- takeScreenshot: screenshots/01-login
+- tapOn:
+    id: "accept-terms"
+- tapOn:
+    id: "login-input"
+- inputText: "101"
+- hideKeyboard
+- tapOn:
+    id: "login-continue"
+- extendedWaitUntil:
+    visible: "Step 1 of 5.*"
+    timeout: 30000
+- takeScreenshot: screenshots/01-onboarding
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "ALARM SETUP"
+    timeout: 20000
+- takeScreenshot: screenshots/01-setup
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 20000
+- assertVisible: "Your alarms"
+- takeScreenshot: screenshots/01-home

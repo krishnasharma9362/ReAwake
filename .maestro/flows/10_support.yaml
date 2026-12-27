@@ -1,0 +1,23 @@
+appId: com.redevelops.rewakey
+---
+# Support: open the ticket screen from Settings.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Support"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Support"
+- extendedWaitUntil:
+    visible: "New ticket"
+    timeout: 20000
+- takeScreenshot: screenshots/10-support
+- tapOn:
+    id: "support-close"
+- extendedWaitUntil:
+    visible: "Account & Data"
+    timeout: 15000
+- takeScreenshot: screenshots/10-support-closed

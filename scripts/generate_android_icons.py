@@ -13,6 +13,9 @@ RES = os.path.join(ROOT, "android", "app", "src", "main", "res")
 
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
+# Expo splash logo sizes, per screen density.
+SPLASH = {"mdpi": 288, "hdpi": 432, "xhdpi": 576, "xxhdpi": 864, "xxxhdpi": 1152}
+
 
 def load(name):
     return Image.open(os.path.join(ASSETS, name)).convert("RGBA")
@@ -25,6 +28,7 @@ def save(img, path):
 
 def main():
     icon = load("icon.png")
+    splash = load("splash-icon.png")
     foreground = load("android-icon-foreground.png")
     background = load("android-icon-background.png")
     monochrome = load("android-icon-monochrome.png")
@@ -38,6 +42,15 @@ def main():
         save(foreground.resize((size, size), Image.LANCZOS), os.path.join(out_dir, "ic_launcher_foreground.webp"))
         save(background.resize((size, size), Image.LANCZOS), os.path.join(out_dir, "ic_launcher_background.webp"))
         save(monochrome.resize((size, size), Image.LANCZOS), os.path.join(out_dir, "ic_launcher_monochrome.webp"))
+
+    # The committed splash drawables must follow the master logo too.
+    for density, size in SPLASH.items():
+        out_dir = os.path.join(RES, "drawable-" + density)
+        os.makedirs(out_dir, exist_ok=True)
+        save(
+            splash.resize((size, size), Image.LANCZOS).convert("RGBA"),
+            os.path.join(out_dir, "splashscreen_logo.png"),
+        )
 
 
 if __name__ == "__main__":

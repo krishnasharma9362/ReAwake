@@ -1,0 +1,40 @@
+appId: com.redevelops.rewakey
+---
+# Missions: the settings page and the mission demo in the alarm editor.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "Settings"
+- extendedWaitUntil:
+    visible: "Account & Data"
+    timeout: 20000
+- tapOn: "Missions and challenges"
+- extendedWaitUntil:
+    visible: "Default mission"
+    timeout: 20000
+- takeScreenshot: screenshots/05-missions-settings
+- tapOn:
+    id: "settings-back"
+- tapOn: "Alarm & Wake-up"
+- extendedWaitUntil:
+    visible: "Alarm behaviour"
+    timeout: 20000
+- tapOn:
+    id: "settings-back"
+- tapOn:
+    id: "settings-back"
+- tapOn:
+    id: "new-alarm"
+- extendedWaitUntil:
+    visible: "New alarm"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Mission"
+    direction: DOWN
+    timeout: 20000
+- takeScreenshot: screenshots/05-alarm-missions
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000
