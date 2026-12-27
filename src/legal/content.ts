@@ -20,44 +20,104 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
     "updated": "2026-12-27",
     "sections": [
       {
-        "title": "1. About ReWakey",
-        "body": "ReWakey is operated by Codeado, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. Support tickets are answered within 72 hours."
+        "title": "1. Who we are.",
+        "body": "ReWakey (\"the App\") is operated by Codeado, Indore, Madhya Pradesh, India (\"we\", \"us\"). Contact: support.codeado@gmail.com. By downloading, installing or using the App you agree to these Terms. If you do not agree, do not use the App."
       },
       {
-        "title": "2. Account required",
-        "body": "An account is required to use ReWakey. Alarms, missions and the focus timer need a signed-in account. Guest mode is not available."
+        "title": "2. What ReWakey is.",
+        "body": "ReWakey is an alarm and wake-up assistance app with missions, focus tools, sleep sounds, timetable, insights and optional account/leaderboard features. It is a productivity aid, not a medical device and not a guaranteed wake-up service."
       },
       {
-        "title": "3. Alarms are a tool, not a promise",
-        "body": "A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up."
+        "title": "3. No guarantee of waking.",
+        "body": "Alarms depend on your device, battery, operating system settings, permissions (exact alarms, notifications, full-screen intent, battery optimisation), volume, Do Not Disturb and network for account features. We do not guarantee that an alarm will sound, display, or wake you, and we are not liable for missed appointments, exams, travel, work or other consequences of oversleeping or alarm failure. You should use a backup alarm for critical events. Extra-loud and full-screen features work within Android's limits and your granted permissions."
       },
       {
-        "title": "4. AI-powered missions",
-        "body": "ReWakey uses AI-powered missions with camera and motion sensors to confirm you are awake. Camera and motion data is processed on your device for the mission only."
+        "title": "4. Eligibility.",
+        "body": "You must be at least 13 years old to use the App, and at least 18 (or have a parent/guardian's consent and payment method) to purchase a subscription. You are responsible for activity under your account and device."
       },
       {
-        "title": "5. ReWakey Pro",
-        "body": "Monthly: ₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial.\\nYearly: ₹1,299 per year, no free trial."
+        "title": "5. Account.",
+        "body": "Creating an account (currently Google sign-in) is required to use the App and its features, including alarms, missions, leaderboard, referral, promo and cross-device entitlement, except any limited preview we expressly offer without sign-in. Provide accurate information, keep your Google account secure, and notify us of unauthorised use. We may suspend accounts that abuse the service, cheat leaderboards/referrals/promos, or violate these Terms."
       },
       {
-        "title": "6. Refunds",
-        "body": "The Refund and Cancellation Policy applies. Google Play handles payment and refund rules."
+        "title": "6. Subscriptions and payments.",
+        "body": "ReWakey Pro is sold through Google Play Billing: ₹149/month (with a 2-day free trial for eligible new subscribers; charged automatically when the trial ends unless cancelled before) and ₹1,299/year. Prices may vary by country/taxes and are shown in Play before purchase. Subscriptions auto-renew until cancelled in Google Play settings; cancellation stops future renewal and Pro continues until the paid period ends. We do not receive or store your card/UPI details; Google processes payment."
       },
       {
-        "title": "7. Promo codes and referrals",
-        "body": "Promo codes are 7-day or 30-day codes. Referral rewards apply to both sides and top up remaining Pro to a maximum of 7 days. Abuse, self-referral and reinstall farming are not allowed."
+        "title": "7. Promo and referral rewards.",
+        "body": "Promo codes (e.g. 7-day or 1-month Pro) and referral rewards (both the referrer and the referred user receive Pro, with each person's validity topped up to a maximum of 7 days remaining per successful referral) are promotional, have no cash value, cannot be transferred/sold, may expire, and may be revoked if obtained by fraud, self-referral, automation, multiple accounts or other abuse. We may change or end promotions at any time; rewards already validly granted will be honoured until their expiry unless obtained by abuse."
       },
       {
-        "title": "8. Advertising",
-        "body": "ReWakey shows advertising. You can opt out of personalised advertising in Privacy options (ads)."
+        "title": "8. Leaderboard and fair play.",
+        "body": "Scores are calculated from recorded wake activity. Manipulating data, using modified clients, bots or fake accounts may result in score removal and account suspension. Display names must not be abusive, impersonating, or unlawful; we may remove them."
       },
       {
-        "title": "9. Privacy",
-        "body": "See the Privacy Policy. Codeado is the data controller."
+        "title": "8A. AI-powered missions and camera/motion features.",
+        "body": "Some current or future missions may use artificial intelligence, computer vision, camera, microphone, motion/activity sensors or similar technology to detect actions such as push-ups, squats, dancing, finding/hunting items, posture, movement, objects or surroundings. By using such a mission you consent to the App accessing your camera/sensors for that mission and processing the resulting images, video frames, audio, motion data and derived results to determine mission completion, prevent cheating, improve safety/accuracy and operate the feature. Processing may occur on-device and/or through our service providers/AI providers. Do not point the camera at other people without their permission, do not use AI missions while driving or in unsafe places, and stop if you feel pain/dizziness. AI detection can be inaccurate; mission success/failure decisions by automated systems are final for leaderboard/reward purposes unless we decide otherwise after review. We may record limited derived data (e.g. counts, scores, timestamps, thumbnails/clips only where the feature expressly says so) for verification, fraud prevention, support and improvement. You grant us a licence to use data you submit through AI missions for operating, securing and improving the App, subject to the Privacy Policy."
       },
       {
-        "title": "10. Changes and contact",
-        "body": "Changes are notified in the app. Contact support.codeado@gmail.com."
+        "title": "8B. Advertising and marketing.",
+        "body": "By creating an account you agree that we may use your account/contact details (such as name, email, phone number if provided), device/usage/tracking data, feature usage, subscription status and interaction data to send service messages, offers, promotions, advertisements and personalised recommendations, and to measure campaigns, subject to applicable law and your consent/opt-out rights in the Privacy Policy. You may opt out of marketing messages at any time; service/transactional messages may still be sent."
+      },
+      {
+        "title": "9. Acceptable use.",
+        "body": "Do not misuse the App: no reverse engineering except where law permits, no disrupting servers, no scraping, no uploading unlawful content, no attempting to bypass payment, promo, referral or security controls."
+      },
+      {
+        "title": "10. Health and safety.",
+        "body": "Missions may involve movement or mental tasks. Use them safely, stop if you feel unwell, and do not use the App while driving. Sleep/focus content is general wellness information, not medical advice."
+      },
+      {
+        "title": "11. Intellectual property.",
+        "body": "The App, its design, sounds, missions and content belong to Codeado or its licensors. We grant you a personal, non-transferable, revocable licence to use the App on your devices. Feedback you send may be used without compensation."
+      },
+      {
+        "title": "12. Availability and changes.",
+        "body": "Features may change, be added or removed. We may update these Terms; material changes will be notified in-app or by email where required, and continued use means acceptance. If a change materially reduces paid Pro features during a paid period, contact support for a remedy."
+      },
+      {
+        "title": "13. Disclaimer.",
+        "body": "The App is provided \"as is\" and \"as available\" without warranties of merchantability, fitness for a particular purpose, accuracy, or uninterrupted operation, to the maximum extent permitted by law."
+      },
+      {
+        "title": "14. Limitation of liability.",
+        "body": "To the maximum extent permitted by law, our total liability for any claim relating to the App is limited to the amount you paid us in the 12 months before the claim (or ₹1,000 if you paid nothing). We are not liable for indirect, incidental, consequential or punitive damages, loss of profits, data, or missed events. Nothing limits liability that cannot be limited by law (e.g. fraud, wilful misconduct, death/personal injury caused by negligence where applicable)."
+      },
+      {
+        "title": "15. Indemnity.",
+        "body": "You agree to indemnify us against claims arising from your misuse of the App or violation of these Terms, to the extent permitted by law."
+      },
+      {
+        "title": "16. Termination.",
+        "body": "You may stop using the App and delete your account at any time. We may suspend/terminate access for abuse or legal reasons. Sections on liability, IP, governing law and accrued rights survive termination."
+      },
+      {
+        "title": "17. Governing law and disputes.",
+        "body": "These Terms are governed by the laws of India. Courts at Indore, Madhya Pradesh have exclusive jurisdiction, subject to consumer-protection rights that cannot be waived. Before filing, contact support.codeado@gmail.com so we can try to resolve the issue within 30 days."
+      },
+      {
+        "title": "18A. Third-party services.",
+        "body": "Google, Supabase, Play Billing, AI/advertising/analytics providers and your device manufacturer/carrier are third parties; we are not responsible for their outages, policy changes, account actions or data practices beyond our control."
+      },
+      {
+        "title": "18B. Force majeure and events beyond control.",
+        "body": "We are not liable for delay/failure caused by events beyond reasonable control, including network/power failure, OS updates, device defects, government action, disasters, or third-party outages."
+      },
+      {
+        "title": "18C. Beta/experimental features.",
+        "body": "Features marked beta, preview, coming soon or experimental may be inaccurate, changed or withdrawn without notice and are provided without warranty."
+      },
+      {
+        "title": "18D. Severability, assignment, entire agreement.",
+        "body": "If any clause is unenforceable, the rest remains in force and the clause is read down to the minimum extent needed. We may assign these Terms in connection with a business transfer; you may not assign without our consent. These Terms plus the Privacy/Refund policies are the entire agreement for the App."
+      },
+      {
+        "title": "18E. Taxes and charges.",
+        "body": "You are responsible for taxes, data charges, carrier fees and device costs arising from your use, except taxes on our income."
+      },
+      {
+        "title": "18. Grievance contact.",
+        "body": "Grievance Officer: Codeado, Indore, Madhya Pradesh, India. Email: support.codeado@gmail.com. We aim to acknowledge within 48 hours and resolve within 30 days."
       }
     ]
   },
@@ -68,40 +128,52 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
     "updated": "2026-12-27",
     "sections": [
       {
-        "title": "1. Who controls your data",
-        "body": "Codeado, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. Support tickets are answered within 72 hours."
+        "title": "1. Data we collect.",
+        "body": "(a) Account data if you sign in with Google: name, email, profile photo, Google account identifier (via Supabase Auth). (b) App activity: alarms/settings stored on device; if signed in, wake events, mission results, snooze counts, leaderboard score, referral/promo status, entitlement status synced to our Supabase database. (c) Purchase data: Google Play order/product/entitlement status and a hashed purchase token for verification; we never receive card/UPI details. (d) Device/technical data needed for security and diagnostics: app version, Android version, permission states, crash logs if enabled. (e) Support emails you send us."
       },
       {
-        "title": "2. Data kept on your phone",
-        "body": "Alarms, wake log, focus log, timetable, settings, custom sounds and cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list."
+        "title": "2. Why we use it.",
+        "body": "To provide alarms and features, operate accounts/leaderboard/referrals/promos, verify Pro entitlement, prevent fraud/cheating, provide support, comply with law, and improve reliability. Legal bases/consent: your consent at sign-in/purchase, performance of our contract with you, legitimate interests in security/fraud prevention, and legal obligations. Under India's DPDP Act 2023 we process personal data for the purposes stated here with your consent where required."
       },
       {
-        "title": "3. Data sent to a server",
-        "body": "If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records."
+        "title": "3. AI, camera and sensor data.",
+        "body": "AI missions may access camera, microphone, motion/activity sensors and process images/video frames, audio, movement and derived results on-device and/or via our AI/service providers to detect mission completion, prevent cheating, and improve accuracy/safety. We collect only what the feature needs, explain it at permission time, and retain derived records (counts/scores/timestamps, and thumbnails/clips only where expressly stated) for verification, fraud prevention, support and improvement. Do not capture other people without permission."
       },
       {
-        "title": "4. AI-powered missions",
-        "body": "ReWakey uses AI-powered missions with camera and motion sensors. Camera and motion data is processed on your device for the mission only."
+        "title": "3A. Advertising and tracking.",
+        "body": "With your consent where required, we may use contact details (email/phone if provided), account, device identifiers, usage/tracking, feature interaction, subscription and campaign data for advertising, offers, promotions, personalised recommendations, analytics and measurement, including through advertising/analytics partners. You can opt out of marketing and, where offered, personalised ads in app settings, email unsubscribe links, or by contacting support; opting out does not stop service/transactional messages. We do not sell personal data for money; sharing for advertising/analytics is described here and in Play Data Safety disclosures. Email/phone OTP is not currently offered (\"coming soon\"); if launched, this policy will be updated before collection."
       },
       {
-        "title": "5. Advertising",
-        "body": "ReWakey shows advertising and tracking with opt-out. You can manage ad consent and personalised ads in Privacy options (ads)."
+        "title": "4. Sharing.",
+        "body": "Service providers only as needed: Supabase (auth/database hosting), Google (sign-in, Play Billing, Play services), and hosting/support tools. They process data under their terms/security commitments. We may disclose data if required by law or to protect rights/safety."
       },
       {
-        "title": "6. Payments",
-        "body": "Google Play handles payment data. ReWakey does not receive card details. Pro status is read from the server and cached until its expiry for offline use."
+        "title": "5. Storage and security.",
+        "body": "Data is stored with access controls and row-level security so users can access only their own records; secrets are kept server-side. No system is perfectly secure; use a strong Google account password and 2-step verification."
       },
       {
-        "title": "7. Retention and deletion",
-        "body": "You can delete local data in Settings. A signed-in user can request account deletion in Settings."
+        "title": "6. Retention.",
+        "body": "Account and synced data are kept while your account exists. On account deletion we delete or anonymise personal data within 30 days, except records we must keep for tax, payment, fraud-prevention or legal reasons. Local-only guest data stays on your device until you clear app data/uninstall."
       },
       {
-        "title": "8. Children and your rights",
-        "body": "Minimum age is 13. Contact support.codeado@gmail.com for rights requests."
+        "title": "7. Your rights.",
+        "body": "You may access, correct, export and delete your personal data, withdraw consent, and raise grievances at support.codeado@gmail.com. In-app account deletion is provided; you may also email us. We respond within 30 days. You may complain to the Data Protection Board of India / relevant authority if unresolved."
       },
       {
-        "title": "9. Contact",
-        "body": "support.codeado@gmail.com"
+        "title": "8. Children.",
+        "body": "The App is not directed at children under 13. If we learn we collected a child's data without required consent, we will delete it."
+      },
+      {
+        "title": "9. Permissions.",
+        "body": "Exact alarms, notifications, full-screen intent, battery-optimisation exemption, foreground service and similar permissions are used only to ring alarms reliably. Camera/microphone/activity permissions for AI missions are used for mission detection, verification, safety and improvement as described above, only with your permission; you can revoke them in Android settings."
+      },
+      {
+        "title": "10. International transfer.",
+        "body": "Our providers may process data outside India with appropriate safeguards; by using the App you consent to such transfer as permitted by law."
+      },
+      {
+        "title": "11. Changes.",
+        "body": "We will update this policy when practices change and notify material changes in-app. Continued use after notice means acceptance where consent is not separately required."
       }
     ]
   },
@@ -112,28 +184,24 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
     "updated": "2026-12-27",
     "sections": [
       {
-        "title": "1. Store purchases",
-        "body": "Google Play processes ReWakey Pro payments. Google Play's refund and cancellation rules apply. Codeado does not receive card details. Contact: support.codeado@gmail.com."
+        "title": "1. Cancel anytime.",
+        "body": "in Google Play → Subscriptions → ReWakey. Cancellation stops auto-renewal; Pro remains until the current paid/trial period ends. Deleting the app or account does not cancel a Play subscription."
       },
       {
-        "title": "2. Monthly plan",
-        "body": "₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial. Cancel in Google Play."
+        "title": "2. Free trial.",
+        "body": "Monthly plan includes a 2-day free trial for eligible new subscribers. Cancel before the trial ends to avoid being charged ₹149."
       },
       {
-        "title": "3. Yearly plan",
-        "body": "₹1,299 per year, no free trial."
+        "title": "3. Refunds.",
+        "body": "Payments are processed by Google Play and refunds follow Google Play's refund policy. If Google declines and you believe you were charged in error (duplicate charge, charged after timely cancellation, Pro never activated due to our fault), email support.codeado@gmail.com within 7 days with your order ID; we will review and, where the fault is ours, arrange a refund or equivalent Pro extension. Change-of-mind after substantial use, partial-period use, and promo/referral-granted Pro are not refundable in cash."
       },
       {
-        "title": "4. Refund requests",
-        "body": "Use the Google Play refund path first. If Google Play cannot help, write to support.codeado@gmail.com with the order id and the reason. Support tickets are answered within 72 hours."
+        "title": "4. Price changes.",
+        "body": "apply only to future renewals with notice as required by Google Play; you may cancel before renewal."
       },
       {
-        "title": "5. Failed or reversed payments",
-        "body": "If a payment fails, is reversed or is charged back, Pro may stop when the server entitlement expires."
-      },
-      {
-        "title": "6. Contact",
-        "body": "support.codeado@gmail.com"
+        "title": "5. Failed payments/grace.",
+        "body": "If renewal payment fails, Google may retry and Pro may enter grace/hold or expire per Play rules; update your payment method in Play to restore."
       }
     ]
   }
