@@ -1,189 +1,28 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-import { REFERRAL_BASE_URL } from "../config";
 import { supabase } from "../lib/supabase";
-import type { Account } from "../types";
-import { fetchProfile } from "./auth";
 import { verifyIntegrity } from "./integrity";
 
-export const REFERRAL_REWARD_DAYS = 7;
-
-export interface ReferralRecord {
-  code: string;
-  joinedAt: number;
-  firstMissionAt: number | null;
-  status: "pending" | "qualified" | "rejected";
-}
-
-export interface ReferralSummary {
-  code: string;
-  link: string;
-  joined: number;
-  pending: number;
-  qualified: number;
-  rewardExpiresAt: number | null;
-  records: ReferralRecord[];
-  source: "local" | "server";
-  referredStatus: "none" | "pending" | "qualified";
-  referredRewardExpiresAt: number | null;
-}
-
-export interface ReferralService {
-  id: "local" | "server";
-  getSummary(account: Account | null): Promise<ReferralSummary>;
-  recordReferral(code: string): Promise<{ ok: boolean; message: string }>;
-}
-
-const KEY = "rewakey.referral.v1";
-
-function codeFrom(seed: string): string {
-  let hash = 0;
-  for (let index = 0; index < seed.length; index += 1) {
-    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
-  }
-  return `RAW${hash.toString(36).toUpperCase().padStart(4, "0").slice(-4)}`;
-}
-
-function shareLink(code: string): string {
-  if (REFERRAL_BASE_URL) {
-    return `${REFERRAL_BASE_URL.replace(/\/$/, "")}/${encodeURIComponent(code)}`;
-  }
-  return `rewakey://referral?code=${encodeURIComponent(code)}`;
-}
-
-function emptySummary(code: string, source: "local" | "server"): ReferralSummary {
-  return {
-    code,
-    link: shareLink(code),
-    joined: 0,
-    pending: 0,
-    qualified: 0,
-    rewardExpiresAt: null,
-    records: [],
-    source,
-    referredStatus: "none",
-    referredRewardExpiresAt: null,
-  };
-}
-
-export const localReferralService: ReferralService = {
-  id: "local",
-  getSummary: async (account) => {
-    let stable = account?.email ?? "";
+export const referralService = (account: { id?: string } | null) => ({
+  async recordReferral(code: string) {
+    const integrity = await verifyIntegrity("referral");
+    if (!integrity.ok) return { ok: false, message: integrity.message ?? "Integrity failed" };
+    if (!supabase || !account?.id) return { ok: false, message: "Not signed in." };
     try {
-      const saved = await AsyncStorage.getItem(KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as { code?: string };
-        if (parsed.code) stable = parsed.code;
-      }
-      if (!stable) stable = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const code = stable.startsWith("RAW") ? stable : codeFrom(stable);
-      if (!saved) await AsyncStorage.setItem(KEY, JSON.stringify({ code, records: [] }));
-      return emptySummary(code, "local");
-    } catch {
-      return emptySummary(codeFrom(account?.email ?? "local"), "local");
-    }
-  },
-  recordReferral: async (raw) => {
-    const code = raw.trim().toUpperCase();
-    if (!/^[A-Z0-9]{4,20}$/.test(code)) {
-      return { ok: false, message: "Enter a valid ReWakey code." };
-    }
-    return {
-      ok: false,
-      message: "Sign in to claim a referral code. Guest codes stay on this phone.",
-    };
-  },
-};
-
-export function supabaseReferralService(): ReferralService {
-  return {
-    id: "server",
-    getSummary: async (account) => {
-      if (!supabase || !account?.id) return emptySummary("", "server");
-      const profile = await fetchProfile(account.id);
-      const code = profile?.referral_code || account.referralCode || "";
-      const { data, error } = await supabase
-        .from("referrals")
-        .select("*")
-        .eq("referrer_id", account.id);
-      if (error) return emptySummary(code, "server");
-      const rows = (data ?? []) as Record<string, unknown>[];
-      const records: ReferralRecord[] = rows.map((row) => {
-        const status =
-          row.status === "qualified" || row.status === "rewarded"
-            ? "qualified"
-            : row.status === "rejected"
-              ? "rejected"
-              : "pending";
-        return {
-          code,
-          joinedAt: Date.parse(String(row.created_at ?? row.joined_at ?? "")) || Date.now(),
-          firstMissionAt: row.qualified_at ? Date.parse(String(row.qualified_at)) : null,
-          status,
-        };
+      const { data, error } = await supabase.functions.invoke("record-referral", {
+        body: { code },
       });
-      let referredStatus: "none" | "pending" | "qualified" = "none";
-      let referredRewardExpiresAt: number | null = null;
-      try {
-        const { data: referredRows } = await supabase
-          .from("referrals")
-          .select("*")
-          .eq("referred_id", account.id);
-        const referred = (referredRows ?? [])[0] as Record<string, unknown> | undefined;
-        if (referred) {
-          referredStatus =
-            referred.status === "qualified" || referred.status === "rewarded" ? "qualified" : "pending";
-        }
-      } catch {
-        // Keep "none" on read failure.
-      }
-      return {
-        code,
-        link: shareLink(code),
-        joined: records.length,
-        pending: records.filter((row) => row.status === "pending").length,
-        qualified: records.filter((row) => row.status === "qualified").length,
-        rewardExpiresAt: null,
-        records,
-        source: "server",
-        referredStatus,
-        referredRewardExpiresAt,
-      };
-    },
-    recordReferral: async (raw) => {
-      if (!supabase) return { ok: false, message: "Referrals are not connected in this build." };
-      const code = raw.trim().toUpperCase();
-      if (!/^[A-Z0-9]{4,20}$/.test(code)) {
-        return { ok: false, message: "Enter a valid ReWakey code." };
-      }
-      const integrity = await verifyIntegrity("referral");
-      if (!integrity.ok) {
-        return { ok: false, message: integrity.message ?? "Integrity check failed." };
-      }
-      const { data: userData } = await supabase.auth.getUser();
-      const id = userData.user?.id;
-      if (!id) return { ok: false, message: "Sign in before you claim a code." };
-      const { error } = await supabase
-        .from("profiles")
-        .update({ referred_by: code })
-        .eq("id", id)
-        .is("referred_by", null);
-      if (error) {
-        return {
-          ok: false,
-          message: "Could not save the code. The referral-qualify function must claim it on the server.",
-        };
-      }
-      return { ok: true, message: "Code saved. The reward is added after your first alarm." };
-    },
-  };
-}
-
-export function referralService(account: Account | null): ReferralService {
-  return account?.id && supabase ? supabaseReferralService() : localReferralService;
-}
-
-export function referralShareText(code: string): string {
-  return `Join me on ReWakey and wake up with missions. My code: ${code}\n${shareLink(code)}`;
-}
+      if (error) return { ok: false, message: error.message };
+      return { ok: true, message: (data as { message?: string })?.message ?? "Referral recorded." };
+    } catch {
+      return { ok: false, message: "Could not record referral." };
+    }
+  },
+  async status() {
+    if (!supabase || !account?.id) return { referred: false };
+    try {
+      const { data } = await supabase.functions.invoke("referral-status", { body: {} });
+      return { referred: Boolean((data as { referred?: boolean })?.referred) };
+    } catch {
+      return { referred: false };
+    }
+  },
+});
