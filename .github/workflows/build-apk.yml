@@ -46,7 +46,7 @@ jobs:
             "cmake;3.22.1"
 
       - name: Install JavaScript packages
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Build legal screens from markdown
         run: node scripts/build_legal.mjs
