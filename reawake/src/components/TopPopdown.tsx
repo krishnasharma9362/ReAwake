@@ -3,7 +3,7 @@ import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 
 import { useTheme } from "../theme";
 
-type Target = "pro" | "referral" | "mission" | "insights";
+type Target = "pro" | "referral" | "mission" | "insights" | "rewarded";
 
 interface Item {
   id: string;
@@ -19,7 +19,7 @@ const ITEMS: Item[] = [
   { id: "pro-discount", text: "Pro is on sale this week. Tap to see plans.", target: "pro", freeOnly: true },
   { id: "referral", text: "Invite a friend and earn 7 days of Pro.", target: "referral", freeOnly: true },
   { id: "promo", text: "Have a promo code? Redeem it for Pro days.", target: "pro", freeOnly: true },
-  { id: "rewarded", text: "Watch one ad to unlock 24 hours of Pro.", target: "pro", freeOnly: true },
+  { id: "rewarded", text: "Watch one ad to unlock 24 hours of Pro.", target: "rewarded", freeOnly: true },
   { id: "mission", text: "New missions added. Try a fresh wake-up challenge.", target: "mission" },
   { id: "update", text: "ReWakey updated. See what changed.", target: "insights" },
 ];
