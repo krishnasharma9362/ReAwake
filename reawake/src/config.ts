@@ -10,6 +10,14 @@ type Extra = {
   supabaseUrl?: string;
   supabaseAnonKey?: string;
   referralBaseUrl?: string;
+  buildChannel?: string;
+  admob?: {
+    androidAppId?: string;
+    iosAppId?: string;
+    bannerAdUnitId?: string;
+    interstitialAdUnitId?: string;
+    rewardedAdUnitId?: string;
+  };
 };
 
 const extra = (appConfig.expo.extra ?? {}) as Extra;
@@ -34,3 +42,5 @@ export const AUTH_REDIRECT_URL = "rewakey://auth/callback";
 /** TODO(owner): set a public https link for referral sharing. */
 export const REFERRAL_BASE_URL =
   typeof extra.referralBaseUrl === "string" ? extra.referralBaseUrl.trim() : "";
+
+export const ADMOB = extra.admob ?? {};
