@@ -4,7 +4,7 @@ declare const __DEV__: boolean | undefined;
 
 type Extra = { buildChannel?: string; promoApiUrl?: string };
 
-const extra = ((appConfig.expo.extra ?? {}) as { extra?: Extra }).extra ?? {};
+const extra = (appConfig.expo.extra ?? {}) as Extra;
 
 /**
  * The build channel is set in app.json under expo.extra.buildChannel.
