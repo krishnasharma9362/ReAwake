@@ -4,6 +4,7 @@ import { REFERRAL_BASE_URL } from "../config";
 import { supabase } from "../lib/supabase";
 import type { Account } from "../types";
 import { fetchProfile } from "./auth";
+import { verifyIntegrity } from "./integrity";
 
 /**
  * Referral rule:
@@ -24,7 +25,8 @@ import { fetchProfile } from "./auth";
  * - block reinstall farming and more than one code per account;
  * - require the first mission after the code entry;
  * - set profiles.referred_by and the referrals row;
- * - extend the referrer's entitlement to max(current_expiry, now + 7 days).
+ * - on qualification, grant Pro to BOTH referrer and referred;
+ * - set each entitlement expiry to max(current_expiry, now + 7 days).
  */
 export const REFERRAL_REWARD_DAYS = 7;
 
@@ -44,6 +46,9 @@ export interface ReferralSummary {
   rewardExpiresAt: number | null;
   records: ReferralRecord[];
   source: "local" | "server";
+  /** Status of this account as a referred user. */
+  referredStatus: "none" | "pending" | "qualified";
+  referredRewardExpiresAt: number | null;
 }
 
 export interface ReferralService {
@@ -79,6 +84,8 @@ function emptySummary(code: string, source: "local" | "server"): ReferralSummary
     rewardExpiresAt: null,
     records: [],
     source,
+    referredStatus: "none",
+    referredRewardExpiresAt: null,
   };
 }
 
@@ -139,6 +146,22 @@ export function supabaseReferralService(): ReferralService {
           status,
         };
       });
+      // Referred-user status: this account as the referred side.
+      let referredStatus: "none" | "pending" | "qualified" = "none";
+      let referredRewardExpiresAt: number | null = null;
+      try {
+        const { data: referredRows } = await supabase
+          .from("referrals")
+          .select("*")
+          .eq("referred_id", account.id);
+        const referred = (referredRows ?? [])[0] as Record<string, unknown> | undefined;
+        if (referred) {
+          referredStatus =
+            referred.status === "qualified" || referred.status === "rewarded" ? "qualified" : "pending";
+        }
+      } catch {
+        // Keep "none" on read failure.
+      }
       return {
         code,
         link: shareLink(code),
@@ -148,6 +171,8 @@ export function supabaseReferralService(): ReferralService {
         rewardExpiresAt: null,
         records,
         source: "server",
+        referredStatus,
+        referredRewardExpiresAt,
       };
     },
     recordReferral: async (raw) => {
@@ -155,6 +180,10 @@ export function supabaseReferralService(): ReferralService {
       const code = raw.trim().toUpperCase();
       if (!/^[A-Z0-9]{4,20}$/.test(code)) {
         return { ok: false, message: "Enter a valid ReWakey code." };
+      }
+      const integrity = await verifyIntegrity("referral");
+      if (!integrity.ok) {
+        return { ok: false, message: integrity.message ?? "Integrity check failed." };
       }
       const { data: userData } = await supabase.auth.getUser();
       const id = userData.user?.id;
