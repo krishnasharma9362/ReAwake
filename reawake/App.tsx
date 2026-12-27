@@ -16,6 +16,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlarmToast, type ToastState } from "./src/components/AlarmToast";
+import { TopPopdown } from "./src/components/TopPopdown";
 import { AlarmSetup } from "./src/screens/AlarmSetup";
 import { AlarmEditor } from "./src/screens/AlarmEditor";
 import { FocusTimer } from "./src/screens/FocusTimer";
@@ -64,6 +65,7 @@ import { authService, completeOAuthCallback } from "./src/services/auth";
 import { deleteAccount } from "./src/services/account";
 import { fetchMyEntitlement, submitWakeEvent } from "./src/services/backend";
 import { referralService } from "./src/services/referral";
+import { requestConsent } from "./src/services/consent";
 import {
   focusLengthMs,
   longBreakMs,
@@ -262,6 +264,11 @@ function Shell() {
     };
   }, [state.account?.id, setSettings]);
 
+  // Google UMP consent for EEA/UK. Runs once on app open.
+  useEffect(() => {
+    void requestConsent().catch(() => undefined);
+  }, []);
+
   const activeCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
   const checkId = activeCheck?.id;
   const timerActive = state.timer.endsAt !== null || state.timer.pausedLeft !== null;
@@ -366,8 +373,8 @@ function Shell() {
     if (settings.pomodoroVibrate) Vibration.vibrate(400);
     const nextLength =
       timer.breakKind === "manual"
-        ? Math.max(1000, timer.focusLeft ?? focusLengthMs(settings, timer.method))
-        : focusLengthMs(settings, timer.method);
+        ? Math.max(1000, timer.focusLeft ?? focusLengthMs(state.settings, current.method))
+        : focusLengthMs(state.settings, current.method);
     const autoFocus = timer.breakKind === "manual" || settings.pomodoroAutoStartFocus;
     setTimer({
       ...timer,
@@ -1143,6 +1150,16 @@ function Shell() {
           </View>
         )}
       </SafeAreaView>
+
+      <TopPopdown
+        pro={pro}
+        onAction={(target) => {
+          if (target === "pro") setProOpen(true);
+          else if (target === "referral") setTab("settings");
+          else if (target === "mission") setTab("alarms");
+          else if (target === "insights") setTab("insights");
+        }}
+      />
 
       {editing ? (
         <AlarmEditor
