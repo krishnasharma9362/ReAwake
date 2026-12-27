@@ -204,7 +204,25 @@ export function supabaseReferralService(): ReferralService {
   };
 }
 
+export function testReferralService(account: Account | null): ReferralService {
+  return {
+    id: "local",
+    getSummary: async () => {
+      const seed = account?.id || account?.name || "TEST";
+      const code = `TEST${seed.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 6) || "LOCAL"}`;
+      const summary = emptySummary(code, "local");
+      return { ...summary, code };
+    },
+    recordReferral: async () => ({
+      ok: false,
+      message: "Test account: referral codes are not saved or rewarded.",
+    }),
+  };
+}
+
 export function referralService(account: Account | null): ReferralService {
+  const isTest = account?.method === "test" || account?.preview === true;
+  if (isTest) return testReferralService(account);
   return account?.id && supabase ? supabaseReferralService() : localReferralService;
 }
 
