@@ -26,6 +26,7 @@ import {
   type PurchaseOutcome,
 } from "../lib/billing";
 import { promoService } from "../services/promo";
+import { claimRewardedProDay } from "../services/rewardedPro";
 import { THEMES, useTheme } from "../theme";
 import type { Account, Entitlement, Settings } from "../types";
 import { LegalScreen, type LegalDocId } from "./LegalScreen";
@@ -393,6 +394,30 @@ export function ProModal({
           <View style={{ borderRadius: 14, borderWidth: 1, borderColor: theme.colors.border, padding: 11 }}>
             <ReferralCard account={account ?? null} compact />
           </View>
+
+          {!pro ? (
+            <View style={{ borderRadius: 14, borderWidth: 1, borderColor: theme.colors.border, padding: 11, gap: 6 }}>
+              <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>
+                Watch one ad for 24 hours of Pro
+              </Text>
+              <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
+                Granted after server verification. Stacks up to 3 days.
+              </Text>
+              <Button
+                title="Watch ad"
+                compact
+                onPress={async () => {
+                  setBusy(true);
+                  const result = await claimRewardedProDay(settings, (patch) => {
+                    if (patch.entitlement) onEntitlement(patch.entitlement);
+                  });
+                  setBusy(false);
+                  note(result.ok ? "Pro updated" : "Reward not granted", result.message);
+                }}
+                disabled={busy}
+              />
+            </View>
+          ) : null}
 
           <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
             {(["terms", "privacy", "refunds"] as const).map((id) => (
