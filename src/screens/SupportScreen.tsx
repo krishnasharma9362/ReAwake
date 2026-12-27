@@ -61,6 +61,13 @@ export function SupportScreen({
   const [subject, setSubject] = useState("");
   const [message, setSubjectMessage] = useState("");
   const [contactEmail, setContactEmail] = useState(account?.email ?? "");
+
+  useEffect(() => {
+    if (account?.email) setContactEmail(account.email);
+  }, [account?.email]);
+
+  // A signed-in account owns the contact email: it is prefilled and locked.
+  const emailLocked = !!account?.email;
   const [notice, setNotice] = useState<string | null>(null);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
 
@@ -220,12 +227,18 @@ export function SupportScreen({
             <TextInput
               value={contactEmail}
               onChangeText={setContactEmail}
+              editable={!emailLocked}
               autoCapitalize="none"
               keyboardType="email-address"
               placeholder="Contact email"
               placeholderTextColor={theme.colors.muted}
-              style={inputStyle(theme)}
+              style={[inputStyle(theme), emailLocked ? { opacity: 0.7 } : null]}
             />
+            {emailLocked ? (
+              <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
+                Email is taken from your account and cannot be changed here.
+              </Text>
+            ) : null}
             <TextInput
               value={subject}
               onChangeText={setSubject}
