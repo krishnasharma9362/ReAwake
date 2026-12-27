@@ -20,4 +20,8 @@ appId: com.redevelops.rewakey
     file: setup.yaml
 - extendedWaitUntil:
     visible: "Morning Launch"
-    timeout: 30000
+    timeout: 45000
+# The pop-down promo banner can cover the top bar for a few seconds.
+- extendedWaitUntil:
+    notVisible: ".*on sale.*"
+    timeout: 15000

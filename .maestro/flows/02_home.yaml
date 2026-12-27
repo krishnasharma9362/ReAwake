@@ -8,7 +8,7 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "tab-sleep"
 - extendedWaitUntil:
-    visible: "Start 1-minute breath"
+    visible: ".*All offline.*"
     timeout: 15000
 - takeScreenshot: 02-sleep
 - tapOn:

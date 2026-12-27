@@ -12,15 +12,15 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 06-sounds-settings
 - tapOn: "Used for every new alarm."
 - extendedWaitUntil:
-    visible: "Alarm sound"
+    visible: "Close"
     timeout: 20000
 - takeScreenshot: 06-sound-picker
+- assertVisible: "Alarm sound"
 - tapOn: "Close"
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 15000
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - extendedWaitUntil:
     visible: "Account & Data"
     timeout: 15000

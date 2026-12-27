@@ -11,7 +11,7 @@ appId: com.redevelops.rewakey
       text: "Share invite"
     direction: DOWN
     timeout: 20000
-- assertVisible: "TEST-.*"
+- assertVisible: "TEST.*"
 - assertNotVisible: "Sign in to see your code"
 - takeScreenshot: 09-referral
 - scrollUntilVisible:

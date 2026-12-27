@@ -14,8 +14,7 @@ appId: com.redevelops.rewakey
     visible: "Save name"
     timeout: 15000
 - takeScreenshot: 07-settings-account
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Alarm & Wake-up"
 - extendedWaitUntil:
     visible: "Alarm behaviour"
@@ -26,15 +25,13 @@ appId: com.redevelops.rewakey
     visible: "Full-screen alarm"
     timeout: 15000
 - takeScreenshot: 07-settings-behaviour
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Extreme Wake Mode"
 - extendedWaitUntil:
     visible: "Extreme Wake"
     timeout: 15000
 - takeScreenshot: 07-settings-extreme
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Alarm reliability"
 - extendedWaitUntil:
     visible: "Allow full-screen"
@@ -50,40 +47,33 @@ appId: com.redevelops.rewakey
     visible: "Upcoming"
     timeout: 15000
 - takeScreenshot: 07-settings-notifications
-- tapOn:
-    id: "settings-back"
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
+- tapOn: "Back"
 - tapOn: "Diagnostics"
 - extendedWaitUntil:
     visible: "Next alarm:.*"
     timeout: 15000
 - takeScreenshot: 07-settings-diagnostics
-- tapOn:
-    id: "settings-back"
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
+- tapOn: "Back"
 - tapOn: "Missions and challenges"
 - extendedWaitUntil:
     visible: "Added to each new alarm."
     timeout: 15000
 - takeScreenshot: 07-settings-missions
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Sounds and audio"
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 15000
 - takeScreenshot: 07-settings-sounds
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Appearance and personalisation"
 - extendedWaitUntil:
     visible: "Appearance and personalisation"
     timeout: 15000
 - takeScreenshot: 07-settings-appearance
-- tapOn:
-    id: "settings-back"
+- tapOn: "Back"
 - tapOn: "Help & About"
 - extendedWaitUntil:
     visible: "Support:.*"

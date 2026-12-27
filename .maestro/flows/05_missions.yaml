@@ -1,6 +1,6 @@
 appId: com.redevelops.rewakey
 ---
-# Missions: the settings page and the mission picker in the alarm editor.
+# Missions: the settings page and the mission list in the alarm editor.
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
@@ -13,8 +13,7 @@ appId: com.redevelops.rewakey
     visible: "Added to each new alarm."
     timeout: 20000
 - takeScreenshot: 05-missions-settings
-- tapOn:
-    id: "settings-back"
+- tapOn "Back"
 - tapOn:
     id: "tab-alarms"
 - extendedWaitUntil:
@@ -25,11 +24,10 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "New alarm"
     timeout: 20000
-- scrollUntilVisible:
-    element:
-      text: "See all .* missions .*"
-    direction: DOWN
-    timeout: 20000
+- tapOn: "Must finish it to stop the alarm."
+- extendedWaitUntil:
+    visible: "See all .*missions.*"
+    timeout: 15000
 - takeScreenshot: 05-alarm-missions
 - tapOn: "Cancel"
 - extendedWaitUntil:

@@ -41,6 +41,16 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Use the preinstalled Android SDK
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
@@ -152,5 +162,6 @@ jobs:
             maestro-report/
             screenshots/
             .maestro/**/*.png
+            *.png
           if-no-files-found: warn
           retention-days: 30
