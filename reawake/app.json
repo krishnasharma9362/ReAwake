@@ -68,13 +68,27 @@
         }
       ],
       "./plugins/withAlarmActivity",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ]
     ],
     "extra": {
       "supabaseUrl": "https://tmwnmlrisaqylkszfgrd.supabase.co",
       "supabaseAnonKey": "",
       "referralBaseUrl": "",
       "buildChannel": "test",
+      "admob": {
+        "androidAppId": "",
+        "iosAppId": "",
+        "bannerAdUnitId": "",
+        "interstitialAdUnitId": "",
+        "rewardedAdUnitId": ""
+      },
       "eas": {
         "projectId": "4cb07db3-7680-47c9-a6f9-6d1731e345c1"
       }
