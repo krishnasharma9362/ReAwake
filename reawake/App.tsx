@@ -66,6 +66,7 @@ import { deleteAccount } from "./src/services/account";
 import { fetchMyEntitlement, submitWakeEvent } from "./src/services/backend";
 import { referralService } from "./src/services/referral";
 import { requestConsent } from "./src/services/consent";
+import { claimRewardedProDay } from "./src/services/rewardedPro";
 import {
   focusLengthMs,
   longBreakMs,
@@ -1155,6 +1156,11 @@ function Shell() {
         pro={pro}
         onAction={(target) => {
           if (target === "pro") setProOpen(true);
+          else if (target === "rewarded") {
+            void claimRewardedProDay(state.settings, (patch) => setSettings(patch)).then((result) =>
+              setNotice(result.message),
+            );
+          }
           else if (target === "referral") setTab("settings");
           else if (target === "mission") setTab("alarms");
           else if (target === "insights") setTab("insights");
