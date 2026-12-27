@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useTheme, type Theme } from "../theme";
+import { useReducedMotion } from "./motion";
 
 /** Card with a soft top light, like premium alarm apps use. */
 export function Card({
@@ -143,9 +144,17 @@ export function Button({
   compact?: boolean;
 }) {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
-  const spring = (to: number) =>
-    Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  const spring = (to: number) => {
+    if (reduced) return;
+    Animated.spring(scale, {
+      toValue: to,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 6,
+    }).start();
+  };
 
   const radius = compact ? 12 : 16;
   const padding = compact ? 9 : 13;
@@ -347,15 +356,23 @@ export function FadeIn({
   delay?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(12)).current;
+  const reduced = useReducedMotion();
+  const opacity = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const lift = useRef(new Animated.Value(reduced ? 0 : 12)).current;
 
   useEffect(() => {
-    Animated.parallel([
+    if (reduced) {
+      opacity.setValue(1);
+      lift.setValue(0);
+      return;
+    }
+    const animation = Animated.parallel([
       Animated.timing(opacity, { toValue: 1, duration: 380, delay, useNativeDriver: true }),
       Animated.timing(lift, { toValue: 0, duration: 380, delay, useNativeDriver: true }),
-    ]).start();
-  }, [delay, lift, opacity]);
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [delay, lift, opacity, reduced]);
 
   return (
     <Animated.View style={[style, { opacity, transform: [{ translateY: lift }] }]}>{children}</Animated.View>
@@ -372,9 +389,17 @@ export function PressScale({
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
+  const reduced = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
-  const spring = (to: number) =>
-    Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 40, bounciness: 4 }).start();
+  const spring = (to: number) => {
+    if (reduced) return;
+    Animated.spring(scale, {
+      toValue: to,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 4,
+    }).start();
+  };
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
       <Pressable onPress={onPress} onPressIn={() => spring(0.975)} onPressOut={() => spring(1)}>

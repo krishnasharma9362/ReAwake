@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Reveal } from "../components/motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Divider, Label } from "../components/ui";
 import { ReferralCard } from "../components/ReferralCard";
@@ -8,17 +9,10 @@ import { FREE_MISSION_LIMIT, MISSIONS, PRO_MISSION_LIMIT } from "../missions/cat
 import { SOUNDS } from "../lib/sounds";
 import { TIMER_THEMES } from "../lib/timerThemes";
 import { TIMER_METHODS } from "../lib/timerMethods";
-import { PRO_THEMES, TEST_UNLOCK_ENABLED, isPro } from "../lib/premium";
-import {
-  FREE_ENTITLEMENT,
-  canRedeemCodes,
-  entitlementOf,
-  testEntitlement,
-  withEntitlement,
-} from "../lib/entitlements";
+import { PRO_THEMES, isPro } from "../lib/premium";
+import { canRedeemCodes, entitlementOf } from "../lib/entitlements";
 import {
   LEGACY_LIFETIME_NOTE,
-  PREVIEW_PRICE_LABEL,
   PRO_PLANS,
   billingProvider,
   planById,
@@ -40,6 +34,16 @@ const BENEFITS = [
   ["🎨", "All looks", `${TIMER_THEMES.length} timers · ${PRO_THEMES.length} themes`],
 ] as const;
 
+/** One short line under each benefit title. Kept to about eight words. */
+const BENEFIT_LINES: string[] = [
+  "Type a line after you dismiss",
+  "Stack missions on one alarm",
+  "Every alarm sound, works offline",
+  "All calm sleep soundscapes",
+  "All focus timers and methods",
+  "Every timer look and theme",
+];
+
 export function ProModal({
   visible,
   settings,
@@ -60,7 +64,6 @@ export function ProModal({
   const [planId, setPlanId] = useState<BillingPlanId>("annual");
   const [outcome, setOutcome] = useState<PurchaseOutcome | null>(null);
   const [busy, setBusy] = useState(false);
-  const [consent, setConsent] = useState(false);
   const [legal, setLegal] = useState<LegalDocId | null>(null);
   const [promoOpen, setPromoOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -72,13 +75,6 @@ export function ProModal({
   const promo = promoService();
 
   const buy = async () => {
-    if (!consent) {
-      setOutcome({
-        status: "failed",
-        message: "Accept the purchase terms before you continue.",
-      } as PurchaseOutcome);
-      return;
-    }
     setBusy(true);
     setOutcome(await provider.purchase(planId));
     setBusy(false);
@@ -164,15 +160,12 @@ export function ProModal({
           keyboardShouldPersistTaps="handled"
         >
           {pro ? (
-            <View style={{ gap: 4 }}>
-              
-              {entitlement.source !== "purchase" ? (
-                <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                  This is not a paid subscription. No payment was made.
-                </Text>
-              ) : null}
-            </View>
-          ) : (null)}
+            <Reveal>
+              <Text style={{ color: theme.colors.success, fontSize: 11, fontWeight: "800" }}>
+                Pro is active on this phone.
+              </Text>
+            </Reveal>
+          ) : null}
 
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {BENEFITS.map(([icon, title, line]) => (
@@ -191,7 +184,9 @@ export function ProModal({
               >
                 <Text style={{ fontSize: 15 }}>{icon}</Text>
                 <Text style={{ color: theme.colors.text, fontSize: 11.5, fontWeight: "800" }}>{title}</Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 9.5, lineHeight: 13 }}>{line}</Text>
+                <Text style={{ color: theme.colors.muted, fontSize: 9.5, lineHeight: 13 }}>
+                  {BENEFIT_LINES[BENEFITS.findIndex((entry) => entry[1] === title)] ?? line}
+                </Text>
               </View>
             ))}
           </View>
@@ -257,33 +252,32 @@ export function ProModal({
             })}
           </View>
 
-          <View style={{ gap: 4 }}>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 10.5, lineHeight: 15 }}>
-              {plan.id === "annual"
-                ? `₹149 × 12 = ₹1,788; you pay ₹1,299. ${plan.blurb}`
-                : plan.blurb}{" "}
-              {plan.id === "monthly" ? "Google Play charges ₹149 after 2 days. " : "No free trial on yearly. "}
-              {PREVIEW_PRICE_LABEL}.
+          <View style={{ gap: 3 }}>
+            <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>
+              Payments coming soon
             </Text>
-            
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+              {plan.id === "annual" ? "Yearly plan opens with Play Billing." : "Monthly plan opens with Play Billing."}
+            </Text>
           </View>
 
-          <Pressable onPress={() => setConsent(!consent)} style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
-            <Box on={consent} />
-            <Text style={{ color: theme.colors.textSoft, fontSize: 10.5, lineHeight: 15, flex: 1 }}>
-              I accept the{" "}
-              <Text onPress={() => setLegal("terms")} style={link(theme.colors.accent)}>Terms</Text>,{" "}
-              <Text onPress={() => setLegal("privacy")} style={link(theme.colors.accent)}>Privacy Policy</Text>{" "}
-              and{" "}
-              <Text onPress={() => setLegal("refunds")} style={link(theme.colors.accent)}>Refund Policy</Text>.
-            </Text>
-          </Pressable>
-
           <Button
-            title={busy ? "Opening…" : `Continue · ${plan.priceLabel}`}
-            disabled={busy || !consent}
+            title={busy ? "Checking…" : "Payments coming soon"}
+            disabled
             onPress={buy}
           />
+
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
+            {(["terms", "privacy", "refunds"] as const).map((id) => (
+              <Text
+                key={id}
+                onPress={() => setLegal(id)}
+                style={{ color: theme.colors.accent, fontSize: 10.5, fontWeight: "800" }}
+              >
+                {id === "terms" ? "Terms" : id === "privacy" ? "Privacy" : "Refunds"}
+              </Text>
+            ))}
+          </View>
 
           <Pressable
             onPress={() => setPromoOpen((value) => !value)}
@@ -336,37 +330,23 @@ export function ProModal({
                   {codeMessage}
                 </Text>
               ) : null}
-              {!promo.available ? (null) : TEST_UNLOCK_ENABLED ? (
+              {promo.available ? null : (
                 <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                  TEST: code {`"1"`} unlocks Pro in this test channel only.
+                  Promo codes unlock soon.
                 </Text>
-              ) : null}
+              )}
             </View>
           ) : null}
 
-          <View
-            style={{
-              borderRadius: 14,
-              backgroundColor: theme.colors.surface,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-              padding: 11,
-              gap: 4,
-            }}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={{ color: theme.colors.text, fontSize: 11.5, fontWeight: "800", flex: 1 }}>
-                {availability.state === "ready" ? "Google Play is ready" : "Billing is not connected"}
-              </Text>
-              <Button title={busy ? "Checking…" : "Restore"} compact variant="ghost" disabled={busy} onPress={restore} />
-            </View>
-            <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
-              {availability.state === "ready"
-                ? "Store prices and periods are shown at checkout."
-                : availability.reason}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5, flex: 1 }}>
+              Restore a past Google Play purchase.
             </Text>
-            {outcome ? <OutcomeText outcome={outcome} /> : null}
+            <Button title={busy ? "Checking…" : "Restore"} compact variant="ghost" disabled={busy} onPress={restore} />
           </View>
+          {outcome && outcome.status === "failed" ? (
+            <Text style={{ color: theme.colors.danger, fontSize: 10.5 }}>{outcome.message}</Text>
+          ) : null}
 
           <View style={{ borderRadius: 14, borderWidth: 1, borderColor: theme.colors.border, padding: 11 }}>
             <ReferralCard account={account ?? null} compact />
@@ -389,36 +369,6 @@ export function ProModal({
                 }}
                 disabled={busy}
               />
-            </View>
-          ) : null}
-
-          <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
-            {(["terms", "privacy", "refunds"] as const).map((id) => null)}
-          </View>
-
-          {TEST_UNLOCK_ENABLED ? (
-            <View style={{ borderRadius: 12, borderWidth: 1, borderColor: theme.colors.accent, padding: 10, gap: 6 }}>
-              <Text style={{ color: theme.colors.accent, fontSize: 9, fontWeight: "900", letterSpacing: 1 }}>
-                TEST CHANNEL
-              </Text>
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                <Button
-                  title="Enable"
-                  compact
-                  onPress={() => {
-                    onEntitlement(testEntitlement());
-                    note("Pro unlocked for testing", "No payment was made.");
-                  }}
-                />
-                {pro ? (
-                  <Button
-                    title="Remove"
-                    compact
-                    variant="ghost"
-                    onPress={() => onEntitlement(FREE_ENTITLEMENT)}
-                  />
-                ) : null}
-              </View>
             </View>
           ) : null}
 

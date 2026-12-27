@@ -19,10 +19,19 @@ object VolumeKeyGuard {
 
   fun onKeyDown(keyCode: Int): Boolean {
     if (!active) return false
-    if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) {
+    if (isBlockedKey(keyCode)) {
       onBlocked?.invoke()
       return true
     }
     return false
   }
+
+  /** The key-up side is swallowed too, so the system never lowers the volume. */
+  fun onKeyUp(keyCode: Int): Boolean {
+    if (!active) return false
+    return isBlockedKey(keyCode)
+  }
+
+  private fun isBlockedKey(keyCode: Int): Boolean =
+    keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
 }

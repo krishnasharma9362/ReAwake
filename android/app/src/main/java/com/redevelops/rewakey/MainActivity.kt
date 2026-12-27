@@ -80,10 +80,25 @@ class MainActivity : ReactActivity() {
       super.invokeDefaultOnBackPressed()
   }
 
-  // Blocks volume down and mute while ReWakey's ringing screen is in front.
-  // Volume up still works, and the keys behave normally in every other screen.
+  // Blocks volume down, mute and the volume long press while the ringing
+  // screen is in front. Volume up still works, and the keys behave normally
+  // in every other screen. The native service turns the guard on and off.
   override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
     if (expo.modules.restuderalarm.VolumeKeyGuard.onKeyDown(keyCode)) return true
     return super.onKeyDown(keyCode, event)
+  }
+
+  override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+    if (expo.modules.restuderalarm.VolumeKeyGuard.onKeyUp(keyCode)) return true
+    return super.onKeyUp(keyCode, event)
+  }
+
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (expo.modules.restuderalarm.VolumeKeyGuard.active &&
+      expo.modules.restuderalarm.VolumeKeyGuard.onKeyDown(event.keyCode)
+    ) {
+      return true
+    }
+    return super.dispatchKeyEvent(event)
   }
 }

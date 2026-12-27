@@ -39,6 +39,7 @@ class AlarmService : Service() {
   private var boostStream = AudioManager.STREAM_MUSIC
   private var focusRequest: AudioFocusRequest? = null
   private var elapsed = 0.0
+  private var screenLock: PowerManager.WakeLock? = null
   private val store by lazy { AlarmStore(this) }
 
   private val stopRunnable = Runnable {
@@ -66,24 +67,27 @@ class AlarmService : Service() {
   }
 
   /**
-   * Extra-loud keeps the media stream at max while the alarm rings. Some phones
-   * block stream changes, so this is best effort and never crashes the ring.
+   * The system media volume climbs from the saved level to max while the alarm
+   * rings, then stays at max. A user who presses volume-down is corrected on
+   * the next tick. This is best effort and never crashes the ring.
    */
   private val volumeHoldRunnable = object : Runnable {
     override fun run() {
-      if (!extraLoud) return
       val manager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
       if (manager != null) {
         try {
           val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-          if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) < max) {
-            manager.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0)
+          val now = manager.getStreamVolume(AudioManager.STREAM_MUSIC)
+          val target = max
+          if (now < target) {
+            val step = if (target - now > 1) 1 else target - now
+            manager.setStreamVolume(AudioManager.STREAM_MUSIC, (now + step).coerceAtMost(max), 0)
           }
         } catch (_: Exception) {
           // The phone locks the stream. In-app gain still stays at max.
         }
       }
-      if (extraLoud) handler.postDelayed(this, 500)
+      if (activeAlarm != null) handler.postDelayed(this, 700)
     }
   }
 
@@ -127,8 +131,15 @@ class AlarmService : Service() {
 
     startForeground(NOTIFICATION_ID, buildNotification(alarm))
     acquireWakeLock()
+    acquireScreenLock()
+    // The keys are only delivered while this app is in front. Turning the
+    // guard on here means the ring screen is protected even before it mounts.
+    VolumeKeyGuard.active = true
     startAudio(alarm)
     if (alarm.vibrate) startVibration()
+    // Full-screen intents are blocked on Android 14+ unless the user granted
+    // the permission. The guard pass is silent, so ask here once as well.
+    openRingActivity(alarm)
 
     handler.removeCallbacks(stopRunnable)
     handler.postDelayed(stopRunnable, ringMinutes * 60_000L)
@@ -140,22 +151,21 @@ class AlarmService : Service() {
     // streams are never used, so the media slider is the only control.
     val stream = AudioManager.STREAM_MUSIC
     requestFocus(manager, alarm)
-    if ((alarm.boostSystemVolume || alarm.extraLoud) && manager != null) {
+    // Save the real media level once, then climb to max and hold it there.
+    // This runs for every alarm; the old opt-in switch is no longer needed.
+    if (manager != null) {
       try {
         if (store.originalAlarmVolume() < 0) {
           store.setOriginalAlarmVolume(manager.getStreamVolume(stream))
           boostStream = stream
         }
-        val max = manager.getStreamMaxVolume(stream)
-        if (manager.getStreamVolume(stream) < max) {
-          manager.setStreamVolume(stream, max, 0)
-          boostedVolume = true
-        }
-      } catch (_: SecurityException) {
+        boostedVolume = true
+        // No instant jump: the hold tick below climbs one step at a time.
+      } catch (_: Exception) {
         // Some phones lock the stream. In-app gain still works.
       }
     }
-    if (alarm.extraLoud) handler.post(volumeHoldRunnable)
+    handler.post(volumeHoldRunnable)
 
     val created = try {
       if (alarm.soundUri != null) {
@@ -190,6 +200,30 @@ class AlarmService : Service() {
       .setUsage(AudioAttributes.USAGE_MEDIA)
       .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
       .build()
+
+  /**
+   * Opens the ring screen directly when the full-screen intent is not allowed.
+   * Android may refuse a background activity start; the notification still
+   * works, so a failure here is silent and harmless.
+   */
+  private fun openRingActivity(alarm: NativeAlarm) {
+    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      manager?.canUseFullScreenIntent() == true
+    } else {
+      true
+    }
+    val open = ringIntent(alarm)
+    if (allowed) {
+      // The full-screen notification already opens it. Keep the fallback only.
+      return
+    }
+    try {
+      startActivity(open)
+    } catch (_: Exception) {
+      // Android blocked it. The heads-up notice still shows the alarm.
+    }
+  }
 
   /** Ask for audio focus, so other players lower their own sound. */
   private fun requestFocus(manager: AudioManager?, alarm: NativeAlarm) {
@@ -299,10 +333,16 @@ class AlarmService : Service() {
     }
   }
 
+  /**
+   * The channel is recreated on every start. A channel made by an older build
+   * could sit at a lower importance, and Android never raises an importance
+   * after creation, so the new id starts clean at HIGH.
+   */
   private fun ensureChannel() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-    if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+    val existing = manager.getNotificationChannel(CHANNEL_ID)
+    if (existing != null && existing.importance >= NotificationManager.IMPORTANCE_HIGH) return
     val channel = NotificationChannel(
       CHANNEL_ID,
       "Alarm ringing",
@@ -318,19 +358,27 @@ class AlarmService : Service() {
     manager.createNotificationChannel(channel)
   }
 
+  private fun ringIntent(alarm: NativeAlarm): Intent =
+    Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://alarm/" + Uri.encode(alarm.id))).apply {
+      setPackage(packageName)
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      putExtra("restuderRinging", alarm.id)
+    }
+
   private fun buildNotification(alarm: NativeAlarm): Notification {
     // The alarm opens the app through its own scheme, so the ring screen shows
     // at once even when the app was closed. The extra is a fallback for a phone
-    // that drops the data URI.
-    val open = Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://alarm/" + Uri.encode(alarm.id))).apply {
-      setPackage(packageName)
-      flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-        Intent.FLAG_ACTIVITY_CLEAR_TOP or
-        Intent.FLAG_ACTIVITY_SINGLE_TOP
-      putExtra("restuderRinging", alarm.id)
-    }
+    // that drops the data URI. A per-alarm request code keeps two alarms apart.
+    val open = ringIntent(alarm)
     val openFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    val openIntent = PendingIntent.getActivity(this, 9102, open, openFlags)
+    val openIntent = PendingIntent.getActivity(
+      this,
+      NOTIFICATION_ID xor AlarmScheduler.requestCode(alarm.id),
+      open,
+      openFlags
+    )
 
     val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
       action = AlarmActionReceiver.ACTION_SNOOZE
@@ -376,10 +424,12 @@ class AlarmService : Service() {
   /** Stops the sound, the vibration and the notice, and clears the ring state. */
   private fun stopAlarm(id: String?) {
     handler.removeCallbacksAndMessages(null)
+    VolumeKeyGuard.active = false
     releasePlayer()
     stopVibration()
     store.clearRinging()
     releaseWakeLock()
+    releaseScreenLock()
     abandonFocus()
     restoreVolume()
     try {
@@ -428,6 +478,39 @@ class AlarmService : Service() {
     }
   }
 
+  /**
+   * Wakes the display and keeps it on while the alarm rings. The ring screen
+   * runs inside this window, so a timed-out lock leaves the user on a blank
+   * screen with no way to stop the sound.
+   */
+  private fun acquireScreenLock() {
+    if (screenLock?.isHeld == true) return
+    val power = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+    screenLock = power.newWakeLock(
+      PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
+        PowerManager.ACQUIRE_CAUSES_WAKEUP or
+        PowerManager.ON_AFTER_RELEASE,
+      "ReWakeyAlarm:screen"
+    ).apply {
+      setReferenceCounted(false)
+      try {
+        acquire(ringMinutes * 60_000L + 60_000L)
+      } catch (_: Exception) {
+        // The full-screen intent still turns the screen on when allowed.
+      }
+    }
+  }
+
+  private fun releaseScreenLock() {
+    val lock = screenLock ?: return
+    screenLock = null
+    try {
+      if (lock.isHeld) lock.release()
+    } catch (_: Exception) {
+      // Already released.
+    }
+  }
+
   private fun restoreVolume() {
     extraLoud = false
     if (!boostedVolume) return
@@ -448,13 +531,16 @@ class AlarmService : Service() {
     releasePlayer()
     stopVibration()
     releaseWakeLock()
+    releaseScreenLock()
+    VolumeKeyGuard.active = false
     abandonFocus()
     restoreVolume()
     super.onDestroy()
   }
 
   companion object {
-    const val CHANNEL_ID = "restuder_alarm_ring"
+    // A new id: an older channel could not be raised to HIGH after it existed.
+    const val CHANNEL_ID = "restuder_alarm_ring_v3"
     const val NOTIFICATION_ID = 9102
 
     fun ring(context: Context, alarmId: String, fromSnooze: Boolean) {

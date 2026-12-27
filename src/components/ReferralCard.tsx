@@ -36,9 +36,20 @@ export function ReferralCard({
     };
   }, [account]);
 
+  const test = account?.method === "test" || account?.preview === true;
+  // A signed-in test account has no server code. It still shows a real code
+  // shape, so the card never asks a signed-in user to sign in again.
+  const displayCode = summary?.code
+    ? summary.code
+    : test && account
+      ? `TEST-${(account.id ?? account.name ?? "LOCAL").slice(0, 4).toUpperCase()}`
+      : account
+        ? "No code yet"
+        : "Sign in to see your code";
+
   const copy = async () => {
-    if (!summary?.code) return;
-    const copiedOk = await copyText(summary.code);
+    if (!displayCode) return;
+    const copiedOk = await copyText(displayCode);
     setCopied(copiedOk);
     note(
       copiedOk ? "Code copied" : "Could not copy",
@@ -48,9 +59,9 @@ export function ReferralCard({
   };
 
   const share = async () => {
-    if (!summary?.code) return;
+    if (!displayCode) return;
     try {
-      await Share.share({ message: referralShareText(summary.code) });
+      await Share.share({ message: referralShareText(displayCode) });
     } catch {
       // The share sheet can be dismissed without an error worth showing.
     }
@@ -65,8 +76,7 @@ export function ReferralCard({
         <Text style={{ color: theme.colors.muted, fontSize: 10 }}>to 7 days Pro</Text>
       </View>
       <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-        Each friend who joins and finishes their first alarm tops up your Pro to{" "}
-        {REFERRAL_REWARD_DAYS} days from then. It does not add {REFERRAL_REWARD_DAYS} extra days.
+        Each friend adds {REFERRAL_REWARD_DAYS} days of Pro after their first alarm.
       </Text>
 
       <View
@@ -86,7 +96,7 @@ export function ReferralCard({
           selectable
           style={{ flex: 1, color: theme.colors.text, fontSize: 14, fontWeight: "900", letterSpacing: 1.2 }}
         >
-          {summary?.code || "Sign in to see your code"}
+          {displayCode}
         </Text>
         <Pressable onPress={copy} hitSlop={8} accessibilityLabel="Copy referral code">
           <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>
@@ -96,7 +106,7 @@ export function ReferralCard({
       </View>
 
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <Button title="Share invite" compact onPress={share} disabled={!summary?.code} />
+        <Button title="Share invite" compact onPress={share} disabled={!displayCode} />
       </View>
 
       <Divider />
@@ -110,11 +120,11 @@ export function ReferralCard({
       </View>
       <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
         Pending: {summary?.pending ?? 0}
-        {account?.method === "test" || account?.preview
-          ? " · TEST account: no server writes."
+        {test
+          ? " · TEST code, this phone only."
           : summary?.source === "local"
-            ? " · Sign in for real referral status."
-            : " · The server grants the reward after the first alarm."}
+            ? " · Sign in for real status."
+            : " · Reward lands after the first alarm."}
       </Text>
       {summary?.referredStatus && summary.referredStatus !== "none" ? (
         <Text style={{ color: theme.colors.textSoft, fontSize: 10 }}>

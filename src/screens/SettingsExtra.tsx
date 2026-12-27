@@ -156,9 +156,7 @@ export function NotificationsPage({
           on={engine ? engine.fullScreenAllowed : undefined}
         />
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          The ringing alarm is shown as a notification, and the sound comes from the alarm service,
-          not from this notice. The reminders below have their own channels, which you can also
-          manage in Android settings.
+          The alarm needs this. Reminders use their own channels.
         </Text>
         <Button
           title="Allow notifications"
@@ -177,14 +175,14 @@ export function NotificationsPage({
         <Label>Reminders</Label>
         <Toggle
           title="Upcoming"
-          subtitle="One notice 30 minutes before your next alarm."
+          subtitle="One notice 30 minutes before an alarm."
           value={settings.notifyUpcoming}
           onChange={(notifyUpcoming) => onSettings({ notifyUpcoming })}
         />
         <Divider />
         <Toggle
           title="Bedtime"
-          subtitle="A quiet nudge at the same time each night."
+          subtitle="A quiet nudge each night."
           value={settings.notifyBedtime}
           onChange={(notifyBedtime) => onSettings({ notifyBedtime })}
         />
@@ -208,14 +206,14 @@ export function NotificationsPage({
         <Divider />
         <Toggle
           title="Focus"
-          subtitle="A silent notice while a focus block runs, and one when it ends."
+          subtitle="A silent notice when a session ends."
           value={settings.notifyFocus}
           onChange={(notifyFocus) => onSettings({ notifyFocus })}
         />
         <Divider />
         <Toggle
           title="School"
-          subtitle="A reminder before each class on your timetable."
+          subtitle="A reminder before each class."
           value={settings.notifyTimetable}
           onChange={(notifyTimetable) => onSettings({ notifyTimetable })}
         />
@@ -224,8 +222,7 @@ export function NotificationsPage({
       <Card style={{ gap: 8 }}>
         <Label>Reminder sound</Label>
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          This changes reminder notices only. It never changes your alarm sound. Android keeps the
-          sound of a channel once it is created, so some phones need a reinstall after a change.
+          Reminder notices only. Your alarm sound never changes.
         </Text>
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
           {tones.map((tone) => (
@@ -260,7 +257,7 @@ export function NotificationsPage({
           ))
         )}
         <Divider />
-        <Button title="Send" variant="soft" compact onPress={onTest} />
+        <Button title="Send test reminder" variant="soft" compact onPress={onTest} />
         {notice ? <Text style={{ color: theme.colors.accent, fontSize: 11 }}>{notice}</Text> : null}
       </Card>
     </View>
@@ -289,8 +286,8 @@ export function ExtremePage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Toggle
-          title="Extreme"
-          subtitle="Start quiet and become louder over the first minute. This is the strongest wake-up."
+          title="Extreme Wake"
+          subtitle="Starts quiet, then gets louder fast."
           value={settings.extremeWake}
           onChange={(extremeWake) => onSettings({ extremeWake })}
         />
@@ -341,15 +338,15 @@ export function ExtremePage({
 
       <Card style={{ gap: 10 }}>
         <Toggle
-          title="Raise"
-          subtitle="Sets media volume to maximum, then puts it back."
+          title="Raise phone volume"
+          subtitle="Goes to max, then restores your level."
           value={settings.boostSystemVolume}
           onChange={(boostSystemVolume) => onSettings({ boostSystemVolume })}
         />
         
         {volume ? (null) : (null)}
         <Button
-          title="Set"
+          title="Set media volume to max"
           variant="soft"
           compact
           onPress={async () => {
@@ -461,12 +458,15 @@ export function DiagnosticsPage({
 
       <Card style={{ gap: 8 }}>
         <Label>Test the real path</Label>
+        <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
+          Real alarm in 30 seconds. Lock the screen first.
+        </Text>
         <Button
-          title="Real"
+          title="Real alarm in 30 seconds"
           compact
           onPress={onTestNativeAlarm ?? onTestRing}
         />
-        <Button title="Ring" variant="soft" compact onPress={onTestRing} />
+        <Button title="Play ring screen now" variant="soft" compact onPress={onTestRing} />
         {notice ? <Text style={{ color: theme.colors.accent, fontSize: 11 }}>{notice}</Text> : null}
         
       </Card>
@@ -476,10 +476,7 @@ export function DiagnosticsPage({
           What Android does not allow
         </Text>
         <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
-          A force-stop in Android settings puts the app in a stopped state. Android cancels its
-          alarms and blocks a restart until you open the app again. ReWakey restores every alarm
-          when you open it. No app can stop a power-off or an uninstall, and ReWakey does not
-          claim to.
+          Force-stop cancels the alarms until you open the app again. No app can survive a power-off.
         </Text>
       </Card>
     </View>

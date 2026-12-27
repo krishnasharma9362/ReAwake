@@ -214,7 +214,9 @@ export function SettingsScreen({
               <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 15 }}>
                 Account & Data
               </Text>
-              
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
+                Profile, referral code and saved data.
+              </Text>
             </View>
             <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
           </Pressable>
@@ -337,8 +339,8 @@ export function SettingsScreen({
           <Card style={{ gap: 8 }}>
             
             <ToggleLine
-              title="Uninstall"
-              subtitle="Ask Android to block uninstall until you turn this off in Settings."
+              title="Uninstall protection"
+              subtitle="Blocks uninstall until you turn it off."
               value={settings.uninstallProtectionEnabled === true}
               onChange={async (uninstallProtectionEnabled) => {
                 if (uninstallProtectionEnabled) {
@@ -352,13 +354,12 @@ export function SettingsScreen({
             />
             <ToggleLine
               title="Anti-sleep"
-              subtitle="Recommend full-screen alarm, loud volume and mission to dismiss."
+              subtitle="Full-screen, loud volume, mission to stop."
               value={settings.antiSleepBypassEnabled !== false}
               onChange={(antiSleepBypassEnabled) => onSettings({ antiSleepBypassEnabled })}
             />
             <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-              These are user-turned-on settings. They cannot stop a powered-off phone, safe mode,
-              force-stop by the owner, or deactivating device admin.
+              A powered-off phone or safe mode still stops alarms.
             </Text>
           </Card>
         </FadeIn>
@@ -428,6 +429,7 @@ export function SettingsScreen({
           onRefresh={onRefreshEngine}
           onOpen={onOpenEngineSettings}
           onTestRing={onTestRing}
+          onTestNativeAlarm={onTestNativeAlarm}
           onReminders={() => push("notifications")}
         />
       ) : null}
@@ -570,26 +572,26 @@ function AlarmHub({
       page: "behaviour",
       icon: "⏰",
       title: "Alarm behaviour",
-      subtitle: "Snooze, vibration, ring duration, audio stream, missions",
+      subtitle: "Snooze, vibration, ring length, test",
     },
     {
       page: "extreme",
       icon: "🔊",
       title: "Extreme Wake Mode",
-      subtitle: "Start level, ramp time, maximum gain, phone volume",
+      subtitle: "Start level, ramp time, maximum gain",
     },
     {
       page: "reliability",
       icon: "🛡️",
       title: "Alarm reliability",
-      subtitle: "Notifications, exact alarms, full screen, battery, boot",
+      subtitle: "Notifications, exact alarms, full screen, battery",
       state: engine ? (engine.exactAllowed ? "allowed" : "attention") : "unknown",
     },
     {
       page: "diagnostics",
       icon: "🧪",
       title: "Diagnostics",
-      subtitle: "Next alarm, last schedule, registered alarms, test",
+      subtitle: "Next alarm, schedule, registered alarms",
     },
   ];
 
@@ -861,15 +863,15 @@ function AccountDataPage({
         </View>
         <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
           {account
-            ? "This profile comes from Supabase. Your alarms stay on this phone."
-            : "Alarms and missions work fully without an account."}
+            ? "Profile is online. Alarms stay on this phone."
+            : "Alarms work without an account."}
         </Text>
-        {account ? null : <Button title="Sign" compact onPress={onSignIn} />}
+        {account ? null : <Button title="Sign in" compact onPress={onSignIn} />}
         <Divider />
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Your"
+          placeholder="Your display name"
           placeholderTextColor={theme.colors.muted}
           maxLength={32}
           style={{
@@ -883,7 +885,7 @@ function AccountDataPage({
             borderColor: theme.colors.border,
           }}
         />
-        <Button title="Save" compact onPress={() => onRename(name.trim() || "ReWakey User")} />
+        <Button title="Save name" compact onPress={() => onRename(name.trim() || "ReWakey User")} />
         <Divider />
         <Text style={{ color: theme.colors.text, fontSize: 13 }}>
           {account?.email || account?.phone || "No email saved"}
@@ -895,13 +897,13 @@ function AccountDataPage({
         ) : null}
         
         <Button
-          title="Sign"
+          title="Sign out"
           variant="danger"
           compact
           onPress={() =>
             confirmAction(
               "Sign out?",
-              "Your alarms, timetable and progress stay on this phone. You can sign in again.",
+              "Alarms and progress stay on this phone.",
               "Sign out",
               onSignOut,
             )
@@ -930,25 +932,24 @@ function AccountDataPage({
         <Divider />
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
           {account
-            ? "Alarms and settings stay on this phone. Finished wake-ups also go to your server leaderboard row. There is no cloud backup of the alarm list."
-            : "Everything is stored in this app on this phone. There is no cloud backup, so this data is lost if you uninstall the app or clear its storage."}
+            ? "Kept on this phone only. No cloud backup."
+            : "Kept on this phone only. Uninstall removes it."}
+        </Text>
         {account?.method === "test" || account?.preview ? (
           <Text style={{ color: theme.colors.danger, fontSize: 10.5, lineHeight: 15 }}>
-            TEST account: no server session, leaderboard, referral, promo or Pro writes.
+            TEST account: this phone only, no server writes.
           </Text>
         ) : null}
-        </Text>
       </Card>
 
       {account ? (
         <Card style={{ gap: 8 }}>
           <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Delete account</Text>
           <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-            This removes your server profile, wake events, leaderboard row and Pro rows. Local
-            alarms stay on this phone. This cannot be undone.
+            Removes your server profile. Local alarms stay.
           </Text>
           <Button
-            title="Delete"
+            title="Delete account"
             variant="danger"
             compact
             onPress={() =>
@@ -968,13 +969,14 @@ function AccountDataPage({
       ) : null}
 
       <Card style={{ gap: 8 }}>
-        
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+          Erase this phone
+        </Text>
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-          This erases alarms, timetable, sounds, progress, badges and your profile from this phone.
-          It cannot be undone.
+          Deletes alarms, timetable, progress and profile here.
         </Text>
         <Button
-          title="Delete"
+          title="Delete all data"
           variant="danger"
           compact
           onPress={() =>
@@ -1042,7 +1044,7 @@ function BehaviourPage({
         <Divider />
         <ToggleLine
           title="Vibration"
-          subtitle="Buzz the phone while an alarm rings. Works with every mission."
+          subtitle="Buzzes the phone while an alarm rings."
           value={settings.haptics}
           onChange={(haptics) => onSettings({ haptics })}
         />
@@ -1050,8 +1052,8 @@ function BehaviourPage({
 
       <Card style={{ gap: 10 }}>
         <ToggleLine
-          title="Full-screen"
-          subtitle="Show the alarm over the lock screen and wake the screen when Android allows it."
+          title="Full-screen alarm"
+          subtitle="Covers the lock screen and wakes the phone."
           value={settings.ringFullScreen}
           onChange={(ringFullScreen) => onSettings({ ringFullScreen })}
         />
@@ -1059,7 +1061,7 @@ function BehaviourPage({
         <Divider />
         <Label>Ring duration</Label>
         <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
-          Stops by itself if the mission is not finished.
+          Stops itself if the mission is unfinished.
         </Text>
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
           {[1, 5, 10, 15, 30].map((value) => (
@@ -1084,21 +1086,27 @@ function BehaviourPage({
             Always
           </Text>
         </View>
-        
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Climbs to max while ringing, then goes back.
+        </Text>
       </Card>
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Test</Text>
-        <Button title="Open" variant="soft" compact onPress={onTestRing} />
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+          Test the alarm
+        </Text>
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Play the alarm screen now, or ring for real.
+        </Text>
+        <Button title="Play test now" variant="soft" compact onPress={onTestRing} />
         {onTestNativeAlarm ? (
           <Button
-            title="Test"
+            title="Real alarm in 30 seconds"
             variant="soft"
             compact
             onPress={onTestNativeAlarm}
           />
         ) : null}
-        
       </Card>
     </View>
   );
@@ -1111,6 +1119,7 @@ function ReliabilityPage({
   onRefresh,
   onOpen,
   onTestRing,
+  onTestNativeAlarm,
   onReminders,
 }: {
   engine?: EngineStatus | null;
@@ -1119,6 +1128,7 @@ function ReliabilityPage({
   /** Kept so a caller can still pass the engine settings opener. */
   onOpen?: (kind: SettingsTarget) => void;
   onTestRing: () => void;
+  onTestNativeAlarm?: () => void;
   onReminders: () => void;
 }) {
   const theme = useTheme();
@@ -1181,14 +1191,22 @@ function ReliabilityPage({
           note={
             engine
               ? engine.fullScreenAllowed
-                ? "Allowed. The alarm can open over the lock screen."
-                : "Blocked. Open the permission, then test again."
+                ? "Allowed. The alarm can cover the lock screen."
+                : "Blocked. Allow it, then test again."
               : "Android build only."
           }
         />
-        <View style={{ flexDirection: "row", gap: 8 }}>
+        <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
+          1. Lock the phone. 2. Tap Ring in 30s. 3. Screen wakes with the alarm.
+        </Text>
+        {engine && engine.sdk >= 34 && !engine.fullScreenAllowed ? (
+          <Text style={{ color: theme.colors.danger, fontSize: 10.5, lineHeight: 15 }}>
+            Android 14+ blocks the full-screen alarm until this is allowed.
+          </Text>
+        ) : null}
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
           <Button
-            title="Open"
+            title="Allow full-screen"
             compact
             variant="soft"
             onPress={async () => {
@@ -1197,7 +1215,11 @@ function ReliabilityPage({
               onRefresh?.();
             }}
           />
-          <Button title="Test" compact onPress={onTestRing} />
+          <Button
+            title="Ring in 30s"
+            compact
+            onPress={onTestNativeAlarm ?? onTestRing}
+          />
         </View>
       </Card>
 
@@ -1237,11 +1259,11 @@ function ReliabilityPage({
         icon="🖥️"
         title="Full-screen"
         state={fullScreenState}
-        summary="Shows the alarm over the lock screen on Android 14 and later."
+        summary="Covers the lock screen on Android 14 and later."
         note={
           fullScreenState === "attention"
-            ? "On this Android version Android does not need a separate full-screen permission. The alarm screen uses the lock-screen settings instead."
-            : "This is the Android permission, not the Full-screen alarm switch in Alarm behaviour. Both must be on."
+            ? "No separate permission on this Android version."
+            : "Keep the Full-screen alarm switch in behaviour on too."
         }
         actionLabel={fullScreenState === "allowed" ? "Manage" : "Enable"}
         onAction={async () => {
@@ -1267,9 +1289,13 @@ function ReliabilityPage({
       />
 
       <Card style={{ gap: 8 }}>
-        
-        
-        <Button title="Open" variant="soft" compact onPress={onReminders} />
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+          Reminders
+        </Text>
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Bedtime, class and focus notices with a sound.
+        </Text>
+        <Button title="Reminder settings" variant="soft" compact onPress={onReminders} />
       </Card>
 
       <Card style={{ gap: 8 }}>
@@ -1282,7 +1308,7 @@ function ReliabilityPage({
             </Text>
           </View>
         ))}
-        <Button title="Test" variant="soft" compact onPress={onTestRing} />
+        <Button title="Play test now" variant="soft" compact onPress={onTestRing} />
       </Card>
     </View>
   );
@@ -1330,7 +1356,9 @@ function SoundsPage({
             <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "700" }}>
               {soundName(settings.defaultSound)}
             </Text>
-            
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
+              Used for every new alarm.
+            </Text>
           </View>
           <Text style={{ color: theme.colors.accent, fontSize: 15 }}>›</Text>
         </Pressable>
@@ -1364,7 +1392,7 @@ function SoundsPage({
           ))
         )}
         <Button
-          title="Add"
+          title="Add your own sound"
           compact
           variant="soft"
           onPress={async () => {
@@ -1377,12 +1405,22 @@ function SoundsPage({
 
       <Card style={{ gap: 8 }}>
         <Label>Favourite sounds</Label>
-        
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          {settings.favouriteSounds.length === 0
+            ? "Star sounds to find them fast."
+            : `${settings.favouriteSounds.length} saved at the top of the picker.`}
+        </Text>
         <Divider />
         <Label>Focus music</Label>
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Plays under your focus timer.
+        </Text>
         <TrackRow value={settings.focusMusic} onPick={(focusMusic) => onSettings({ focusMusic })} />
         <Divider />
         <Label>Sleep soundscape</Label>
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Plays on the sleep screen.
+        </Text>
         <TrackRow value={settings.sleepTrack} onPick={(sleepTrack) => onSettings({ sleepTrack })} />
       </Card>
 
@@ -1458,7 +1496,9 @@ function MissionsPage({
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 10 }}>
         <Label>Default mission</Label>
-        
+        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+          Added to each new alarm.
+        </Text>
         {MISSION_CATEGORIES.map((category) => (
           <View key={category.name} style={{ gap: 5 }}>
             <Text style={{ color: theme.colors.muted, fontSize: 9.5, fontWeight: "800", letterSpacing: 0.8 }}>
@@ -1512,7 +1552,7 @@ function MissionsPage({
         <Divider />
         <ToggleLine
           title="Surprise"
-          subtitle="Pick a different mission from this alarm's own list each time it rings. A mission you picked is never swapped for another game."
+          subtitle="Rotates missions from this alarm's own list."
           value={settings.surpriseMissions}
           onChange={(surpriseMissions) => onSettings({ surpriseMissions })}
         />
@@ -1520,7 +1560,9 @@ function MissionsPage({
 
       <Card style={{ gap: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          
+          <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800", flex: 1 }}>
+            Wake-up Check
+          </Text>
           <Text
             style={{
               color: theme.colors.accentText,
@@ -1536,12 +1578,12 @@ function MissionsPage({
           </Text>
         </View>
         <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          {WAKE_CHECK_FEATURE.what}
+          Type a quote after you dismiss the alarm.
         </Text>
         <Text style={{ color: theme.colors.textSoft, fontSize: 11 }}>
           Status: {pro ? "Unlocked on this phone" : "Locked on the free plan"}
         </Text>
-        {pro ? null : <Button title="Unlock" compact onPress={onUpgrade} />}
+        {pro ? null : <Button title="See Pro" compact onPress={onUpgrade} />}
       </Card>
     </View>
   );
@@ -1581,7 +1623,7 @@ function HelpAboutPage({
         <LinkRow
           icon="📄"
           title="Terms and privacy"
-          subtitle="What we collect (nothing) and the terms"
+          subtitle="Plain terms, privacy and refunds"
           onPress={onTerms}
         />
       </Card>

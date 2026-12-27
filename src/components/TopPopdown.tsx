@@ -3,6 +3,7 @@ import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../theme";
+import { useReducedMotion } from "./motion";
 
 type Target = "pro" | "referral" | "mission" | "insights" | "rewarded";
 
@@ -33,6 +34,7 @@ export function TopPopdown({
   onAction: (target: Target) => void;
 }) {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
@@ -43,7 +45,11 @@ export function TopPopdown({
 
   const dismiss = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    Animated.timing(translateY, { toValue: -80, duration: 200, useNativeDriver: true }).start(() => {
+    Animated.timing(translateY, {
+      toValue: -80,
+      duration: reduced ? 0 : 200,
+      useNativeDriver: true,
+    }).start(() => {
       setVisible(false);
     });
   };
@@ -67,7 +73,11 @@ export function TopPopdown({
     lastIdRef.current = next.id;
     setItem(next);
     setVisible(true);
-    Animated.timing(translateY, { toValue: 0, duration: 250, useNativeDriver: true }).start();
+    Animated.timing(translateY, {
+      toValue: 0,
+      duration: reduced ? 0 : 250,
+      useNativeDriver: true,
+    }).start();
     timerRef.current = setTimeout(dismiss, 3000);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);

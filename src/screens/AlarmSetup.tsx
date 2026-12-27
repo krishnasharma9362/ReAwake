@@ -134,7 +134,7 @@ export function AlarmSetup({
                 }
                 await refresh();
               }}
-              detail="Android shows the ringing alarm and lets the alarm service run."
+              detail="Shows the ringing alarm when the app is closed."
               open={open === "notifications"}
               onToggle={() => setOpen(open === "notifications" ? null : "notifications")}
             />
@@ -151,7 +151,7 @@ export function AlarmSetup({
                 if (!opened) await openAppSettings();
                 await refresh();
               }}
-              detail="Exact access lets Android ring on the exact minute, even in Doze."
+              detail="Rings on the exact minute, even in Doze."
               open={open === "exact"}
               onToggle={() => setOpen(open === "exact" ? null : "exact")}
             />
@@ -170,8 +170,8 @@ export function AlarmSetup({
               }}
               detail={
                 full === "unavailable"
-                  ? "This Android version has no separate permission. The alarm screen still opens over the lock screen."
-                  : "Android 14 and later need this before the alarm screen can cover the lock screen."
+                  ? "No separate permission on this Android version."
+                  : "Android 14+ needs this for the lock screen."
               }
               open={open === "full"}
               onToggle={() => setOpen(open === "full" ? null : "full")}
@@ -188,7 +188,7 @@ export function AlarmSetup({
                 await openBatteryRequest();
                 await refresh();
               }}
-              detail="Asks Android to exempt ReWakey only. On Samsung, also keep it out of Sleeping apps."
+              detail="Stops Android from delaying alarms. Samsung: allow Background."
               open={open === "battery"}
               onToggle={() => setOpen(open === "battery" ? null : "battery")}
             />
@@ -217,8 +217,12 @@ export function AlarmSetup({
             }}
           >
             <View style={{ flex: 1 }}>
-              
-              
+              <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "800" }}>
+                Full-screen alarm
+              </Text>
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+                Covers the lock screen and wakes the phone.
+              </Text>
             </View>
             <Switch
               value={settings.ringFullScreen}
@@ -247,7 +251,7 @@ export function AlarmSetup({
             </Text>
           </Pressable>
           <Pressable onPress={onDone} style={{ alignSelf: "center", padding: 8 }}>
-            
+            <Text style={{ color: theme.colors.muted, fontSize: 12 }}>Skip for now</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -370,7 +374,9 @@ function PermissionRow({
           </Text>
           {state === "not_allowed" || state === "attention" ? (
             <Pressable onPress={onAction} style={{ marginTop: 8 }}>
-              
+              <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>
+                Open the Android page for this
+              </Text>
             </Pressable>
           ) : null}
         </View>

@@ -265,7 +265,9 @@ export function Onboarding({
               </View>
               {!pro ? (
                 <Pressable onPress={onUpgrade} style={{ paddingVertical: 8 }}>
-                  
+                  <Text style={{ color: theme.colors.accent, fontSize: 12, fontWeight: "800" }}>
+                    See Pro
+                  </Text>
                 </Pressable>
               ) : null}
             </View>

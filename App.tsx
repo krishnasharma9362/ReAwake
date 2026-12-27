@@ -16,6 +16,7 @@ import {
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlarmToast, type ToastState } from "./src/components/AlarmToast";
+import { Reveal } from "./src/components/motion";
 import { TopPopdown } from "./src/components/TopPopdown";
 import { AlarmSetup } from "./src/screens/AlarmSetup";
 import { AlarmEditor } from "./src/screens/AlarmEditor";
@@ -889,6 +890,7 @@ function Shell() {
           pointerEvents="none"
         />
         <View style={{ flex: 1 }}>
+          <Reveal key={timerActive ? "focus" : tab} style={{ flex: 1 }}>
           {timerActive ? (
             <FocusTimer
               remaining={timerRemaining(state.timer)}
@@ -1103,6 +1105,7 @@ function Shell() {
               }}
             />
           )}
+          </Reveal>
         </View>
 
         {timerActive ? null : (

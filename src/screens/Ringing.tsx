@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { MISSION_MAP } from "../missions/catalog";
 import { MissionGame } from "../games";
+import { PopIn, Reveal } from "../components/motion";
 import { startSound, stopSound } from "../lib/sound";
 import { successFeedback } from "../lib/feedback";
 import { setVolumeGuard, subscribeVolumeBlocked } from "../lib/alarmEngine";
@@ -134,11 +135,13 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 paddingVertical: 6,
               }}
             >
-              
+              <Text style={{ color: "#E3B368", fontSize: 11, fontWeight: "800" }}>
+                Volume stays at max
+              </Text>
             </View>
           ) : null}
 
-          <View style={{ flex: 1, marginTop: 16 }}>
+          <Reveal style={{ flex: 1, marginTop: 16 }}>
             {missions.length === 0 ? (
               <View
                 style={{
@@ -151,8 +154,12 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 }}
               >
                 <Text style={{ fontSize: 34 }}>⚠️</Text>
-                
-                
+                <Text style={{ color: GAME_THEME.colors.text, fontSize: 16, fontWeight: "800" }}>
+                  No mission was set
+                </Text>
+                <Text style={{ color: GAME_THEME.colors.muted, fontSize: 12, lineHeight: 17 }}>
+                  Add a mission next time. Stop this alarm now.
+                </Text>
                 <Pressable
                   onPress={onEmergency}
                   style={{
@@ -163,7 +170,9 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                     backgroundColor: GAME_THEME.colors.accent,
                   }}
                 >
-                  
+                  <Text style={{ color: GAME_THEME.colors.accentText, fontWeight: "800", fontSize: 13 }}>
+                    Stop alarm
+                  </Text>
                 </Pressable>
               </View>
             ) : (
@@ -188,7 +197,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 >
                   <ThemeContext.Provider value={GAME_THEME}>
                     {completed ? (
-                      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+                      <PopIn trigger style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                         <Text style={{ fontSize: 46 }}>✅</Text>
                         <Text
                           style={{
@@ -201,7 +210,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                           Mission done
                         </Text>
                         <Text style={{ color: GAME_THEME.colors.muted }}>Next one…</Text>
-                      </View>
+                      </PopIn>
                     ) : (
                       <ScrollView
                         contentContainerStyle={{ flexGrow: 1 }}
@@ -220,9 +229,7 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                 </View>
               </>
             )}
-          </View>
-
-          
+          </Reveal>
 
           <View style={{ marginTop: 12, gap: 8 }}>
             {canSnooze ? (
@@ -237,7 +244,9 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
                   opacity: pressed ? 0.7 : 1,
                 })}
               >
-                
+                <Text style={{ color: "#FBF4EA", fontWeight: "700", fontSize: 13 }}>
+                  Snooze {ring.snoozeMin} minutes · {snoozeLeft} left
+                </Text>
               </Pressable>
             ) : (
               <Text style={{ color: "#C9B8D6", textAlign: "center", fontSize: 12 }}>
