@@ -13,7 +13,7 @@ appId: com.redevelops.rewakey
     visible: "Added to each new alarm."
     timeout: 20000
 - takeScreenshot: 05-missions-settings
-- tapOn "Back"
+- tapOn: "Back"
 - tapOn:
     id: "tab-alarms"
 - extendedWaitUntil:
