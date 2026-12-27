@@ -69,9 +69,13 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Regenerate Android launcher icons
+      - name: Regenerate app assets from master logo
         run: |
           python3 -m pip install --quiet Pillow
+          python3 scripts/generate_assets.py
+
+      - name: Regenerate Android launcher icons
+        run: |
           python3 scripts/generate_android_icons.py
 
       - name: Build APKs
