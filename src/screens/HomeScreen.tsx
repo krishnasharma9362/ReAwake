@@ -107,6 +107,7 @@ export function HomeScreen({
           <Pressable
             onPress={onOpenSettings}
             accessibilityLabel="Settings"
+            testID="settings"
             hitSlop={10}
             style={{
               width: 36,

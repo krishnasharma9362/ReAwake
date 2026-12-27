@@ -43,13 +43,13 @@ def main():
         save(background.resize((size, size), Image.LANCZOS), os.path.join(out_dir, "ic_launcher_background.webp"))
         save(monochrome.resize((size, size), Image.LANCZOS), os.path.join(out_dir, "ic_launcher_monochrome.webp"))
 
-    # The committed splash drawables must follow the master logo too.
+    # The committed splash drawables must follow the master logo too. AAPT
+    # needs real PNG data here, so write PNG (not the launcher WebP format).
     for density, size in SPLASH.items():
         out_dir = os.path.join(RES, "drawable-" + density)
         os.makedirs(out_dir, exist_ok=True)
-        save(
-            splash.resize((size, size), Image.LANCZOS).convert("RGBA"),
-            os.path.join(out_dir, "splashscreen_logo.png"),
+        splash.resize((size, size), Image.LANCZOS).convert("RGBA").save(
+            os.path.join(out_dir, "splashscreen_logo.png"), "PNG", optimize=True
         )
 
 

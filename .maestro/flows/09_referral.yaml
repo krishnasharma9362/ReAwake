@@ -4,7 +4,7 @@ appId: com.redevelops.rewakey
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "Settings"
+    id: "settings"
 - tapOn: "Account & Data"
 - scrollUntilVisible:
     element:

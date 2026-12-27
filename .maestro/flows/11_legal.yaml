@@ -4,13 +4,17 @@ appId: com.redevelops.rewakey
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "Settings"
+    id: "settings"
+- extendedWaitUntil:
+    visible: "Account & Data"
+    timeout: 20000
 - scrollUntilVisible:
     element:
-      text: "Terms & Conditions"
+      id: "settings-terms"
     direction: DOWN
     timeout: 15000
-- tapOn: "Terms & Conditions"
+- tapOn:
+    id: "settings-terms"
 - extendedWaitUntil:
     visible:
       id: "legal-close"
@@ -18,7 +22,8 @@ appId: com.redevelops.rewakey
 - takeScreenshot: screenshots/11-legal-terms
 - tapOn:
     id: "legal-close"
-- tapOn: "Privacy Policy"
+- tapOn:
+    id: "settings-privacy"
 - extendedWaitUntil:
     visible:
       id: "legal-close"
@@ -26,7 +31,8 @@ appId: com.redevelops.rewakey
 - takeScreenshot: screenshots/11-legal-privacy
 - tapOn:
     id: "legal-close"
-- tapOn: "Refunds & Cancellation"
+- tapOn:
+    id: "settings-refunds"
 - extendedWaitUntil:
     visible:
       id: "legal-close"
@@ -35,5 +41,5 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "legal-close"
 - extendedWaitUntil:
-    visible: "Account & Data"
+    visible: "Terms & Conditions"
     timeout: 15000

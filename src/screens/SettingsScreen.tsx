@@ -285,13 +285,13 @@ export function SettingsScreen({
             <Text style={{ color: theme.colors.muted, fontSize: 9.5, letterSpacing: 1.2, fontWeight: "800", paddingHorizontal: 12, paddingTop: 5 }}>
               LEGAL
             </Text>
-            <LinkRow icon="📄" title="Terms & Conditions" subtitle="Draft · owner/lawyer review" onPress={() => setLegalDoc("terms")} />
+            <LinkRow icon="📄" title="Terms & Conditions" subtitle="Draft · owner/lawyer review" testID="settings-terms" onPress={() => setLegalDoc("terms")} />
             <Divider />
-            <LinkRow icon="🔐" title="Privacy Policy" subtitle="Draft · what is stored" onPress={() => setLegalDoc("privacy")} />
+            <LinkRow icon="🔐" title="Privacy Policy" subtitle="Draft · what is stored" testID="settings-privacy" onPress={() => setLegalDoc("privacy")} />
             <Divider />
-            <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" onPress={() => setLegalDoc("refunds")} />
+            <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" testID="settings-refunds" onPress={() => setLegalDoc("refunds")} />
             <Divider />
-            <LinkRow icon="🛠️" title="Support" subtitle="Create and track requests" onPress={() => setSupportOpen(true)} />
+            <LinkRow icon="🛠️" title="Support" subtitle="Create and track requests" testID="settings-support" onPress={() => setSupportOpen(true)} />
             <Divider />
             <LinkRow icon="🔒" title="Privacy options (ads)" subtitle="Manage ad consent and personalised ads" onPress={() => void showPrivacyOptions()} />
           </Card>
@@ -1617,14 +1617,15 @@ function HelpAboutPage({
       </Card>
 
       <Card style={{ gap: 4, paddingVertical: 4 }}>
-        <LinkRow icon="💬" title="Help" subtitle="Answers and the support inbox" onPress={onHelp} />
+        <LinkRow icon="💬" title="Help" subtitle="Answers and the support inbox" testID="settings-help" onPress={onHelp} />
         <Divider />
-        <LinkRow icon="🌅" title="About" subtitle="Our story and a review inbox" onPress={onAbout} />
+        <LinkRow icon="🌅" title="About" subtitle="Our story and a review inbox" testID="settings-about" onPress={onAbout} />
         <Divider />
         <LinkRow
           icon="📄"
           title="Terms and privacy"
           subtitle="Plain terms, privacy and refunds"
+          testID="settings-terms-privacy"
           onPress={onTerms}
         />
       </Card>
@@ -1636,16 +1637,22 @@ function LinkRow({
   icon,
   title,
   subtitle,
+  testID,
   onPress,
 }: {
   icon: string;
   title: string;
   subtitle: string;
+  testID?: string;
   onPress: () => void;
 }) {
   const theme = useTheme();
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 }}>
+    <Pressable
+      onPress={onPress}
+      testID={testID}
+      style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 }}
+    >
       <Text style={{ fontSize: 15 }}>{icon}</Text>
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{title}</Text>

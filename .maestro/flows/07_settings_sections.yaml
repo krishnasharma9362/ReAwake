@@ -4,7 +4,7 @@ appId: com.redevelops.rewakey
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "Settings"
+    id: "settings"
 - extendedWaitUntil:
     visible: "Account & Data"
     timeout: 20000
@@ -86,10 +86,11 @@ appId: com.redevelops.rewakey
     id: "settings-back"
 - tapOn: "Help & About"
 - extendedWaitUntil:
-    visible: "Support:"
+    visible: "Support:.*"
     timeout: 15000
 - takeScreenshot: screenshots/07-settings-help
-- tapOn: "Help"
+- tapOn:
+    id: "settings-help"
 - extendedWaitUntil:
     visible: "Help & FAQ"
     timeout: 15000

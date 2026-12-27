@@ -14,6 +14,11 @@ appId: com.redevelops.rewakey
     visible: "Edit alarm"
     timeout: 20000
 - takeScreenshot: screenshots/04-edit-alarm
+- scrollUntilVisible:
+    element:
+      id: "alarm-label"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "alarm-label"
 - eraseText

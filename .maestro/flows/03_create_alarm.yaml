@@ -9,15 +9,15 @@ appId: com.redevelops.rewakey
     visible: "New alarm"
     timeout: 20000
 - takeScreenshot: screenshots/03-alarm-editor
+- scrollUntilVisible:
+    element:
+      id: "alarm-label"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "alarm-label"
 - inputText: "Maestro"
 - hideKeyboard
-- scrollUntilVisible:
-    element:
-      text: "Save alarm"
-    direction: DOWN
-    timeout: 20000
 - tapOn: "Save alarm"
 - extendedWaitUntil:
     visible: "Morning Launch"
