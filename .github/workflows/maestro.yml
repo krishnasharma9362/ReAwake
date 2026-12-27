@@ -134,29 +134,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -euo pipefail
-            export PATH="$HOME/.maestro/bin:$PATH"
-            mkdir -p screenshots maestro-report
-            adb install -r "artifacts/ReWakey-${{ steps.version.outputs.version }}-maestro.apk"
-            adb shell screenrecord --bit-rate 4000000 --size 720x1280 \
-              --time-limit 180 /sdcard/maestro-run.mp4 &
-            REC=$!
-            set +e
-            maestro test .maestro/flows \
-              --format junit \
-              --output maestro-report/junit.xml \
-              2>&1 | tee maestro-report/maestro.log
-            STATUS=${PIPESTATUS[0]}
-            set -e
-            sleep 2
-            kill "$REC" 2>/dev/null || true
-            adb pull /sdcard/maestro-run.mp4 maestro-report/screen-recording.mp4 || true
-            adb logcat -d > maestro-report/logcat.txt || true
-            adb shell dumpsys activity activities > maestro-report/activities.txt || true
-            node scripts/maestro_summary.mjs maestro-report/junit.xml \
-              | tee -a "$GITHUB_STEP_SUMMARY" || true
-            exit "$STATUS"
+          # Each line runs in its own shell, so the whole run lives in one script.
+          script: bash scripts/run_maestro.sh "artifacts/ReWakey-${{ steps.version.outputs.version }}-maestro.apk"
 
       - name: Save the flow report when the run fails early
         if: always()
