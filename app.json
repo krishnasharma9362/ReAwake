@@ -2,7 +2,7 @@
   "expo": {
     "name": "ReWakey",
     "slug": "rewakey",
-    "version": "2.3.6",
+    "version": "2.3.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "rewakey",
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.redevelops.rewakey",
-      "versionCode": 19,
+      "versionCode": 20,
       "permissions": [
         "VIBRATE",
         "POST_NOTIFICATIONS",
