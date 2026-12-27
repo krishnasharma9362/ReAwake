@@ -79,7 +79,7 @@
     ],
     "extra": {
       "supabaseUrl": "https://tmwnmlrisaqylkszfgrd.supabase.co",
-      "supabaseAnonKey": "",
+      "supabaseAnonKey": "sb_publishable_R1SQHIfaULCaQDQzvjQmOw_tBzSW-Ct",
       "referralBaseUrl": "",
       "buildChannel": "test",
       "admob": {
