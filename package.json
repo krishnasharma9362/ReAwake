@@ -20,6 +20,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-google-mobile-ads": "^17.6.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "^0.21.4"
@@ -31,7 +32,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
-    "ios": "expo run:ios",
+    "ios": "expo run:android",
     "web": "expo start --web",
     "build:apk": "eas build --platform android --profile preview",
     "build:aab": "eas build --platform android --profile production",
