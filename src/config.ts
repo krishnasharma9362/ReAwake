@@ -10,12 +10,20 @@ type Extra = {
   supabaseUrl?: string;
   supabaseAnonKey?: string;
   referralBaseUrl?: string;
+  buildChannel?: string;
+  admob?: {
+    androidAppId?: string;
+    iosAppId?: string;
+    bannerAdUnitId?: string;
+    interstitialAdUnitId?: string;
+    rewardedAdUnitId?: string;
+  };
 };
 
-const extra = ((appConfig.expo.extra ?? {}) as { extra?: Extra }).extra ?? {};
+const extra = (appConfig.expo.extra ?? {}) as Extra;
 
 export const SUPPORT_EMAIL = "support.codeado@gmail.com";
-export const LEGAL_ENTITY = "ReDevelops";
+export const LEGAL_ENTITY = "Codeado";
 export const LEGAL_LOCATION = "Indore, Madhya Pradesh, India";
 
 /** TODO(owner): put the anon/publishable key in app.json expo.extra.supabaseAnonKey. */
@@ -34,3 +42,5 @@ export const AUTH_REDIRECT_URL = "rewakey://auth/callback";
 /** TODO(owner): set a public https link for referral sharing. */
 export const REFERRAL_BASE_URL =
   typeof extra.referralBaseUrl === "string" ? extra.referralBaseUrl.trim() : "";
+
+export const ADMOB = extra.admob ?? {};
