@@ -1,74 +1,76 @@
-import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "../theme";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Modal, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
+import { quoteById, quotesMatch } from "../lib/quotes";
+import { startSound, stopSound } from "../lib/sound";
+import { successFeedback } from "../lib/feedback";
+import type { WakeCheck } from "../types";
+
+const CHECK_SECONDS = 120;
 
 export function WakeCheckOverlay({
-  visible,
   check,
-  onPass,
+  haptics,
+  onAwake,
   onExpired,
 }: {
-  visible: boolean;
-  check: { quote: { text: string; author: string } };
-  onPass: () => void;
+  check: WakeCheck;
+  haptics?: boolean;
+  onAwake: () => void;
   onExpired: () => void;
 }) {
-  const theme = useTheme();
+  const quote = useMemo(() => quoteById(check.ring.wakeQuote), [check.ring.wakeQuote]);
+  const [end] = useState(() => Date.now() + CHECK_SECONDS * 1000);
+  const [left, setLeft] = useState(CHECK_SECONDS);
   const [typed, setTyped] = useState("");
-  const [left, setLeft] = useState(60);
-  const [passed, setPassed] = useState(false);
   const [error, setError] = useState(false);
+  const [passed, setPassed] = useState(false);
   const doneRef = useRef(false);
-  const { quote } = check;
 
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const target = normalize(quote.text);
-
-  const checkText = (value: string) => {
-    setTyped(value);
-    const n = normalize(value);
-    if (n.length >= target.length && n === target) {
-      setPassed(true);
-      setError(false);
-      if (!doneRef.current) {
-        doneRef.current = true;
-        onPass();
-      }
-    } else if (value.length > 8 && !target.startsWith(n)) {
-      setError(true);
-    } else {
-      setError(false);
-    }
-  };
+  // The check sound is the real alarm sound, so a user who fell asleep hears it
+  // again at once. It stops the moment the line is correct.
+  useEffect(() => {
+    void startSound(check.ring.sound, false, true);
+    return () => stopSound();
+  }, [check.ring.sound]);
 
   useEffect(() => {
-    if (!visible) return;
-    setTyped("");
-    setLeft(60);
-    setPassed(false);
-    setError(false);
-    doneRef.current = false;
     const timer = setInterval(() => {
-      setLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          if (!doneRef.current) {
-            doneRef.current = true;
-            onExpired();
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setLeft(seconds);
+      if (seconds <= 0 && !doneRef.current) {
+        doneRef.current = true;
+        stopSound();
+        onExpired();
+      }
+    }, 500);
     return () => clearInterval(timer);
-  }, [visible, onExpired]);
+  }, [end, onExpired]);
 
-  const progress = Math.max(0, Math.min(1, 1 - left / 60));
+  const progress = Math.max(0, Math.min(1, left / CHECK_SECONDS));
+
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    stopSound();
+    successFeedback(haptics ?? true);
+    setPassed(true);
+    // A short positive beat, then the check closes on its own.
+    setTimeout(onAwake, 750);
+  };
+
+  const checkText = (text: string) => {
+    setTyped(text);
+    if (doneRef.current) return;
+    if (quotesMatch(text, quote.text)) {
+      finish();
+      return;
+    }
+    // A wrong answer only shows a hint after the user typed a full-looking line.
+    setError(text.trim().split(/\s+/).length >= quote.text.split(/\s+/).length);
+  };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => undefined}>
+    <Modal visible animationType="fade" transparent={false} onRequestClose={() => undefined}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "#0A0610" }]}>
         <SafeAreaView style={{ flex: 1, justifyContent: "center", padding: 24 }}>
           
