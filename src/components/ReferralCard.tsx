@@ -12,10 +12,6 @@ import {
 import { useTheme } from "../theme";
 import type { Account } from "../types";
 
-/**
- * Shows the real server code and counts when signed in. In guest mode it shows
- * a local code with an honest "sign in" note and never claims a reward.
- */
 export function ReferralCard({
   account,
   compact = false,
@@ -114,9 +110,11 @@ export function ReferralCard({
       </View>
       <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
         Pending: {summary?.pending ?? 0}
-        {summary?.source === "local"
-          ? " · Sign in for real referral status."
-          : " · The server grants the reward after the first alarm."}
+        {account?.method === "test" || account?.preview
+          ? " · TEST account: no server writes."
+          : summary?.source === "local"
+            ? " · Sign in for real referral status."
+            : " · The server grants the reward after the first alarm."}
       </Text>
       {summary?.referredStatus && summary.referredStatus !== "none" ? (
         <Text style={{ color: theme.colors.textSoft, fontSize: 10 }}>

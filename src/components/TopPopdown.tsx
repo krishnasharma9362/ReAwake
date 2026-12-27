@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../theme";
 
@@ -32,6 +33,7 @@ export function TopPopdown({
   onAction: (target: Target) => void;
 }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
   const translateY = useRef(new Animated.Value(-80)).current;
@@ -102,7 +104,7 @@ export function TopPopdown({
         }}
         style={{
           marginHorizontal: 12,
-          marginTop: 8,
+          marginTop: Math.max(96, insets.top + 24),
           backgroundColor: theme.colors.surface,
           borderRadius: 12,
           borderWidth: 1,

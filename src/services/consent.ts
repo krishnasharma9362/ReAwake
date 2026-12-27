@@ -21,10 +21,20 @@ export async function requestConsent(): Promise<ConsentResult> {
   }
 }
 
-export async function showPrivacyOptions(): Promise<void> {
+export interface PrivacyOptionsResult {
+  ok: boolean;
+  message: string;
+}
+
+export async function showPrivacyOptions(): Promise<PrivacyOptionsResult> {
   try {
     await AdsConsent.showPrivacyOptionsForm();
-  } catch {
-    // Ignore; the form may not be required.
+    return { ok: true, message: "Privacy options opened." };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      message: `Privacy options form is not available in this build: ${detail}`,
+    };
   }
 }
