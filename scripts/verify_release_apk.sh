@@ -34,7 +34,15 @@ if [ "$BUNDLE_BYTES" -lt "$MIN_BYTES" ]; then
 fi
 
 # Hermes bytecode starts with c61fbc03c103191f. Plain JS would start with text.
-MAGIC="$(unzip -p "$APK" "$BUNDLE" | head -c 8 | od -An -tx1 | tr -d ' \n')"
+TMP_BUNDLE="$(mktemp)"
+trap 'rm -f "$TMP_BUNDLE"' EXIT
+unzip -p "$APK" "$BUNDLE" > "$TMP_BUNDLE"
+MAGIC="$(od -An -tx1 -N8 "$TMP_BUNDLE" | tr -d ' \n')"
+UNPACKED_BYTES="$(wc -c < "$TMP_BUNDLE")"
+if [ "$UNPACKED_BYTES" -lt "$MIN_BYTES" ]; then
+  echo "FAIL: $BUNDLE unpacks to only $UNPACKED_BYTES bytes."
+  exit 1
+fi
 if [ "$MAGIC" != "c61fbc03c103191f" ]; then
   echo "FAIL: $BUNDLE is not Hermes bytecode (first bytes: $MAGIC)."
   exit 1
