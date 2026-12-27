@@ -60,12 +60,12 @@ import { isMissionId } from "./src/missions/catalog";
 import { effectiveTheme, isPro } from "./src/lib/premium";
 import { withEntitlement } from "./src/lib/entitlements";
 import { SUPABASE_CONFIGURED } from "./src/config";
+import { requestConsent } from "./src/services/consent";
 import { startSupabaseAutoRefresh } from "./src/lib/supabase";
 import { authService, completeOAuthCallback } from "./src/services/auth";
 import { deleteAccount } from "./src/services/account";
 import { fetchMyEntitlement, submitWakeEvent } from "./src/services/backend";
 import { referralService } from "./src/services/referral";
-import { requestConsent } from "./src/services/consent";
 import { claimRewardedProDay } from "./src/services/rewardedPro";
 import {
   focusLengthMs,
@@ -174,6 +174,11 @@ function Shell() {
   /** Sleep soundscape state. Audio only runs on the Sleep screen. */
   const [sleepOn, setSleepOn] = useState(false);
   const [sleepEndsAt, setSleepEndsAt] = useState<number | null>(null);
+
+  // Google UMP consent for EEA/UK. Runs once on app open.
+  useEffect(() => {
+    void requestConsent().catch(() => undefined);
+  }, []);
   /** Last surprise mission, so two rings in a row differ. */
   const lastSurprise = useRef<MissionId | undefined>(undefined);
   // A stable handler, so the breathing timer is not restarted on each tick.
@@ -264,11 +269,6 @@ function Shell() {
       live = false;
     };
   }, [state.account?.id, setSettings]);
-
-  // Google UMP consent for EEA/UK. Runs once on app open.
-  useEffect(() => {
-    void requestConsent().catch(() => undefined);
-  }, []);
 
   const activeCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
   const checkId = activeCheck?.id;
@@ -374,8 +374,8 @@ function Shell() {
     if (settings.pomodoroVibrate) Vibration.vibrate(400);
     const nextLength =
       timer.breakKind === "manual"
-        ? Math.max(1000, timer.focusLeft ?? focusLengthMs(state.settings, current.method))
-        : focusLengthMs(state.settings, current.method);
+        ? Math.max(1000, timer.focusLeft ?? focusLengthMs(settings, timer.method))
+        : focusLengthMs(settings, timer.method);
     const autoFocus = timer.breakKind === "manual" || settings.pomodoroAutoStartFocus;
     setTimer({
       ...timer,
@@ -646,6 +646,7 @@ function Shell() {
       if (!url || !live) return;
       const match = url.match(/rewakey:\/\/alarm\/([^/?#]+)/);
       if (!match) return;
+      const alarmId = decodeURIComponent(match[1]);
       const alarm = state.alarms.find((item) => item.id === alarmId);
       if (!alarm) return;
       setSnoozeUsed(0);
