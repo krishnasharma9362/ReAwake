@@ -79,11 +79,9 @@ export function Leaderboard({
         >
           <View>
             <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>Leaderboard</Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
-              Real wake-ups only.
-            </Text>
+            
           </View>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close leaderboard">
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close">
             <Text style={{ color: theme.colors.muted, fontSize: 24, lineHeight: 26 }}>×</Text>
           </Pressable>
         </View>
@@ -125,10 +123,7 @@ export function Leaderboard({
             <Text style={{ color: theme.colors.text, fontSize: 38, fontWeight: "900", letterSpacing: -1 }}>
               {breakdown.total}
             </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-              {breakdown.wakeUps} wake-ups · {Math.round(breakdown.successRate * 100)}% success ·{" "}
-              {breakdown.streak} day streak
-            </Text>
+            
           </Card>
 
           {busy ? <ActivityIndicator color={theme.colors.accent} /> : null}
@@ -146,9 +141,7 @@ export function Leaderboard({
                   gap: 4,
                 }}
               >
-                <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "900" }}>
-                  🏁 Be the first on the leaderboard
-                </Text>
+                
                 <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
                   {result.source === "server"
                     ? "No other real users are on the server board yet. Your rank appears when they join."
@@ -190,24 +183,18 @@ export function Leaderboard({
           <Card style={{ gap: 8 }}>
             <Label>Your score breakdown</Label>
             <Line label="Wake-ups" value={`${breakdown.wakeUps} × 40 = +${breakdown.wakePoints}`} />
-            <Line label="Early bonus" value={`${breakdown.earlyBonuses} × 10 = +${breakdown.earlyBonuses * 10}`} />
-            <Line label="Mission speed" value={`+${breakdown.missionPoints}`} />
-            <Line label="Focus time" value={`${breakdown.focusPoints} × 1 = +${breakdown.focusPoints}`} />
+            <Line label="Early" value={`${breakdown.earlyBonuses} × 10 = +${breakdown.earlyBonuses * 10}`} />
+            <Line label="Mission" value={`+${breakdown.missionPoints}`} />
+            <Line label="Focus" value={`${breakdown.focusPoints} × 1 = +${breakdown.focusPoints}`} />
             <Line label="Streak" value={`+${breakdown.streakPoints}`} />
             <Line label="Consistency" value={`+${breakdown.consistencyPoints}`} />
-            <Line label="Snooze penalty" value={`−${breakdown.snoozePenalty}`} danger={breakdown.snoozePenalty > 0} />
+            <Line label="Snooze" value={`−${breakdown.snoozePenalty}`} danger={breakdown.snoozePenalty > 0} />
           </Card>
 
           <Card style={{ gap: 6 }}>
             <Label>How the score works</Label>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 17 }}>
-              Wake-up 40 · early (≤07:00) +10 · mission speed 0–30 · 1 per 10 focus minutes ·
-              streak 10/day (max 100) · consistency 0–20 · snooze −5 each. Score v1.
-            </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 15 }}>
-              Older wake-ups have no mission time or snooze count, so those lines stay at 0. No data
-              is guessed. A server can compare users only after it verifies the same raw events.
-            </Text>
+            
+            
           </Card>
         </ScrollView>
       </SafeAreaView>
