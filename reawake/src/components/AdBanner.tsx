@@ -1,12 +1,24 @@
-import { BannerAd, BannerAdSize, TestIds } from "react-native-google-mobile-ads";
+import { useState } from "react";
 import { View } from "react-native";
-import { getBannerUnitId } from "../lib/ads";
+import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
 
-export function AdBanner() {
-  const unitId = getBannerUnitId();
+import { bannerAdUnitId } from "../lib/ads";
+import { useTheme } from "../theme";
+
+export function AdBanner({ visible = true }: { visible?: boolean }) {
+  const theme = useTheme();
+  const [hidden, setHidden] = useState(false);
+
+  if (!visible || hidden) return null;
+
   return (
-    <View style={{ alignItems: "center", marginVertical: 8 }}>
-      <BannerAd unitId={unitId} size={BannerAdSize.BANNER} />
+    <View style={{ alignItems: "center", paddingVertical: 4 }}>
+      <BannerAd
+        unitId={bannerAdUnitId()}
+        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        requestOptions={{ requestNonPersonalizedAdsOnly: false }}
+        onAdFailedToLoad={() => setHidden(true)}
+      />
     </View>
   );
 }
