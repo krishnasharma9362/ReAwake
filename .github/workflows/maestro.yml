@@ -142,6 +142,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # Each line runs in its own shell, so the whole run lives in one script.
@@ -162,6 +164,5 @@ jobs:
             maestro-report/
             screenshots/
             .maestro/**/*.png
-            *.png
           if-no-files-found: warn
           retention-days: 30

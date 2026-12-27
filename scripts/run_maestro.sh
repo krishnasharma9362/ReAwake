@@ -10,6 +10,12 @@ export MAESTRO_CLI_NO_ANALYTICS=1
 
 mkdir -p screenshots maestro-report
 adb install -r "$APK"
+# A slow emulator can raise a launcher ANR dialog over the app. Hide system
+# error dialogs so they never cover the screen under test.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
 
 # Keep a short video of the run. Android caps one recording at 180 seconds.
 adb shell screenrecord --bit-rate 4000000 --size 720x1280 --time-limit 180 \

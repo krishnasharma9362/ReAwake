@@ -3,6 +3,11 @@ appId: com.redevelops.rewakey
 # Fresh install: login with the local 101 test account, then skip onboarding.
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "REWAKEY"
     timeout: 40000
