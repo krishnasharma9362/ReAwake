@@ -1,23 +1,30 @@
-import { Platform } from "react-native";
+import { AdsConsent, AdsConsentStatus } from "react-native-google-mobile-ads";
 
-export async function requestConsent(): Promise<void> {
-  if (Platform.OS !== "android") return;
+export interface ConsentResult {
+  canRequestAds: boolean;
+  status: string;
+}
+
+export async function requestConsent(): Promise<ConsentResult> {
   try {
-    const { AdsConsent, AdsConsentStatus } = await import("react-native-google-mobile-ads");
-    const consentInfo = await AdsConsent.requestInfoUpdate();
-    if (consentInfo.isConsentFormAvailable && consentInfo.status === AdsConsentStatus.REQUIRED) {
+    const info = await AdsConsent.requestInfoUpdate();
+    if (info.isConsentFormAvailable && info.status === AdsConsentStatus.REQUIRED) {
       await AdsConsent.showForm();
     }
+    const updated = await AdsConsent.requestInfoUpdate();
+    return {
+      canRequestAds: updated.canRequestAds,
+      status: String(updated.status),
+    };
   } catch {
-    // Fail-safe: no consent UI on error.
+    return { canRequestAds: false, status: "error" };
   }
 }
 
 export async function showPrivacyOptions(): Promise<void> {
   try {
-    const { AdsConsent } = await import("react-native-google-mobile-ads");
     await AdsConsent.showPrivacyOptionsForm();
   } catch {
-    // ignore
+    // Ignore; the form may not be required.
   }
 }
