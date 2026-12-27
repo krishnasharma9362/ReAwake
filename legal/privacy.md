@@ -1,32 +1,30 @@
 ---
 title: Privacy Policy
-version: 0.2-draft
-updated: 2026-12-26
+version: 1.0
+updated: 2026-12-27
 ---
 
 # Privacy Policy
 
-**DRAFT — TODO: owner/lawyer must replace this text before release.**
-
 ## 1. Who controls your data
 
-ReDevelops, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. TODO: add a response time and any registration details.
+Codeado, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. Support tickets are answered within 72 hours.
 
 ## 2. Data kept on your phone
 
-Alarms, wake log, focus log, timetable, settings, custom sounds and the cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list. TODO: list the exact local storage keys for the final policy.
+Alarms, wake log, focus log, timetable, settings, custom sounds and cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list.
 
 ## 3. Data sent to a server
 
-If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records. Guest use sends nothing. The Supabase URL is https://tmwnmlrisaqylkszfgrd.supabase.co. TODO: lawyer to confirm the processor list, region and retention periods.
+If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records.
 
-## 4. Leaderboard and referrals
+## 4. AI-powered missions
 
-Signed-in wake events are submitted to the ReWakey leaderboard. Other users may see your display name, avatar and score. Referral status is shown to you. The server, not the app, grants referral and promo rewards. TODO: add the visibility and opt-out rules.
+ReWakey uses AI-powered missions with camera and motion sensors. Camera and motion data is processed on your device for the mission only.
 
-## 5. Permissions
+## 5. Advertising
 
-Notifications, exact alarms, full-screen intent, microphone, activity recognition, sensors and battery access are used only for the features that need them. TODO: add a plain-language list for the release.
+ReWakey shows advertising and tracking with opt-out. You can manage ad consent and personalised ads in Privacy options (ads).
 
 ## 6. Payments
 
@@ -34,11 +32,11 @@ Google Play handles payment data. ReWakey does not receive card details. Pro sta
 
 ## 7. Retention and deletion
 
-You can delete local data in Settings. A signed-in user can request account deletion in Settings. The delete-account function removes the server profile, wake events, leaderboard row, entitlement and referral records. TODO: add the server backup retention period and legal exceptions.
+You can delete local data in Settings. A signed-in user can request account deletion in Settings.
 
 ## 8. Children and your rights
 
-TODO: State the minimum age and the rights available in each region.
+Minimum age is 13. Contact support.codeado@gmail.com for rights requests.
 
 ## 9. Contact
 

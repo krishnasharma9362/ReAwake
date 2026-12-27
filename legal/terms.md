@@ -1,51 +1,48 @@
 ---
 title: Terms & Conditions
-version: 0.2-draft
-updated: 2026-12-26
+version: 1.0
+updated: 2026-12-27
 ---
 
 # Terms & Conditions
 
-**DRAFT — TODO: owner/lawyer must replace this text before release.**
-
 ## 1. About ReWakey
 
-ReWakey is operated by ReDevelops, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. TODO: add the effective date and any registered address or registration number.
+ReWakey is operated by Codeado, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. Support tickets are answered within 72 hours.
 
-## 2. Account and guest use
+## 2. Account required
 
-An account is optional. Alarms, missions and the focus timer work without an account or a network. Guest data stays on the phone. A signed-in user sends wake events, profile data and Pro status to the ReWakey server. Signing out keeps local alarms. TODO: lawyer to confirm the lawful basis and retention wording.
+An account is required to use ReWakey. Alarms, missions and the focus timer need a signed-in account. Guest mode is not available.
 
 ## 3. Alarms are a tool, not a promise
 
-A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up. TODO: keep this warning in final text.
+A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up.
 
-## 4. ReWakey Pro
+## 4. AI-powered missions
+
+ReWakey uses AI-powered missions with camera and motion sensors to confirm you are awake. Camera and motion data is processed on your device for the mission only.
+
+## 5. ReWakey Pro
 
 Monthly: ₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial.
-Yearly: ₹1,299 per year, no free trial. ₹149 × 12 = ₹1,788, so the yearly plan saves ₹489.
-A subscription renews until cancelled in Google Play. TODO: add tax, price-change and store-rule text.
+Yearly: ₹1,299 per year, no free trial.
 
-## 5. Refunds
+## 6. Refunds
 
-The Refund and Cancellation Policy applies. Google Play handles payment and refund rules. TODO: link the policy in the release build.
+The Refund and Cancellation Policy applies. Google Play handles payment and refund rules.
 
-## 6. Promo codes and referrals
+## 7. Promo codes and referrals
 
-Promo codes are 7-day or 30-day codes. They are checked on the server, have limits and may expire. A referral tops up remaining Pro to 7 days from the qualification time; it is not an extra 7 days. Abuse, self-referral and reinstall farming are not allowed. TODO: lawyer to add remedy and termination text.
+Promo codes are 7-day or 30-day codes. Referral rewards apply to both sides and top up remaining Pro to a maximum of 7 days. Abuse, self-referral and reinstall farming are not allowed.
 
-## 7. Acceptable use
+## 8. Advertising
 
-Do not abuse referrals, promo codes, the leaderboard or other users. Do not attempt to bypass Pro checks or server rules. TODO: add suspension and termination text.
-
-## 8. Content and audio
-
-TODO: State who owns the bundled sounds, missions and artwork, and the rules for files the user adds.
+ReWakey shows advertising. You can opt out of personalised advertising in Privacy options (ads).
 
 ## 9. Privacy
 
-See the Privacy Policy. ReDevelops is the data controller. TODO: add the privacy contact and response time.
+See the Privacy Policy. Codeado is the data controller.
 
 ## 10. Changes and contact
 
-TODO: Explain how changes are notified. Contact support.codeado@gmail.com.
+Changes are notified in the app. Contact support.codeado@gmail.com.
