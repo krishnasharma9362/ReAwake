@@ -153,6 +153,10 @@ export interface Settings {
   notifyTone: SoundId;
   /** The guided permission setup is finished. */
   setupDone: boolean;
+  /** User-enabled uninstall protection preference. The OS device-admin step is separate. */
+  uninstallProtectionEnabled?: boolean;
+  /** User-enabled anti-sleep-bypass preference. */
+  antiSleepBypassEnabled?: boolean;
 }
 
 /** Saved XP, daily quest progress and badges. All local. */
