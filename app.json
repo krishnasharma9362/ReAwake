@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.redevelops.rewakey",
-      "versionCode": 21,
+      "versionCode": 22,
       "permissions": [
         "VIBRATE",
         "POST_NOTIFICATIONS",
