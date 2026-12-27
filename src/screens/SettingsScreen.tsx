@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Button, Card, Divider, FadeIn, Label, ScreenHeader } from "../components/ui";
 import { AboutScreen } from "./AboutScreen";
+import { SupportScreen } from "./SupportScreen";
 import { HelpScreen } from "./HelpScreen";
 import { SUPPORT_EMAIL } from "../config";
 import { SoundPicker } from "./SoundPicker";
@@ -19,6 +20,8 @@ import { TermsScreen } from "./TermsScreen";
 import { LegalScreen, type LegalDocId } from "./LegalScreen";
 import { ReferralCard } from "../components/ReferralCard";
 import { APP_VERSION } from "../lib/version";
+import { requestDeviceAdmin, disableDeviceAdmin } from "../lib/deviceAdmin";
+import { showPrivacyOptions } from "../services/consent";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
 import { THEMES, useTheme } from "../theme";
 import { TIMER_THEMES } from "../lib/timerThemes";
@@ -135,6 +138,7 @@ export function SettingsScreen({
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
   const page = stack[stack.length - 1];
 
@@ -288,6 +292,10 @@ export function SettingsScreen({
             <LinkRow icon="🔐" title="Privacy Policy" subtitle="Draft · what is stored" onPress={() => setLegalDoc("privacy")} />
             <Divider />
             <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" onPress={() => setLegalDoc("refunds")} />
+            <Divider />
+            <LinkRow icon="🛠️" title="Support tickets" subtitle="Create and track requests" onPress={() => setSupportOpen(true)} />
+            <Divider />
+            <LinkRow icon="🔒" title="Privacy options (ads)" subtitle="Manage ad consent and personalised ads" onPress={() => void showPrivacyOptions()} />
           </Card>
         </FadeIn>
 
@@ -329,6 +337,38 @@ export function SettingsScreen({
           </Card>
         </FadeIn>
 
+        <FadeIn delay={75}>
+          <Card style={{ gap: 8 }}>
+            <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+              Device protection (optional)
+            </Text>
+            <ToggleLine
+              title="Uninstall protection"
+              subtitle="Ask Android to block uninstall until you turn this off in Settings."
+              value={settings.uninstallProtectionEnabled === true}
+              onChange={async (uninstallProtectionEnabled) => {
+                if (uninstallProtectionEnabled) {
+                  const ok = await requestDeviceAdmin();
+                  if (ok) onSettings({ uninstallProtectionEnabled: true });
+                } else {
+                  await disableDeviceAdmin();
+                  onSettings({ uninstallProtectionEnabled: false });
+                }
+              }}
+            />
+            <ToggleLine
+              title="Anti-sleep bypass"
+              subtitle="Recommend full-screen alarm, loud volume and mission to dismiss."
+              value={settings.antiSleepBypassEnabled !== false}
+              onChange={(antiSleepBypassEnabled) => onSettings({ antiSleepBypassEnabled })}
+            />
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+              These are user-turned-on settings. They cannot stop a powered-off phone, safe mode,
+              force-stop by the owner, or deactivating device admin.
+            </Text>
+          </Card>
+        </FadeIn>
+
         <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 4 }}>
           ReWakey Alarm · v{APP_VERSION}
         </Text>
@@ -339,6 +379,7 @@ export function SettingsScreen({
         <LegalScreen visible={legalDoc === "refunds"} doc="refunds" onClose={() => setLegalDoc(null)} />
         <HelpScreen visible={helpOpen} onClose={() => setHelpOpen(false)} />
         <AboutScreen visible={aboutOpen} onClose={() => setAboutOpen(false)} />
+        <SupportScreen visible={supportOpen} account={account} onClose={() => setSupportOpen(false)} />
       </ScrollView>
     );
   }
@@ -451,6 +492,7 @@ export function SettingsScreen({
       <LegalScreen visible={legalDoc === "refunds"} doc="refunds" onClose={() => setLegalDoc(null)} />
       <HelpScreen visible={helpOpen} onClose={() => setHelpOpen(false)} />
       <AboutScreen visible={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <SupportScreen visible={supportOpen} account={account} onClose={() => setSupportOpen(false)} />
     </ScrollView>
   );
 }
@@ -817,9 +859,14 @@ function AccountDataPage({
           <View style={{ flex: 1 }}>
             <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
               {account ? account.name : "Guest"}
+              {account?.method === "test" || account?.preview ? "  (TEST)" : ""}
             </Text>
             <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
-              {account ? "Google account · real profile" : "No account needed"}
+              {account?.method === "test" || account?.preview
+                ? "Local test account · no server session"
+                : account
+                  ? "Google account · real profile"
+                  : "No account needed"}
             </Text>
           </View>
         </View>
@@ -899,6 +946,11 @@ function AccountDataPage({
           {account
             ? "Alarms and settings stay on this phone. Finished wake-ups also go to your server leaderboard row. There is no cloud backup of the alarm list."
             : "Everything is stored in this app on this phone. There is no cloud backup, so this data is lost if you uninstall the app or clear its storage."}
+        {account?.method === "test" || account?.preview ? (
+          <Text style={{ color: theme.colors.danger, fontSize: 10.5, lineHeight: 15 }}>
+            TEST account: no server session, leaderboard, referral, promo or Pro writes.
+          </Text>
+        ) : null}
         </Text>
       </Card>
 
@@ -915,7 +967,7 @@ function AccountDataPage({
             compact
             onPress={() =>
               confirmAction(
-                "Delete your account?",
+                "Delete account?",
                 "Server profile and data will be removed. Local alarms stay. This cannot be undone.",
                 "Delete account",
                 () => {
