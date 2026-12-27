@@ -118,6 +118,12 @@ export function ReferralCard({
           ? " · Sign in for real referral status."
           : " · The server grants the reward after the first alarm."}
       </Text>
+      {summary?.referredStatus && summary.referredStatus !== "none" ? (
+        <Text style={{ color: theme.colors.textSoft, fontSize: 10 }}>
+          You were referred: {summary.referredStatus}
+          {summary.referredRewardExpiresAt ? ` · Pro until ${new Date(summary.referredRewardExpiresAt).toLocaleDateString()}` : ""}
+        </Text>
+      ) : null}
     </View>
   );
 }
