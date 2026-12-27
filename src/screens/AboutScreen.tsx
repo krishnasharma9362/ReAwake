@@ -50,9 +50,7 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
         >
           <View>
             <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>About ReWakey</Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
-              Why this app exists.
-            </Text>
+            
           </View>
           <Pressable onPress={onClose} hitSlop={12}>
             <Text style={{ color: theme.colors.muted, fontSize: 24, lineHeight: 26 }}>×</Text>
@@ -62,9 +60,7 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }}>
           <Card style={{ gap: 6 }}>
             <Label>Our motive</Label>
-            <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "800", lineHeight: 23 }}>
-              Help people own the first hour of the day.
-            </Text>
+            
             <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
               ReWakey Alarm is built for students and early workers who want to wake up, not
               just switch off a sound. One alarm, one small mission, one honest morning report.
@@ -84,11 +80,8 @@ export function AboutScreen({ visible, onClose }: { visible: boolean; onClose: (
 
           <Card style={{ gap: 8, marginTop: 6 }}>
             <Label>Write a review</Label>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-              Your words help the next person find the app. Send a short review to our inbox and
-              we will read it.
-            </Text>
-            <Button title="Write a review" onPress={review} />
+            
+            <Button title="Write" onPress={review} />
           </Card>
 
           <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 6 }}>
