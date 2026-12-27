@@ -61,9 +61,7 @@ export function HelpScreen({ visible, onClose }: { visible: boolean; onClose: ()
         >
           <View>
             <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "800" }}>Help & FAQ</Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }}>
-              Answers first, then a real person.
-            </Text>
+            
           </View>
           <Pressable onPress={onClose} hitSlop={12}>
             <Text style={{ color: theme.colors.muted, fontSize: 24, lineHeight: 26 }}>×</Text>
@@ -73,20 +71,17 @@ export function HelpScreen({ visible, onClose }: { visible: boolean; onClose: ()
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }}>
           <Card style={{ gap: 8 }}>
             <Label>Talk to us</Label>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 18 }}>
-              Write to {SUPPORT_EMAIL}. Tell us the phone model, the Android version and what
-              happened. We read every message.
-            </Text>
+            
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Button
-                title="Email support"
+                title="Email"
                 compact
                 onPress={() =>
                   mail("ReWakey Alarm · I need help", "Phone model:\nAndroid version:\nWhat happened:\n\n")
                 }
               />
               <Button
-                title="Send feedback"
+                title="Send"
                 variant="soft"
                 compact
                 onPress={() =>
@@ -127,9 +122,7 @@ export function HelpScreen({ visible, onClose }: { visible: boolean; onClose: ()
             );
           })}
 
-          <Text style={{ color: theme.colors.muted, fontSize: 10, textAlign: "center", marginTop: 10 }}>
-            A person answers at {SUPPORT_EMAIL}.
-          </Text>
+          
         </ScrollView>
       </SafeAreaView>
     </Modal>

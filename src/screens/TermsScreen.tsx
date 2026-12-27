@@ -1,61 +1,14 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Button } from "../components/ui";
 import { useTheme } from "../theme";
 
-/**
- * Terms and conditions. Draft text for this build only. Replace it with the
- * version from a lawyer before the app goes to a store.
- */
-export const TERMS: { title: string; body: string }[] = [
-  {
-    title: "1. About this app",
-    body:
-      "ReWakey Alarm is an alarm and focus timer app. It runs on your phone and stores your alarms, timetable and settings on that phone. These terms are a plain draft. They are not legal advice.",
-  },
-  {
-    title: "2. Your account",
-    body:
-      "You sign in to keep your setup in one place. Keep your sign-in safe. One account is for one person. Tell us if someone else uses your account.",
-  },
-  {
-    title: "3. Alarms are a tool, not a promise",
-    body:
-      "An alarm can fail. The phone can be off, in silent mode, out of battery, or the system can block a reminder. Do not use ReWakey Alarm as the only alarm for something you cannot miss, such as a flight or medicine.",
-  },
-  {
-    title: "4. Pro plans",
-    body:
-      "Some missions, focus methods, timer looks, themes and music need Pro. The price and the billing period are shown before you pay. A store purchase follows the store rules for refunds and cancellation.",
-  },
-  {
-    title: "5. Your content",
-    body:
-      "You own the labels, class names and sounds you add. You give us no rights to them. They stay on your phone. Do not add content that is illegal or that belongs to someone else.",
-  },
-  {
-    title: "6. Acceptable use",
-    body:
-      "Do not copy, resell or reverse engineer the app. Do not use it to disturb other people on purpose. Do not try to break it or to reach data that is not yours.",
-  },
-  {
-    title: "7. Music and sounds",
-    body:
-      "The bundled sounds and music are made for ReWakey Alarm and may only be used inside the app. A sound you add from your phone stays your responsibility.",
-  },
-  {
-    title: "8. Privacy",
-    body:
-      "The app keeps your alarms, timetable, wake-up log and account details on your phone. It sends no data to a server in this build. If you later turn on cloud sync, this section will say what is sent.",
-  },
-  {
-    title: "9. Changes",
-    body:
-      "We can change these terms. A new version shows in the app, and you must accept it before you use the app again.",
-  },
-  {
-    title: "10. Contact",
-    body: "Questions about these terms: support.codeado@gmail.com",
-  },
+const TERMS = [
+  { title: "1. Service", body: "ReWakey Alarm is an alarm clock app." },
+  { title: "2. Use", body: "Use at your own risk. Keep your phone charged." },
+  { title: "3. Privacy", body: "Data stays on your phone." },
+  { title: "4. Changes", body: "Terms may change. New version shows in app." },
+  { title: "5. Contact", body: "support.codeado@gmail.com" },
 ];
 
 export function TermsScreen({
@@ -94,9 +47,7 @@ export function TermsScreen({
         </View>
 
         <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, gap: 14 }}>
-          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-            Version 1.0 · December 2026 · draft
-          </Text>
+          
           {TERMS.map((section) => (
             <View key={section.title} style={{ gap: 5 }}>
               <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
