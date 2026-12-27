@@ -1,86 +1,41 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, PanResponder, Pressable, Text, View } from "react-native";
-
+import { Animated, PanResponder, Text, View } from "react-native";
 import { useTheme } from "../theme";
 
-type Target = "pro" | "referral" | "mission" | "insights";
-
-interface Item {
-  id: string;
-  text: string;
-  target: Target;
-  proOnly?: boolean;
-  freeOnly?: boolean;
-  expiresAt?: number;
-}
-
-const ITEMS: Item[] = [
-  { id: "pro-facts", text: "Pro unlocks all sounds, 5 missions and Wake-up Check.", target: "pro", freeOnly: true },
-  { id: "pro-discount", text: "Pro is on sale this week. Tap to see plans.", target: "pro", freeOnly: true },
-  { id: "referral", text: "Invite a friend and earn 7 days of Pro.", target: "referral", freeOnly: true },
-  { id: "promo", text: "Have a promo code? Redeem it for Pro days.", target: "pro", freeOnly: true },
-  { id: "rewarded", text: "Watch one ad to unlock 24 hours of Pro.", target: "pro", freeOnly: true },
-  { id: "mission", text: "New missions added. Try a fresh wake-up challenge.", target: "mission" },
-  { id: "update", text: "ReWakey updated. See what changed.", target: "insights" },
+const MESSAGES = [
+  { id: "pro1", text: "Pro unlocks all sounds and missions", target: "pro" as const },
+  { id: "ref", text: "Invite a friend, earn Pro time", target: "referral" as const },
+  { id: "mission", text: "New missions available today", target: "mission" as const },
 ];
 
-export function TopPopdown({
-  pro,
-  onAction,
-}: {
-  pro: boolean;
-  onAction: (target: Target) => void;
-}) {
+export function TopPopdown({ pro, onAction }: { pro: boolean; onAction: (t: string) => void }) {
   const theme = useTheme();
-  const [visible, setVisible] = useState(false);
-  const [item, setItem] = useState<Item | null>(null);
-  const translateY = useRef(new Animated.Value(-80)).current;
-  const shownRef = useRef(false);
-  const lastIdRef = useRef<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const dismiss = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    Animated.timing(translateY, { toValue: -80, duration: 200, useNativeDriver: true }).start(() => {
-      setVisible(false);
-    });
-  };
+  const [visible, setVisible] = useState(true);
+  const [index, setIndex] = useState(0);
+  const translate = useRef(new Animated.Value(0)).current;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (shownRef.current) return;
-    shownRef.current = true;
-    const now = Date.now();
-    const pool = ITEMS.filter((entry) => {
-      if (entry.expiresAt && entry.expiresAt < now) return false;
-      if (pro && entry.freeOnly) return false;
-      if (!pro && entry.proOnly) return false;
-      return true;
-    });
-    if (pool.length === 0) return;
-    let next = pool[Math.floor(Math.random() * pool.length)];
-    if (pool.length > 1 && next.id === lastIdRef.current) {
-      next = pool.find((entry) => entry.id !== lastIdRef.current) ?? next;
-    }
-    lastIdRef.current = next.id;
-    setItem(next);
-    setVisible(true);
-    Animated.timing(translateY, { toValue: 0, duration: 250, useNativeDriver: true }).start();
-    timerRef.current = setTimeout(dismiss, 3000);
+    const pool = pro ? MESSAGES.filter((m) => m.target !== "pro") : MESSAGES;
+    const pick = Math.floor(Math.random() * pool.length);
+    setIndex(pick);
+    timer.current = setTimeout(() => setVisible(false), 3000);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timer.current) clearTimeout(timer.current);
     };
   }, [pro]);
 
   const panResponder = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 10,
-      onPanResponderRelease: (_, gesture) => {
-        if (Math.abs(gesture.dx) > 30) dismiss();
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 6,
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) > 40) setVisible(false);
       },
     }),
   ).current;
 
-  if (!visible || !item) return null;
+  if (!visible) return null;
+  const msg = (pro ? MESSAGES.filter((m) => m.target !== "pro") : MESSAGES)[index % (pro ? MESSAGES.filter((m) => m.target !== "pro").length : MESSAGES.length)];
 
   return (
     <Animated.View
@@ -91,25 +46,15 @@ export function TopPopdown({
         left: 0,
         right: 0,
         zIndex: 999,
-        transform: [{ translateY }],
+        backgroundColor: theme.colors.surface,
+        padding: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.colors.border,
+        transform: [{ translateY: translate }],
       }}
     >
-      <Pressable
-        onPress={() => {
-          dismiss();
-          onAction(item.target);
-        }}
-        style={{
-          marginHorizontal: 12,
-          marginTop: 8,
-          backgroundColor: theme.colors.surface,
-          borderRadius: 12,
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-          padding: 12,
-        }}
-      >
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{item.text}</Text>
+      <Pressable onPress={() => onAction(msg.target)}>
+        <Text style={{ color: theme.colors.text }}>{msg.text}</Text>
       </Pressable>
     </Animated.View>
   );
