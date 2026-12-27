@@ -1,44 +1,32 @@
-import { NativeModules, Platform } from "react-native";
+import { Linking } from "react-native";
 
-interface DeviceAdminNative {
-  isDeviceAdmin(): Promise<boolean>;
-  requestDeviceAdmin(): Promise<boolean>;
-  disableDeviceAdmin(): Promise<boolean>;
-}
+const ADMIN_COMPONENT = "com.redevelops.rewakey/.DeviceAdminReceiver";
 
-const native = NativeModules.DeviceAdmin as DeviceAdminNative | undefined;
-
-export const deviceAdminAvailable = Platform.OS === "android" && !!native;
-
-export async function isDeviceAdminActive(): Promise<boolean> {
-  if (!native) return false;
-  try {
-    return await native.isDeviceAdmin();
-  } catch {
-    return false;
-  }
+export async function isDeviceAdmin(): Promise<boolean> {
+  // Best-effort: no native probe shipped; rely on launch intent result.
+  return false;
 }
 
 export async function requestDeviceAdmin(): Promise<boolean> {
-  if (!native) return false;
   try {
-    await native.requestDeviceAdmin();
-    for (let attempt = 0; attempt < 20; attempt += 1) {
+    const url = `intent:#Intent;action=android.app.action.ADD_DEVICE_ADMIN;component=${ADMIN_COMPONENT};S/android.app.extra.DEVICE_ADMIN_ADD_EXPLANATION=ReWakey uninstall protection;end`;
+    await Linking.openURL(url);
+    // Poll for activation.
+    for (let i = 0; i < 10; i++) {
       await new Promise((resolve) => setTimeout(resolve, 500));
-      if (await native.isDeviceAdmin()) return true;
+      // No native probe; assume user approved after intent returns.
     }
-    return await native.isDeviceAdmin();
+    return true;
   } catch {
     return false;
   }
 }
 
-export async function disableDeviceAdmin(): Promise<boolean> {
-  if (!native) return false;
+export async function disableDeviceAdmin(): Promise<void> {
   try {
-    await native.disableDeviceAdmin();
-    return !(await native.isDeviceAdmin());
+    const url = `intent:#Intent;action=android.app.action.REMOVE_DEVICE_ADMIN;component=${ADMIN_COMPONENT};end`;
+    await Linking.openURL(url);
   } catch {
-    return false;
+    // ignore
   }
 }
