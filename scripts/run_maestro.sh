@@ -19,6 +19,7 @@ REC=$!
 maestro test .maestro/flows \
   --format junit \
   --output maestro-report/junit.xml \
+  --test-output-dir maestro-report/artifacts \
   2>&1 | tee maestro-report/maestro.log
 STATUS=${PIPESTATUS[0]}
 
@@ -27,11 +28,6 @@ kill "$REC" 2>/dev/null || true
 adb pull /sdcard/maestro-run.mp4 maestro-report/screen-recording.mp4 || true
 adb logcat -d > maestro-report/logcat.txt || true
 adb shell dumpsys activity activities > maestro-report/activities.txt || true
-
-mkdir -p screenshots
-for shot in ./*.png; do
-  [ -e "$shot" ] && mv "$shot" screenshots/ || true
-done
 
 node scripts/maestro_summary.mjs maestro-report/junit.xml || true
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then

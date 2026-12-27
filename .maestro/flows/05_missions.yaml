@@ -25,8 +25,10 @@ appId: com.redevelops.rewakey
     visible: "New alarm"
     timeout: 20000
 - tapOn: "Must finish it to stop the alarm."
-- extendedWaitUntil:
-    visible: "See all .*missions.*"
+- scrollUntilVisible:
+    element:
+      text: "See all .*missions.*"
+    direction: DOWN
     timeout: 15000
 - takeScreenshot: 05-alarm-missions
 - tapOn: "Cancel"
