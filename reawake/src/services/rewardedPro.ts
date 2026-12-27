@@ -13,7 +13,7 @@ export interface RewardedProResult {
 
 export async function claimRewardedProDay(
   currentSettings: Settings,
-  onEntitlement: (settings: Settings) => void,
+  onEntitlement: (settings: Partial<Settings>) => void,
 ): Promise<RewardedProResult> {
   const integrity = await verifyIntegrity("rewarded_pro");
   if (!integrity.ok) {
