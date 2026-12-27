@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -1304,12 +1304,46 @@ function timerRemaining(timer: TimerState): number {
     : (timer.pausedLeft ?? 0);
 }
 
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Log the full stack so logcat captures it on a crash.
+    console.error("ReWakey render crash:", error, info.componentStack);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, padding: 24, justifyContent: "center", backgroundColor: "#170F22" }}>
+          <Text style={{ color: "#F5EFE6", fontSize: 18, fontWeight: "700", marginBottom: 12 }}>
+            ReWakey hit an error
+          </Text>
+          <Text style={{ color: "#F5EFE6", fontSize: 13 }} selectable>
+            {String(this.state.error?.stack ?? this.state.error?.message)}
+          </Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <StoreProvider>
-        <Shell />
-      </StoreProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <StoreProvider>
+          <Shell />
+        </StoreProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
