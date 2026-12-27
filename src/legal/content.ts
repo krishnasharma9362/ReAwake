@@ -16,76 +16,76 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
   "terms": {
     "id": "terms",
     "title": "Terms & Conditions",
-    "version": "0.2-draft",
-    "updated": "2026-12-26",
+    "version": "1.0",
+    "updated": "2026-12-27",
     "sections": [
       {
         "title": "1. About ReWakey",
-        "body": "ReWakey is operated by ReDevelops, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. TODO: add the effective date and any registered address or registration number."
+        "body": "ReWakey is operated by Codeado, Indore, Madhya Pradesh, India. Contact: support.codeado@gmail.com. Support tickets are answered within 72 hours."
       },
       {
-        "title": "2. Account and guest use",
-        "body": "An account is optional. Alarms, missions and the focus timer work without an account or a network. Guest data stays on the phone. A signed-in user sends wake events, profile data and Pro status to the ReWakey server. Signing out keeps local alarms. TODO: lawyer to confirm the lawful basis and retention wording."
+        "title": "2. Account required",
+        "body": "An account is required to use ReWakey. Alarms, missions and the focus timer need a signed-in account. Guest mode is not available."
       },
       {
         "title": "3. Alarms are a tool, not a promise",
-        "body": "A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up. TODO: keep this warning in final text."
+        "body": "A phone, Android, battery settings or a missing permission can delay or stop an alarm. ReWakey does not promise a guaranteed wake-up."
       },
       {
-        "title": "4. ReWakey Pro",
-        "body": "Monthly: ₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial.\nYearly: ₹1,299 per year, no free trial. ₹149 × 12 = ₹1,788, so the yearly plan saves ₹489.\nA subscription renews until cancelled in Google Play. TODO: add tax, price-change and store-rule text."
+        "title": "4. AI-powered missions",
+        "body": "ReWakey uses AI-powered missions with camera and motion sensors to confirm you are awake. Camera and motion data is processed on your device for the mission only."
       },
       {
-        "title": "5. Refunds",
-        "body": "The Refund and Cancellation Policy applies. Google Play handles payment and refund rules. TODO: link the policy in the release build."
+        "title": "5. ReWakey Pro",
+        "body": "Monthly: ₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial.\\nYearly: ₹1,299 per year, no free trial."
       },
       {
-        "title": "6. Promo codes and referrals",
-        "body": "Promo codes are 7-day or 30-day codes. They are checked on the server, have limits and may expire. A referral tops up remaining Pro to 7 days from the qualification time; it is not an extra 7 days. Abuse, self-referral and reinstall farming are not allowed. TODO: lawyer to add remedy and termination text."
+        "title": "6. Refunds",
+        "body": "The Refund and Cancellation Policy applies. Google Play handles payment and refund rules."
       },
       {
-        "title": "7. Acceptable use",
-        "body": "Do not abuse referrals, promo codes, the leaderboard or other users. Do not attempt to bypass Pro checks or server rules. TODO: add suspension and termination text."
+        "title": "7. Promo codes and referrals",
+        "body": "Promo codes are 7-day or 30-day codes. Referral rewards apply to both sides and top up remaining Pro to a maximum of 7 days. Abuse, self-referral and reinstall farming are not allowed."
       },
       {
-        "title": "8. Content and audio",
-        "body": "TODO: State who owns the bundled sounds, missions and artwork, and the rules for files the user adds."
+        "title": "8. Advertising",
+        "body": "ReWakey shows advertising. You can opt out of personalised advertising in Privacy options (ads)."
       },
       {
         "title": "9. Privacy",
-        "body": "See the Privacy Policy. ReDevelops is the data controller. TODO: add the privacy contact and response time."
+        "body": "See the Privacy Policy. Codeado is the data controller."
       },
       {
         "title": "10. Changes and contact",
-        "body": "TODO: Explain how changes are notified. Contact support.codeado@gmail.com."
+        "body": "Changes are notified in the app. Contact support.codeado@gmail.com."
       }
     ]
   },
   "privacy": {
     "id": "privacy",
     "title": "Privacy Policy",
-    "version": "0.2-draft",
-    "updated": "2026-12-26",
+    "version": "1.0",
+    "updated": "2026-12-27",
     "sections": [
       {
         "title": "1. Who controls your data",
-        "body": "ReDevelops, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. TODO: add a response time and any registration details."
+        "body": "Codeado, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. Support tickets are answered within 72 hours."
       },
       {
         "title": "2. Data kept on your phone",
-        "body": "Alarms, wake log, focus log, timetable, settings, custom sounds and the cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list. TODO: list the exact local storage keys for the final policy."
+        "body": "Alarms, wake log, focus log, timetable, settings, custom sounds and cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list."
       },
       {
         "title": "3. Data sent to a server",
-        "body": "If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records. Guest use sends nothing. The Supabase URL is https://tmwnmlrisaqylkszfgrd.supabase.co. TODO: lawyer to confirm the processor list, region and retention periods."
+        "body": "If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records."
       },
       {
-        "title": "4. Leaderboard and referrals",
-        "body": "Signed-in wake events are submitted to the ReWakey leaderboard. Other users may see your display name, avatar and score. Referral status is shown to you. The server, not the app, grants referral and promo rewards. TODO: add the visibility and opt-out rules."
+        "title": "4. AI-powered missions",
+        "body": "ReWakey uses AI-powered missions with camera and motion sensors. Camera and motion data is processed on your device for the mission only."
       },
       {
-        "title": "5. Permissions",
-        "body": "Notifications, exact alarms, full-screen intent, microphone, activity recognition, sensors and battery access are used only for the features that need them. TODO: add a plain-language list for the release."
+        "title": "5. Advertising",
+        "body": "ReWakey shows advertising and tracking with opt-out. You can manage ad consent and personalised ads in Privacy options (ads)."
       },
       {
         "title": "6. Payments",
@@ -93,11 +93,11 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
       },
       {
         "title": "7. Retention and deletion",
-        "body": "You can delete local data in Settings. A signed-in user can request account deletion in Settings. The delete-account function removes the server profile, wake events, leaderboard row, entitlement and referral records. TODO: add the server backup retention period and legal exceptions."
+        "body": "You can delete local data in Settings. A signed-in user can request account deletion in Settings."
       },
       {
         "title": "8. Children and your rights",
-        "body": "TODO: State the minimum age and the rights available in each region."
+        "body": "Minimum age is 13. Contact support.codeado@gmail.com for rights requests."
       },
       {
         "title": "9. Contact",
@@ -108,28 +108,28 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
   "refunds": {
     "id": "refunds",
     "title": "Refund & Cancellation Policy",
-    "version": "0.2-draft",
-    "updated": "2026-12-26",
+    "version": "1.0",
+    "updated": "2026-12-27",
     "sections": [
       {
         "title": "1. Store purchases",
-        "body": "Google Play processes ReWakey Pro payments. Google Play's refund and cancellation rules apply. ReDevelops does not receive card details. Contact: support.codeado@gmail.com."
+        "body": "Google Play processes ReWakey Pro payments. Google Play's refund and cancellation rules apply. Codeado does not receive card details. Contact: support.codeado@gmail.com."
       },
       {
         "title": "2. Monthly plan",
-        "body": "₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial. Cancel in Google Play. Access normally continues until the end of the paid period. TODO: lawyer to confirm the exact access end and trial-cancel wording."
+        "body": "₹149 per month, with a 2-day free trial. Google Play charges ₹149 after the trial. Cancel in Google Play."
       },
       {
         "title": "3. Yearly plan",
-        "body": "₹1,299 per year, no free trial. ₹149 × 12 = ₹1,788, so the yearly plan saves ₹489. Cancel in Google Play. TODO: lawyer to confirm renewal and access-end wording."
+        "body": "₹1,299 per year, no free trial."
       },
       {
         "title": "4. Refund requests",
-        "body": "Use the Google Play refund path first. If Google Play cannot help, write to support.codeado@gmail.com with the order id and the reason. Do not promise a refund outside the store rules. TODO: add the response time."
+        "body": "Use the Google Play refund path first. If Google Play cannot help, write to support.codeado@gmail.com with the order id and the reason. Support tickets are answered within 72 hours."
       },
       {
         "title": "5. Failed or reversed payments",
-        "body": "If a payment fails, is reversed or is charged back, Pro may stop when the server entitlement expires. TODO: add the exact process and appeal path."
+        "body": "If a payment fails, is reversed or is charged back, Pro may stop when the server entitlement expires."
       },
       {
         "title": "6. Contact",
