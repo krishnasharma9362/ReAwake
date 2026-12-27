@@ -60,6 +60,7 @@ import { isMissionId } from "./src/missions/catalog";
 import { effectiveTheme, isPro } from "./src/lib/premium";
 import { withEntitlement } from "./src/lib/entitlements";
 import { SUPABASE_CONFIGURED } from "./src/config";
+import mobileAds from "react-native-google-mobile-ads";
 import { requestConsent } from "./src/services/consent";
 import { startSupabaseAutoRefresh } from "./src/lib/supabase";
 import { authService, completeOAuthCallback } from "./src/services/auth";
@@ -175,9 +176,26 @@ function Shell() {
   const [sleepOn, setSleepOn] = useState(false);
   const [sleepEndsAt, setSleepEndsAt] = useState<number | null>(null);
 
-  // Google UMP consent for EEA/UK. Runs once on app open.
+  // Start the Google Mobile Ads SDK, then ask for UMP consent. Running consent
+  // before the SDK is ready can throw on some Android builds.
   useEffect(() => {
-    void requestConsent().catch(() => undefined);
+    let live = true;
+    void (async () => {
+      try {
+        await mobileAds().initialize();
+      } catch {
+        // Continue; consent can still run without a successful init.
+      }
+      if (!live) return;
+      try {
+        await requestConsent();
+      } catch {
+        // Consent is optional and must never crash the app.
+      }
+    })();
+    return () => {
+      live = false;
+    };
   }, []);
   /** Last surprise mission, so two rings in a row differ. */
   const lastSurprise = useRef<MissionId | undefined>(undefined);
