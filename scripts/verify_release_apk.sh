@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Fail the build when the release APK cannot start without Metro.
+#
+# A release APK must carry the Hermes JS bundle at assets/index.android.bundle.
+# A debug APK does not, and it shows the red screen
+# "Unable to load script. Make sure you're running Metro...".
+#
+# Usage: scripts/verify_release_apk.sh <apk> <expected versionName> <expected versionCode>
+set -euo pipefail
+
+APK="${1:?usage: verify_release_apk.sh <apk> <versionName> <versionCode>}"
+EXPECTED_VERSION="${2:?missing expected versionName}"
+EXPECTED_CODE="${3:?missing expected versionCode}"
+
+BUNDLE="assets/index.android.bundle"
+MIN_BYTES=1000000 # 1 MB: the ReWakey bundle is about 2.7 MB.
+
+if [ ! -f "$APK" ]; then
+  echo "FAIL: APK not found: $APK"
+  exit 1
+fi
+
+LISTING="$(unzip -l "$APK")"
+BUNDLE_LINE="$(printf '%s\n' "$LISTING" | awk -v f="$BUNDLE" '$4 == f')"
+if [ -z "$BUNDLE_LINE" ]; then
+  echo "FAIL: $APK has no $BUNDLE. This APK needs Metro and is not a release build."
+  exit 1
+fi
+
+BUNDLE_BYTES="$(printf '%s\n' "$BUNDLE_LINE" | awk '{print $1}')"
+if [ "$BUNDLE_BYTES" -lt "$MIN_BYTES" ]; then
+  echo "FAIL: $BUNDLE is only $BUNDLE_BYTES bytes (expected at least $MIN_BYTES)."
+  exit 1
+fi
+
+# Hermes bytecode starts with c61fbc03c103191f. Plain JS would start with text.
+MAGIC="$(unzip -p "$APK" "$BUNDLE" | head -c 8 | xxd -p)"
+if [ "$MAGIC" != "c61fbc03c103191f" ]; then
+  echo "FAIL: $BUNDLE is not Hermes bytecode (first bytes: $MAGIC)."
+  exit 1
+fi
+
+# The APK must report the same version as app.json, and it must not be debuggable.
+AAPT2="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name aapt2 | sort | tail -1)"
+if [ -z "$AAPT2" ]; then
+  echo "FAIL: aapt2 not found under ANDROID_HOME."
+  exit 1
+fi
+BADGING="$("$AAPT2" dump badging "$APK")"
+case "$BADGING" in
+  *"versionCode='$EXPECTED_CODE'"*) ;;
+  *)
+    echo "FAIL: APK versionCode does not match app.json ($EXPECTED_CODE)."
+    printf '%s\n' "$BADGING" | head -2
+    exit 1
+    ;;
+esac
+case "$BADGING" in
+  *"versionName='$EXPECTED_VERSION'"*) ;;
+  *)
+    echo "FAIL: APK versionName does not match app.json ($EXPECTED_VERSION)."
+    printf '%s\n' "$BADGING" | head -2
+    exit 1
+    ;;
+esac
+if printf '%s\n' "$BADGING" | grep -q '^application-debuggable'; then
+  echo "FAIL: APK is debuggable. Publish a release build, not a debug build."
+  exit 1
+fi
+
+echo "OK: $APK is self-contained."
+echo "  file: $APK"
+echo "  $BUNDLE: $BUNDLE_BYTES bytes, Hermes bytecode"
+echo "  versionName: $EXPECTED_VERSION, versionCode: $EXPECTED_CODE, not debuggable"
