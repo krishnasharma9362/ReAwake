@@ -74,6 +74,11 @@ appId: com.redevelops.rewakey
     timeout: 15000
 - takeScreenshot: 07-settings-appearance
 - back
+- scrollUntilVisible:
+    element:
+      text: "Help & About"
+    direction: DOWN
+    timeout: 15000
 - tapOn: "Help & About"
 - extendedWaitUntil:
     visible: "Support:.*"

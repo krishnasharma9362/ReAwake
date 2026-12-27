@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Divider } from "../components/ui";
 import { previewSound, stopSound } from "../lib/sound";
 import {
@@ -245,7 +238,7 @@ export function SoundPicker({
 
   return (
     <Modal animationType="slide" visible={visible} presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={["top", "bottom"]}>
         <View
           style={{
             flexDirection: "row",

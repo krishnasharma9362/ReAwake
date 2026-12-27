@@ -11,13 +11,13 @@ appId: com.redevelops.rewakey
     timeout: 20000
 - takeScreenshot: 06-sounds-settings
 - tapOn: "Dawn"
-- takeScreenshot: 06-after-tap
 - extendedWaitUntil:
-    visible: "Close"
+    visible: "Siren"
     timeout: 20000
 - takeScreenshot: 06-sound-picker
-- assertVisible: "Alarm sound"
-- tapOn: "Close"
+- assertVisible: "All 95"
+# The header sits under the status bar, so close the picker with the back key.
+- back
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 15000
