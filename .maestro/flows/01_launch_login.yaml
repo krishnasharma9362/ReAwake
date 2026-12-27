@@ -4,7 +4,7 @@ appId: com.redevelops.rewakey
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Email"
+    visible: "REWAKEY"
     timeout: 40000
 - takeScreenshot: screenshots/01-login
 - tapOn:

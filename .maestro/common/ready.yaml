@@ -1,10 +1,14 @@
 appId: com.redevelops.rewakey
 ---
-# Each flow calls this after launchApp. It signs in, skips onboarding and
-# setup only when that screen is showing, so every flow can run alone.
+# Each flow calls this after launchApp. It waits for the first screen to be
+# ready, then signs in or skips setup only when that screen is showing, so
+# every flow can run alone.
+- extendedWaitUntil:
+    visible: "REWAKEY|Morning Launch|Step 1 of 5.*|ALARM SETUP"
+    timeout: 45000
 - runFlow:
     when:
-      visible: "Email"
+      visible: "REWAKEY"
     file: login.yaml
 - runFlow:
     when:

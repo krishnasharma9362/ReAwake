@@ -5,27 +5,32 @@ appId: com.redevelops.rewakey
 - runFlow: ../common/ready.yaml
 - assertVisible: "Morning Launch"
 - takeScreenshot: screenshots/02-home
-- tapOn: "Sleep"
+- tapOn:
+    id: "tab-sleep"
 - extendedWaitUntil:
     visible: "Soundscapes"
     timeout: 15000
 - takeScreenshot: screenshots/02-sleep
-- tapOn: "Focus"
+- tapOn:
+    id: "tab-timer"
 - extendedWaitUntil:
     visible: "Focus method"
     timeout: 15000
 - takeScreenshot: screenshots/02-focus
-- tapOn: "School"
+- tapOn:
+    id: "tab-school"
 - extendedWaitUntil:
     visible: "Timetable"
     timeout: 15000
 - takeScreenshot: screenshots/02-school
-- tapOn: "Report"
+- tapOn:
+    id: "tab-insights"
 - extendedWaitUntil:
     visible: "Morning report"
     timeout: 15000
 - takeScreenshot: screenshots/02-report
-- tapOn: "Home"
+- tapOn:
+    id: "tab-alarms"
 - extendedWaitUntil:
     visible: "Your alarms"
     timeout: 15000

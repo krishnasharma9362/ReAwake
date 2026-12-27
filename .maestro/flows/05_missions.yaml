@@ -15,7 +15,8 @@ appId: com.redevelops.rewakey
 - takeScreenshot: screenshots/05-missions-settings
 - tapOn:
     id: "settings-back"
-- tapOn: "Home"
+- tapOn:
+    id: "tab-alarms"
 - extendedWaitUntil:
     visible: "Your alarms"
     timeout: 15000

@@ -25,6 +25,11 @@ appId: com.redevelops.rewakey
 - inputText: "Maestro two"
 - hideKeyboard
 - tapOn: "Save changes"
+- runFlow:
+    when:
+      visible: "Another alarm already rings.*"
+    commands:
+      - tapOn: "Save changes"
 - extendedWaitUntil:
     visible: "Morning Launch"
     timeout: 15000

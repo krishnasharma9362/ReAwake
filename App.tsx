@@ -1126,6 +1126,7 @@ function Shell() {
                   <Pressable
                     key={item.id}
                     onPress={() => setTab(item.id)}
+                    testID={`tab-${item.id}`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
                     style={{ flex: 1, alignItems: "center" }}
