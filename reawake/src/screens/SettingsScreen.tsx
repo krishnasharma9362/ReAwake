@@ -53,6 +53,7 @@ import type {
   SoundId,
   ThemeId,
 } from "../types";
+import { showPrivacyOptions } from "../services/consent";
 
 type Page =
   | "main"
@@ -293,6 +294,8 @@ export function SettingsScreen({
             <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" onPress={() => setLegalDoc("refunds")} />
             <Divider />
             <LinkRow icon="🛠️" title="Support tickets" subtitle="Create and track requests" onPress={() => setSupportOpen(true)} />
+            <Divider />
+            <LinkRow icon="🔒" title="Privacy options (ads)" subtitle="Manage ad consent and personalised ads" onPress={() => void showPrivacyOptions()} />
           </Card>
         </FadeIn>
 
