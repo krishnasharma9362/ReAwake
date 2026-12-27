@@ -6,38 +6,50 @@ updated: 2026-12-27
 
 # Privacy Policy
 
-## 1. Who controls your data
+## 1. Data we collect.
 
-Codeado, Indore, Madhya Pradesh, India. Privacy contact: support.codeado@gmail.com. Support tickets are answered within 72 hours.
+(a) Account data if you sign in with Google: name, email, profile photo, Google account identifier (via Supabase Auth). (b) App activity: alarms/settings stored on device; if signed in, wake events, mission results, snooze counts, leaderboard score, referral/promo status, entitlement status synced to our Supabase database. (c) Purchase data: Google Play order/product/entitlement status and a hashed purchase token for verification; we never receive card/UPI details. (d) Device/technical data needed for security and diagnostics: app version, Android version, permission states, crash logs if enabled. (e) Support emails you send us.
 
-## 2. Data kept on your phone
+## 2. Why we use it.
 
-Alarms, wake log, focus log, timetable, settings, custom sounds and cached Pro status stay in the app on your phone. There is no cloud backup of the alarm list.
+To provide alarms and features, operate accounts/leaderboard/referrals/promos, verify Pro entitlement, prevent fraud/cheating, provide support, comply with law, and improve reliability. Legal bases/consent: your consent at sign-in/purchase, performance of our contract with you, legitimate interests in security/fraud prevention, and legal obligations. Under India's DPDP Act 2023 we process personal data for the purposes stated here with your consent where required.
 
-## 3. Data sent to a server
+## 3. AI, camera and sensor data.
 
-If you sign in with Google, ReWakey uses Supabase Auth. The server stores your user id, display name, avatar URL, email, referral code, referred-by code, wake events, leaderboard score, Pro entitlement and purchase/promo records.
+AI missions may access camera, microphone, motion/activity sensors and process images/video frames, audio, movement and derived results on-device and/or via our AI/service providers to detect mission completion, prevent cheating, and improve accuracy/safety. We collect only what the feature needs, explain it at permission time, and retain derived records (counts/scores/timestamps, and thumbnails/clips only where expressly stated) for verification, fraud prevention, support and improvement. Do not capture other people without permission.
 
-## 4. AI-powered missions
+## 3A. Advertising and tracking.
 
-ReWakey uses AI-powered missions with camera and motion sensors. Camera and motion data is processed on your device for the mission only.
+With your consent where required, we may use contact details (email/phone if provided), account, device identifiers, usage/tracking, feature interaction, subscription and campaign data for advertising, offers, promotions, personalised recommendations, analytics and measurement, including through advertising/analytics partners. You can opt out of marketing and, where offered, personalised ads in app settings, email unsubscribe links, or by contacting support; opting out does not stop service/transactional messages. We do not sell personal data for money; sharing for advertising/analytics is described here and in Play Data Safety disclosures. Email/phone OTP is not currently offered ("coming soon"); if launched, this policy will be updated before collection.
 
-## 5. Advertising
+## 4. Sharing.
 
-ReWakey shows advertising and tracking with opt-out. You can manage ad consent and personalised ads in Privacy options (ads).
+Service providers only as needed: Supabase (auth/database hosting), Google (sign-in, Play Billing, Play services), and hosting/support tools. They process data under their terms/security commitments. We may disclose data if required by law or to protect rights/safety.
 
-## 6. Payments
+## 5. Storage and security.
 
-Google Play handles payment data. ReWakey does not receive card details. Pro status is read from the server and cached until its expiry for offline use.
+Data is stored with access controls and row-level security so users can access only their own records; secrets are kept server-side. No system is perfectly secure; use a strong Google account password and 2-step verification.
 
-## 7. Retention and deletion
+## 6. Retention.
 
-You can delete local data in Settings. A signed-in user can request account deletion in Settings.
+Account and synced data are kept while your account exists. On account deletion we delete or anonymise personal data within 30 days, except records we must keep for tax, payment, fraud-prevention or legal reasons. Local-only guest data stays on your device until you clear app data/uninstall.
 
-## 8. Children and your rights
+## 7. Your rights.
 
-Minimum age is 13. Contact support.codeado@gmail.com for rights requests.
+You may access, correct, export and delete your personal data, withdraw consent, and raise grievances at support.codeado@gmail.com. In-app account deletion is provided; you may also email us. We respond within 30 days. You may complain to the Data Protection Board of India / relevant authority if unresolved.
 
-## 9. Contact
+## 8. Children.
 
-support.codeado@gmail.com
+The App is not directed at children under 13. If we learn we collected a child's data without required consent, we will delete it.
+
+## 9. Permissions.
+
+Exact alarms, notifications, full-screen intent, battery-optimisation exemption, foreground service and similar permissions are used only to ring alarms reliably. Camera/microphone/activity permissions for AI missions are used for mission detection, verification, safety and improvement as described above, only with your permission; you can revoke them in Android settings.
+
+## 10. International transfer.
+
+Our providers may process data outside India with appropriate safeguards; by using the App you consent to such transfer as permitted by law.
+
+## 11. Changes.
+
+We will update this policy when practices change and notify material changes in-app. Continued use after notice means acceptance where consent is not separately required.
