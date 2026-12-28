@@ -503,6 +503,7 @@ export function SettingsScreen({
       {page === "reliability" ? (
         <ReliabilityPage
           engine={engine}
+          notice={notice}
           tick={resumeTick}
           onRefresh={onRefreshEngine}
           onOpen={onOpenEngineSettings}
@@ -1398,6 +1399,7 @@ function BehaviourPage({
 /** Permission cards with real states and app-specific actions. */
 function ReliabilityPage({
   engine,
+  notice,
   tick,
   onRefresh,
   onOpen,
@@ -1406,6 +1408,7 @@ function ReliabilityPage({
   onReminders,
 }: {
   engine?: EngineStatus | null;
+  notice?: string | null;
   tick: number;
   onRefresh?: () => void;
   /** Kept so a caller can still pass the engine settings opener. */
@@ -1500,6 +1503,14 @@ function ReliabilityPage({
           <Text style={{ color: theme.colors.danger, fontSize: 10.5, lineHeight: 15 }}>
             Android 14+ blocks the full-screen alarm until this is allowed.
           </Text>
+        ) : null}
+        {notice ? (
+          <View style={{ gap: 2 }}>
+            <Text style={{ color: theme.colors.muted, fontSize: 9.5, letterSpacing: 1.2, fontWeight: "800" }}>
+              RESULT
+            </Text>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>{notice}</Text>
+          </View>
         ) : null}
         <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
           <Button

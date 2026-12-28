@@ -38,7 +38,7 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 07-settings-reliability
 - scrollUntilVisible:
     element:
-      text: "Result"
+      text: "Phone brand setting"
     direction: DOWN
     timeout: 15000
 - takeScreenshot: 07-settings-reliability-actions
