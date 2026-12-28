@@ -22,6 +22,11 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 11-legal-terms
 - tapOn:
     id: "legal-close"
+- scrollUntilVisible:
+    element:
+      id: "settings-privacy"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "settings-privacy"
 - extendedWaitUntil:
@@ -31,6 +36,11 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 11-legal-privacy
 - tapOn:
     id: "legal-close"
+- scrollUntilVisible:
+    element:
+      id: "settings-refunds"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "settings-refunds"
 - extendedWaitUntil:

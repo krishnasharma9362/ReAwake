@@ -8,7 +8,7 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "tab-explore"
 - extendedWaitUntil:
-    visible: "Missions and focus tools."
+    visible: "Missions, focus and sleep."
     timeout: 15000
 - takeScreenshot: 02-explore
 - tapOn:
