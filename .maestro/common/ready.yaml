@@ -1,16 +1,15 @@
 appId: com.redevelops.rewakey
 ---
-# Each flow calls this after launchApp. It waits for the first screen to be
-# ready, then signs in or skips setup only when that screen is showing, so
-# every flow can run alone.
-# A system "isn't responding" dialog can sit on top of the app.
+# Each flow calls this after launchApp. It waits for the first screen, then
+# signs in or finishes setup only when that screen is showing, so every flow
+# can run alone.
 - runFlow:
     when:
       visible: "Wait"
     commands:
       - tapOn: "Wait"
 - extendedWaitUntil:
-    visible: "REWAKEY|Morning Launch|Step 1 of 5.*|ALARM SETUP"
+    visible: "REWAKEY|Four quick checks|Your first alarm|Morning Launch"
     timeout: 45000
 - runFlow:
     when:
@@ -18,16 +17,15 @@ appId: com.redevelops.rewakey
     file: login.yaml
 - runFlow:
     when:
-      visible: "Step 1 of 5.*"
-    file: onboarding.yaml
+      visible: "Four quick checks"
+    file: setup.yaml
 - runFlow:
     when:
-      visible: "ALARM SETUP"
-    file: setup.yaml
+      visible: "Your first alarm"
+    file: onboarding.yaml
 - extendedWaitUntil:
     visible: "Morning Launch"
     timeout: 45000
-# The pop-down promo banner can cover the top bar for a few seconds.
 - extendedWaitUntil:
     notVisible: ".*on sale.*"
     timeout: 15000

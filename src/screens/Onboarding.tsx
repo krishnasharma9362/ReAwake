@@ -1,32 +1,29 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TimeWheel } from "../components/Wheel";
-import { MissionPreview } from "../components/MissionPreview";
-import { MISSIONS, missionLimit, type MissionInfo } from "../missions/catalog";
-import { previewSound } from "../lib/sound";
-import { SOUND_CATEGORIES, soundsByCategory, soundLocked, soundName } from "../lib/sounds";
+import { MISSIONS } from "../missions/catalog";
+import { soundName } from "../lib/sounds";
 import { repeatLabel } from "../lib/time";
 import { useTheme } from "../theme";
-import type { Alarm, MissionId, SoundId } from "../types";
+import type { Alarm, MissionId } from "../types";
 
-const STEPS = ["Time", "Repeat", "Mission", "Music", "Set"] as const;
-
-const REPEAT_PRESETS: { label: string; days: number[] }[] = [
-  { label: "Once", days: [] },
+const REPEATS: { label: string; days: number[] }[] = [
   { label: "Weekdays", days: [1, 2, 3, 4, 5] },
   { label: "Every day", days: [0, 1, 2, 3, 4, 5, 6] },
+  { label: "Once", days: [] },
 ];
 
+const FIRST_MISSIONS: MissionId[] = ["math", "shake", "typing"];
+
 /**
- * First-run walkthrough. It asks one thing at a time, so the first alarm takes
- * a few taps instead of a long form.
+ * The first alarm takes two taps after the permissions. Time, then Set.
+ * Everything else uses a good default and can be changed later in the editor.
  */
 export function Onboarding({
   pro,
   onDone,
   onSkip,
-  onUpgrade,
 }: {
   pro: boolean;
   onDone: (alarm: Alarm) => void;
@@ -39,84 +36,77 @@ export function Onboarding({
   const [minute, setMinute] = useState(0);
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [mission, setMission] = useState<MissionId>("math");
-  const [sound, setSound] = useState<SoundId>("forestRain");
-  const [category, setCategory] = useState(SOUND_CATEGORIES[3]);
   const [label, setLabel] = useState("");
-  const [missionInfo, setMissionInfo] = useState<MissionInfo | null>(null);
 
-  const limit = missionLimit(pro);
-  const tracks = soundsByCategory(category).filter((item) => item.id !== "rain");
-
-  const pick = (id: SoundId) => {
-    if (soundLocked(id, pro)) {
-      onUpgrade();
-      return;
-    }
-    setSound(id);
-    previewSound(id);
-  };
+  const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 
   const finish = () => {
     onDone({
       id: `alarm-${Date.now().toString(36)}`,
       hour,
       minute,
-      label: label.trim() || "My alarm",
+      label: label.trim() || "Morning",
       days,
       enabled: true,
-      sound,
+      sound: "dawn",
       missions: [mission],
       difficulty: 2,
       snoozeMin: 5,
       snoozeLimit: 2,
       ramp: true,
       loud: false,
-      wakeCheck: true,
+      // Wake-up Check needs Pro, so a new free alarm never starts with it.
+      wakeCheck: pro,
       checkDelay: 3,
       wakeQuote: "q1",
     });
   };
 
-  const next = () => (step < STEPS.length - 1 ? setStep(step + 1) : finish());
-
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom", "left", "right"]}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 10, gap: 10 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            
-            <Pressable onPress={onSkip} hitSlop={10}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 10 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Image
+              source={require("../../assets/brand-mark-black.png")}
+              style={{ width: 28, height: 28, borderRadius: 8 }}
+            />
+            <Text style={{ flex: 1, color: theme.colors.text, fontSize: 15, fontWeight: "900" }}>
+              Your first alarm
+            </Text>
+            <Pressable onPress={onSkip} hitSlop={10} accessibilityLabel="Skip">
               <Text style={{ color: theme.colors.muted, fontSize: 12 }}>Skip</Text>
             </Pressable>
           </View>
           <View style={{ flexDirection: "row", gap: 6 }}>
-            {STEPS.map((name, index) => (
+            {[0, 1].map((index) => (
               <View
-                key={name}
+                key={index}
                 style={{
                   flex: 1,
-                  height: 3,
+                  height: 4,
                   borderRadius: 999,
                   backgroundColor: index <= step ? theme.colors.accent : theme.colors.surfaceAlt,
                 }}
               />
             ))}
           </View>
-          <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 2 }}>
-            Step {step + 1} of {STEPS.length} · {STEPS[step]}
+          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+            Step {step + 1} of 2 · {step === 0 ? "Time" : "Ready"}
           </Text>
         </View>
 
         <ScrollView
-          contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 30 }}
+          contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {step === 0 ? (
-            <View style={{ alignItems: "center", gap: 10 }}>
-              
-              
-              <View style={{ marginTop: 6 }}>
+            <View style={{ gap: 14 }}>
+              <Text style={{ color: theme.colors.muted, fontSize: 12.5, lineHeight: 18 }}>
+                Pick a time. Weekdays is already on.
+              </Text>
+              <View style={{ alignItems: "center" }}>
                 <TimeWheel
                   hour={hour}
                   minute={minute}
@@ -126,164 +116,105 @@ export function Onboarding({
                   }}
                 />
               </View>
-            </View>
-          ) : null}
-
-          {step === 1 ? (
-            <View style={{ gap: 10 }}>
-              <Text style={heading(theme)}>How often?</Text>
-              
-              {REPEAT_PRESETS.map((item) => {
-                const selected = item.days.join() === days.join();
-                return (
-                  <Pressable
-                    key={item.label}
-                    onPress={() => setDays(item.days)}
-                    style={optionStyle(theme, selected)}
-                  >
-                    <Text style={optionText(theme, selected)}>{item.label}</Text>
-                    <Text style={{ color: selected ? theme.colors.accentText : theme.colors.muted, fontSize: 12 }}>
-                      {selected ? "✓" : ""}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
-
-          {step === 2 ? (
-            <View style={{ gap: 10 }}>
-              
-              
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                {MISSIONS.map((item) => {
-                  const selected = mission === item.id;
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {REPEATS.map((item) => {
+                  const selected = item.days.join() === days.join();
                   return (
                     <Pressable
-                      key={item.id}
-                      onPress={() => setMissionInfo(item)}
+                      key={item.label}
+                      onPress={() => setDays(item.days)}
                       style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 6,
-                        paddingHorizontal: 12,
-                        paddingVertical: 9,
-                        borderRadius: 999,
-                        backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
-                        borderWidth: 1,
-                        borderColor: selected ? theme.colors.accent : theme.colors.border,
-                      }}
-                    >
-                      <Text style={{ fontSize: 14 }}>{item.emoji}</Text>
-                      <Text
-                        style={{
-                          color: selected ? theme.colors.accentText : theme.colors.textSoft,
-                          fontSize: 12,
-                          fontWeight: "700",
-                        }}
-                      >
-                        {item.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          ) : null}
-
-          {step === 3 ? (
-            <View style={{ gap: 10 }}>
-              
-              
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                {SOUND_CATEGORIES.map((name) => {
-                  const selected = category === name;
-                  return (
-                    <Pressable
-                      key={name}
-                      onPress={() => setCategory(name)}
-                      style={{
-                        paddingHorizontal: 12,
-                        paddingVertical: 7,
-                        borderRadius: 999,
-                        backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
-                        borderWidth: 1,
-                        borderColor: selected ? theme.colors.accent : theme.colors.border,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: selected ? theme.colors.accentText : theme.colors.textSoft,
-                          fontSize: 11,
-                          fontWeight: "700",
-                        }}
-                      >
-                        {name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-              <View style={{ gap: 6 }}>
-                {tracks.map((item) => {
-                  const selected = sound === item.id;
-                  const locked = soundLocked(item.id, pro);
-                  return (
-                    <Pressable
-                      key={item.id}
-                      onPress={() => pick(item.id)}
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 8,
-                        paddingVertical: 9,
-                        paddingHorizontal: 12,
+                        flex: 1,
+                        paddingVertical: 10,
                         borderRadius: 12,
+                        alignItems: "center",
                         backgroundColor: selected ? theme.colors.accentSoft : theme.colors.surface,
                         borderWidth: 1,
                         borderColor: selected ? theme.colors.accent : theme.colors.border,
-                        opacity: locked ? 0.6 : 1,
                       }}
                     >
-                      <Text style={{ fontSize: 13 }}>{selected ? "🔊" : "♪"}</Text>
                       <Text
                         style={{
-                          flex: 1,
-                          color: selected ? theme.colors.accent : theme.colors.text,
-                          fontSize: 13,
-                          fontWeight: "700",
+                          color: selected ? theme.colors.accent : theme.colors.textSoft,
+                          fontSize: 11.5,
+                          fontWeight: "800",
                         }}
                       >
-                        {item.name}
-                      </Text>
-                      <Text style={{ color: theme.colors.muted, fontSize: 10 }}>
-                        {locked ? "🔒 PRO" : item.hint}
+                        {item.label}
                       </Text>
                     </Pressable>
                   );
                 })}
               </View>
-              {!pro ? (
-                <Pressable onPress={onUpgrade} style={{ paddingVertical: 8 }}>
-                  <Text style={{ color: theme.colors.accent, fontSize: 12, fontWeight: "800" }}>
-                    See Pro
-                  </Text>
-                </Pressable>
-              ) : null}
             </View>
-          ) : null}
+          ) : (
+            <View style={{ gap: 14 }}>
+              <View
+                style={{
+                  backgroundColor: theme.colors.surface,
+                  borderRadius: 20,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  padding: 16,
+                  gap: 4,
+                }}
+              >
+                <Text style={{ color: theme.colors.muted, fontSize: 11, letterSpacing: 1.4, fontWeight: "800" }}>
+                  YOUR ALARM
+                </Text>
+                <Text style={{ color: theme.colors.text, fontSize: 46, fontWeight: "900", letterSpacing: -1.5 }}>
+                  {time}
+                </Text>
+                <Text style={{ color: theme.colors.textSoft, fontSize: 12.5 }}>
+                  {repeatLabel(days)} · {soundName("dawn")}
+                </Text>
+              </View>
 
-          {step === 4 ? (
-            <View style={{ gap: 12 }}>
-              
+              <Text style={{ color: theme.colors.muted, fontSize: 12.5, lineHeight: 18 }}>
+                Pick the task that stops it.
+              </Text>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                {FIRST_MISSIONS.map((id) => {
+                  const info = MISSIONS.find((item) => item.id === id);
+                  const selected = mission === id;
+                  return (
+                    <Pressable
+                      key={id}
+                      onPress={() => setMission(id)}
+                      style={{
+                        flex: 1,
+                        paddingVertical: 10,
+                        borderRadius: 12,
+                        alignItems: "center",
+                        backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
+                        borderWidth: 1,
+                        borderColor: selected ? theme.colors.accent : theme.colors.border,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: selected ? theme.colors.accentText : theme.colors.text,
+                          fontSize: 11.5,
+                          fontWeight: "800",
+                        }}
+                      >
+                        {info?.name ?? id}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
               <TextInput
                 value={label}
                 onChangeText={setLabel}
-                placeholder="Morning"
+                placeholder="Label (optional)"
                 placeholderTextColor={theme.colors.muted}
+                maxLength={30}
+                accessibilityLabel="Alarm label"
                 style={{
                   backgroundColor: theme.colors.surface,
-                  borderRadius: 12,
+                  borderRadius: 14,
                   borderWidth: 1,
                   borderColor: theme.colors.border,
                   color: theme.colors.text,
@@ -292,113 +223,21 @@ export function Onboarding({
                   fontSize: 14,
                 }}
               />
-              <View
-                style={{
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: 16,
-                  borderWidth: 1,
-                  borderColor: theme.colors.border,
-                  padding: 14,
-                  gap: 6,
-                }}
-              >
-                {[
-                  ["Time", `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`],
-                  ["Repeat", repeatLabel(days)],
-                  ["Mission", `${MISSIONS.find((item) => item.id === mission)?.emoji} ${MISSIONS.find((item) => item.id === mission)?.name}`],
-                  ["Sound", soundName(sound)],
-                ].map(([key, value]) => (
-                  <View key={key} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={{ color: theme.colors.muted, fontSize: 12 }}>{key}</Text>
-                    <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{value}</Text>
-                  </View>
-                ))}
-              </View>
-              
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+                The alarm rings at full volume, even on the lock screen.
+              </Text>
             </View>
-          ) : null}
+          )}
         </ScrollView>
 
-        {/* Mission demo. The user sees how it works, then picks it in one tap. */}
-        <Modal
-          visible={missionInfo !== null}
-          animationType="fade"
-          transparent
-          onRequestClose={() => setMissionInfo(null)}
-        >
-          <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.55)" }}>
-            <View
-              style={{
-                backgroundColor: theme.colors.bg,
-                borderTopLeftRadius: 26,
-                borderTopRightRadius: 26,
-                borderTopWidth: 1,
-                borderColor: theme.colors.border,
-                padding: 20,
-                paddingBottom: 32,
-                gap: 12,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <Text style={{ fontSize: 26 }}>{missionInfo?.emoji}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.colors.text, fontSize: 19, fontWeight: "900" }}>
-                    {missionInfo?.name}
-                  </Text>
-                  <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-                    {missionInfo?.tag} mission
-                    {missionInfo?.sensor ? " · uses a phone sensor" : ""}
-                  </Text>
-                </View>
-                <Pressable onPress={() => setMissionInfo(null)} hitSlop={12}>
-                  <Text style={{ color: theme.colors.muted, fontSize: 22 }}>×</Text>
-                </Pressable>
-              </View>
-
-              {missionInfo ? <MissionPreview id={missionInfo.id} /> : null}
-
-              <Text style={{ color: theme.colors.textSoft, fontSize: 13, lineHeight: 20 }}>
-                {missionInfo?.how}
-              </Text>
-              
-
-              <Pressable
-                onPress={() => {
-                  if (!missionInfo) return;
-                  setMission(missionInfo.id);
-                  setMissionInfo(null);
-                }}
-                style={{
-                  paddingVertical: 14,
-                  borderRadius: 14,
-                  backgroundColor: theme.colors.accent,
-                  alignItems: "center",
-                }}
-              >
-                <Text style={{ color: theme.colors.accentText, fontSize: 14, fontWeight: "800" }}>
-                  {missionInfo && mission === missionInfo.id ? "Keep this mission" : "Use this mission"}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </Modal>
-
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 10,
-            paddingHorizontal: 20,
-            paddingBottom: 10,
-            paddingTop: 8,
-          }}
-        >
+        <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 20, paddingBottom: 6, paddingTop: 6 }}>
           {step > 0 ? (
             <Pressable
-              onPress={() => setStep(step - 1)}
+              onPress={() => setStep(0)}
               style={{
                 paddingVertical: 14,
                 paddingHorizontal: 20,
-                borderRadius: 14,
+                borderRadius: 16,
                 borderWidth: 1,
                 borderColor: theme.colors.border,
                 alignItems: "center",
@@ -409,56 +248,22 @@ export function Onboarding({
             </Pressable>
           ) : null}
           <Pressable
-            onPress={next}
+            onPress={() => (step === 0 ? setStep(1) : finish())}
+            testID={step === 0 ? "first-alarm-next" : "first-alarm-set"}
             style={{
               flex: 1,
-              paddingVertical: 14,
-              borderRadius: 14,
+              paddingVertical: 15,
+              borderRadius: 16,
               backgroundColor: theme.colors.accent,
               alignItems: "center",
             }}
           >
-            <Text style={{ color: theme.colors.accentText, fontSize: 14, fontWeight: "800" }}>
-              {step === STEPS.length - 1 ? "Set my alarm" : "Next"}
+            <Text style={{ color: theme.colors.accentText, fontSize: 14.5, fontWeight: "900" }}>
+              {step === 0 ? "Next" : "Set alarm"}
             </Text>
           </Pressable>
         </View>
       </SafeAreaView>
     </View>
   );
-}
-
-function heading(theme: ReturnType<typeof useTheme>) {
-  return {
-    color: theme.colors.text,
-    fontSize: 22,
-    fontWeight: "800" as const,
-    letterSpacing: -0.4,
-  };
-}
-
-function sub(theme: ReturnType<typeof useTheme>) {
-  return { color: theme.colors.muted, fontSize: 12, lineHeight: 18 };
-}
-
-function optionStyle(theme: ReturnType<typeof useTheme>, selected: boolean) {
-  return {
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
-    borderWidth: 1,
-    borderColor: selected ? theme.colors.accent : theme.colors.border,
-  };
-}
-
-function optionText(theme: ReturnType<typeof useTheme>, selected: boolean) {
-  return {
-    color: selected ? theme.colors.accentText : theme.colors.text,
-    fontSize: 14,
-    fontWeight: "700" as const,
-  };
 }

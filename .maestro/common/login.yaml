@@ -1,6 +1,6 @@
 appId: com.redevelops.rewakey
 ---
-# Local test account. The CI build sets EXPO_PUBLIC_ALLOW_TEST_LOGIN=1.
+# The local test account. The CI build sets EXPO_PUBLIC_ALLOW_TEST_LOGIN=1.
 - tapOn:
     id: "accept-terms"
 - tapOn:
@@ -10,5 +10,5 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "login-continue"
 - extendedWaitUntil:
-    visible: "Step 1 of 5.*"
+    visible: "Four quick checks"
     timeout: 30000

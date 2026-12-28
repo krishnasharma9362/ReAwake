@@ -1,5 +1,5 @@
-import type { Settings, ThemeId } from "../types";
-import { THEMES } from "../theme";
+import type { Settings, ThemeId, ThemeVariant } from "../types";
+import { buildTheme, THEME_DEFS, type Theme } from "../theme";
 import { isProSettings } from "./entitlements";
 import { TEST_FEATURES } from "./testChannels";
 
@@ -29,8 +29,8 @@ export const PRO_SOURCE = "local entitlement";
  */
 export const TEST_UNLOCK_ENABLED = TEST_FEATURES;
 
-/** Themes that need Pro. The other themes stay free. */
-export const PRO_THEMES: ThemeId[] = ["aurora", "ember"];
+/** Themes that need Pro. Daylight and Nightfall stay free. */
+export const PRO_THEMES: ThemeId[] = ["ember", "aurora", "lagoon"];
 
 export function themeLocked(id: ThemeId, pro: boolean): boolean {
   return !pro && PRO_THEMES.includes(id);
@@ -38,8 +38,30 @@ export function themeLocked(id: ThemeId, pro: boolean): boolean {
 
 /** The theme that actually applies, so a locked pick never takes effect. */
 export function effectiveTheme(id: ThemeId, pro: boolean): ThemeId {
-  if (themeLocked(id, pro)) return "midnight";
-  return THEMES.some((theme) => theme.id === id) ? id : "midnight";
+  if (themeLocked(id, pro)) return "dark";
+  return THEME_DEFS.some((theme) => theme.id === id) ? id : "dark";
+}
+
+/**
+ * One place that turns the saved choice into colours. A free theme follows the
+ * phone day/night setting when the user asked for it. A Pro theme keeps the
+ * variant the user picked.
+ */
+export function resolveTheme(
+  settings: Pick<Settings, "theme" | "themeVariant" | "themeFollowSystem">,
+  pro: boolean,
+  systemDark: boolean,
+): Theme {
+  const id = effectiveTheme(settings.theme, pro);
+  if (id === "light" || id === "dark") {
+    const follow = settings.themeFollowSystem;
+    const variant: ThemeVariant = follow ? (systemDark ? "dark" : "light") : id === "light" ? "light" : "dark";
+    return buildTheme(id, variant);
+  }
+  const variant: ThemeVariant = ["light", "dark", "mixed"].includes(settings.themeVariant)
+    ? settings.themeVariant
+    : "dark";
+  return buildTheme(id, variant);
 }
 
 export interface ProFeature {

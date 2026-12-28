@@ -4,9 +4,9 @@ appId: com.redevelops.rewakey
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "settings"
+    id: "tab-settings"
 - extendedWaitUntil:
-    visible: "Account & Data"
+    visible: "Subscription"
     timeout: 20000
 - scrollUntilVisible:
     element:

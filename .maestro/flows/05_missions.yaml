@@ -1,37 +1,32 @@
 appId: com.redevelops.rewakey
 ---
-# Missions: the settings page and the mission list in the alarm editor.
+# Missions: the Explore gallery and the mission page in Settings.
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "settings"
+    id: "tab-explore"
 - extendedWaitUntil:
-    visible: "Account & Data"
-    timeout: 20000
-- tapOn: "Missions and challenges"
+    visible: "Missions and focus tools."
+    timeout: 15000
+- takeScreenshot: 05-explore-missions
+- tapOn:
+    id: "mission-math"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 15000
+- takeScreenshot: 05-mission-preview
+- tapOn: "Close"
+- tapOn:
+    id: "tab-settings"
+- tapOn:
+    id: "settings-missions"
 - extendedWaitUntil:
     visible: "Added to each new alarm."
     timeout: 20000
 - takeScreenshot: 05-missions-settings
-- tapOn: "Back"
+- back
 - tapOn:
     id: "tab-alarms"
-- extendedWaitUntil:
-    visible: "Morning Launch"
-    timeout: 15000
-- tapOn:
-    id: "new-alarm"
-- extendedWaitUntil:
-    visible: "New alarm"
-    timeout: 20000
-- tapOn: "Must finish it to stop the alarm."
-- scrollUntilVisible:
-    element:
-      text: "See all .*missions.*"
-    direction: DOWN
-    timeout: 15000
-- takeScreenshot: 05-alarm-missions
-- tapOn: "Cancel"
 - extendedWaitUntil:
     visible: "Morning Launch"
     timeout: 15000

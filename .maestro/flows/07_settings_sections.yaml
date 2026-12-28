@@ -4,86 +4,80 @@ appId: com.redevelops.rewakey
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
-    id: "settings"
+    id: "tab-settings"
 - extendedWaitUntil:
-    visible: "Account & Data"
+    visible: "Subscription"
     timeout: 20000
 - takeScreenshot: 07-settings-main
-- tapOn: "Account & Data"
+- tapOn:
+    id: "settings-account"
 - extendedWaitUntil:
     visible: "Save name"
     timeout: 15000
 - takeScreenshot: 07-settings-account
 - back
-- tapOn: "Alarm & Wake-up"
-- extendedWaitUntil:
-    visible: "Alarm behaviour"
-    timeout: 15000
-- takeScreenshot: 07-settings-alarm-hub
-- tapOn: "Alarm behaviour"
+- tapOn:
+    id: "settings-behaviour"
 - extendedWaitUntil:
     visible: "Full-screen alarm"
     timeout: 15000
 - takeScreenshot: 07-settings-behaviour
 - back
-- tapOn: "Extreme Wake Mode"
+- tapOn:
+    id: "settings-extreme"
 - extendedWaitUntil:
     visible: "Extreme Wake"
     timeout: 15000
 - takeScreenshot: 07-settings-extreme
 - back
-- tapOn: "Alarm reliability"
+- tapOn:
+    id: "settings-reliability"
 - extendedWaitUntil:
     visible: "Allow full-screen"
     timeout: 15000
 - takeScreenshot: 07-settings-reliability
 - scrollUntilVisible:
     element:
-      text: "Reminder settings"
+      text: "Result"
     direction: DOWN
     timeout: 15000
-- tapOn: "Reminder settings"
+- takeScreenshot: 07-settings-reliability-actions
+- back
+- tapOn:
+    id: "settings-notifications"
 - extendedWaitUntil:
     visible: "Upcoming"
     timeout: 15000
 - takeScreenshot: 07-settings-notifications
 - back
-- back
-- tapOn: "Diagnostics"
+- tapOn:
+    id: "settings-diagnostics"
 - extendedWaitUntil:
     visible: "Next alarm:.*"
     timeout: 15000
 - takeScreenshot: 07-settings-diagnostics
 - back
-- back
-- tapOn: "Missions and challenges"
+- tapOn:
+    id: "settings-missions"
 - extendedWaitUntil:
     visible: "Added to each new alarm."
     timeout: 15000
 - takeScreenshot: 07-settings-missions
 - back
-- tapOn: "Sounds and audio"
+- tapOn:
+    id: "settings-sounds"
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 15000
 - takeScreenshot: 07-settings-sounds
 - back
-- tapOn: "Appearance and personalisation"
+- tapOn:
+    id: "settings-appearance"
 - extendedWaitUntil:
-    visible: "Appearance and personalisation"
+    visible: "Free themes"
     timeout: 15000
 - takeScreenshot: 07-settings-appearance
 - back
-- scrollUntilVisible:
-    element:
-      text: "Help & About"
-    direction: DOWN
-    timeout: 15000
-- tapOn: "Help & About"
-- extendedWaitUntil:
-    visible: "Support:.*"
-    timeout: 15000
-- takeScreenshot: 07-settings-help
 - tapOn:
     id: "settings-help"
 - extendedWaitUntil:

@@ -8,6 +8,7 @@ import appConfig from "../app.json";
  */
 type Extra = {
   supabaseUrl?: string;
+  sentryDsn?: string;
   supabaseAnonKey?: string;
   referralBaseUrl?: string;
   buildChannel?: string;
@@ -44,6 +45,15 @@ export const REFERRAL_BASE_URL =
   typeof extra.referralBaseUrl === "string" ? extra.referralBaseUrl.trim() : "";
 
 export const ADMOB = extra.admob ?? {};
+
+/**
+ * Crash reports. The owner puts a free Sentry project DSN in
+ * app.json expo.extra.sentryDsn. When it is empty, crash reporting stays off
+ * and the app behaves exactly as before.
+ */
+export const SENTRY_DSN =
+  typeof extra.sentryDsn === "string" ? extra.sentryDsn.trim() : "";
+export const CRASH_REPORTING = SENTRY_DSN.length > 0;
 
 /**
  * The local "101" test account. Development builds always allow it. A CI

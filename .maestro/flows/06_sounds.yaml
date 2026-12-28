@@ -1,11 +1,12 @@
 appId: com.redevelops.rewakey
 ---
-# Sounds: settings page and the alarm sound picker.
+# Sounds: the Settings page and the full alarm sound picker.
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
     id: "settings"
-- tapOn: "Sounds and audio"
+- tapOn:
+    id: "settings-sounds"
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 20000
@@ -15,13 +16,11 @@ appId: com.redevelops.rewakey
     visible: "Siren"
     timeout: 20000
 - takeScreenshot: 06-sound-picker
-- assertVisible: "All 95"
-# The header sits under the status bar, so close the picker with the back key.
 - back
 - extendedWaitUntil:
     visible: "Used for every new alarm."
     timeout: 15000
 - back
 - extendedWaitUntil:
-    visible: "Account & Data"
+    visible: "Subscription"
     timeout: 15000

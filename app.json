@@ -2,7 +2,7 @@
   "expo": {
     "name": "ReWakey",
     "slug": "rewakey",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "rewakey",
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.redevelops.rewakey",
-      "versionCode": 23,
+      "versionCode": 24,
       "permissions": [
         "VIBRATE",
         "POST_NOTIFICATIONS",
@@ -81,6 +81,7 @@
       "supabaseUrl": "https://tmwnmlrisaqylkszfgrd.supabase.co",
       "supabaseAnonKey": "sb_publishable_R1SQHIfaULCaQDQzvjQmOw_tBzSW-Ct",
       "referralBaseUrl": "",
+      "sentryDsn": "",
       "buildChannel": "test",
       "admob": {
         "androidAppId": "",

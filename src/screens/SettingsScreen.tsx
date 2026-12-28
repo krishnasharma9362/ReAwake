@@ -1,7 +1,9 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
   AppState,
   Image,
+  Modal,
   Pressable,
   ScrollView,
   Switch,
@@ -23,7 +25,7 @@ import { APP_VERSION } from "../lib/version";
 import { requestDeviceAdmin, disableDeviceAdmin } from "../lib/deviceAdmin";
 import { showPrivacyOptions } from "../services/consent";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
-import { THEMES, useTheme } from "../theme";
+import { THEME_DEFS, VARIANTS, buildTheme, themeDef, useTheme } from "../theme";
 import { TIMER_THEMES } from "../lib/timerThemes";
 import { MISSIONS, MISSION_CATEGORIES, missionsByCategory } from "../missions/catalog";
 import { previewSound, stopSound } from "../lib/sound";
@@ -38,7 +40,9 @@ import {
   askNotificationPermission,
   checkFromBoolean,
   notificationPermission,
+  autostartHelp,
   openAppSettings,
+  openAutostartSettings,
   openBatteryRequest,
   openExactAlarmSettings,
   openFullScreenSettings,
@@ -53,7 +57,11 @@ import type {
   Settings,
   SoundId,
   ThemeId,
+  ThemeVariant,
 } from "../types";
+
+const BLACK_MARK = require("../../assets/brand-mark-black.png");
+const WHITE_MARK = require("../../assets/brand-mark-white.png");
 
 type Page =
   | "main"
@@ -67,6 +75,7 @@ type Page =
   | "sounds"
   | "missions"
   | "appearance"
+  | "referral"
   | "help";
 
 const CALM_TRACKS: SoundId[] = [
@@ -172,172 +181,244 @@ export function SettingsScreen({
   }, [onRefreshEngine]);
 
   if (page === "main") {
+    const groupLabel = {
+      color: theme.colors.muted,
+      fontSize: 10,
+      letterSpacing: 1.6,
+      fontWeight: "800" as const,
+      marginLeft: 4,
+      marginBottom: -4,
+    };
     return (
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 130, gap: 12 }}
         showsVerticalScrollIndicator={false}
       >
         <FadeIn>
-          <ScreenHeader title="Settings" />
+          <ScreenHeader title="Settings" subtitle="Alarm, app and account." />
         </FadeIn>
 
-        {/* Account and data sit near the top, as one group. */}
         <FadeIn delay={20}>
-          <Pressable
-            onPress={() => push("account")}
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderRadius: 18,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-              padding: 14,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 12,
-            }}
-          >
-            <View
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                backgroundColor: theme.colors.accentSoft,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: theme.colors.accent, fontWeight: "900", fontSize: 17 }}>
-                {(account?.name ?? "R").slice(0, 1).toUpperCase()}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 15 }}>
-                Account & Data
-              </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
-                Profile, referral code and saved data.
-              </Text>
-            </View>
-            <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
-          </Pressable>
+          <Text style={groupLabel}>ACCOUNT</Text>
         </FadeIn>
-
-        <FadeIn delay={40}>
+        <FadeIn delay={20}>
           <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
-            {MENU.map((item, index) => (
-              <View key={item.id}>
-                {index > 0 ? <Divider /> : null}
-                <Pressable
-                  onPress={() => push(item.id as Page)}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 12,
-                    paddingVertical: 13,
-                    paddingHorizontal: 16,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 10,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: theme.colors.surfaceAlt,
-                    }}
-                  >
-                    <Text style={{ fontSize: 15 }}>{item.icon}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "700" }}>
-                      {item.title}
-                    </Text>
-                    <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
-                      {item.subtitle}
-                    </Text>
-                  </View>
-                  <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
-                </Pressable>
-              </View>
-            ))}
-          </Card>
-        </FadeIn>
-
-        {!isPro(settings) ? (
-          <FadeIn delay={60}>
-            <Card style={{ gap: 8 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text style={{ fontSize: 16 }}>⭐</Text>
-                <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800", flex: 1 }}>
-                  ReWakey Pro
-                </Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 10 }}>Free plan</Text>
-              </View>
-              
-              <Button title="See" compact onPress={onUpgrade} />
-            </Card>
-          </FadeIn>
-        ) : null}
-
-        <FadeIn delay={70}>
-          <Card style={{ gap: 2, paddingVertical: 4 }}>
-            <Text style={{ color: theme.colors.muted, fontSize: 9.5, letterSpacing: 1.2, fontWeight: "800", paddingHorizontal: 12, paddingTop: 5 }}>
-              LEGAL
-            </Text>
-            <LinkRow icon="📄" title="Terms & Conditions" subtitle="Draft · owner/lawyer review" testID="settings-terms" onPress={() => setLegalDoc("terms")} />
-            <Divider />
-            <LinkRow icon="🔐" title="Privacy Policy" subtitle="Draft · what is stored" testID="settings-privacy" onPress={() => setLegalDoc("privacy")} />
-            <Divider />
-            <LinkRow icon="↩️" title="Refunds & Cancellation" subtitle="Draft · store rules" testID="settings-refunds" onPress={() => setLegalDoc("refunds")} />
-            <Divider />
-            <LinkRow icon="🛠️" title="Support" subtitle="Create and track requests" testID="settings-support" onPress={() => setSupportOpen(true)} />
-            <Divider />
-            <LinkRow icon="🔒" title="Privacy options (ads)" subtitle="Manage ad consent and personalised ads" onPress={() => void showPrivacyOptions()} />
-          </Card>
-        </FadeIn>
-
-        {/* Help and About sit at the very bottom, as one group. */}
-        <FadeIn delay={80}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0 }}>
             <Pressable
-              onPress={() => push("help")}
+              onPress={() => push("account")}
+              testID="settings-account"
               style={{
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 12,
-                paddingVertical: 13,
+                paddingVertical: 12,
                 paddingHorizontal: 16,
               }}
             >
               <View
                 style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 10,
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: theme.colors.accentSoft,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: theme.colors.surfaceAlt,
                 }}
               >
-                <Text style={{ fontSize: 15 }}>💬</Text>
+                <Text style={{ color: theme.colors.accent, fontWeight: "900", fontSize: 16 }}>
+                  {(account?.name ?? "R").slice(0, 1).toUpperCase()}
+                </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "700" }}>
-                  Help & About
+                <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14.5 }}>
+                  {account ? account.name : "Account"}
                 </Text>
                 <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
-                  Version {APP_VERSION} · help · licences
+                  {account ? "Profile and saved data." : "Sign in to sync your score."}
                 </Text>
               </View>
               <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
             </Pressable>
+            <Divider />
+            <LinkRow
+              icon="sparkles"
+              title="Subscription"
+              subtitle={isPro(settings) ? "Pro is on." : "Free plan. See what Pro adds."}
+              testID="settings-subscription"
+              onPress={onUpgrade}
+            />
+            <Divider />
+            <LinkRow
+              icon="gift"
+              title="Refer & Earn"
+              subtitle="Invite a friend, both get Pro days."
+              testID="settings-referral"
+              onPress={() => push("referral")}
+            />
           </Card>
         </FadeIn>
 
-        <FadeIn delay={75}>
+        <FadeIn delay={40}>
+          <Text style={groupLabel}>ALARM</Text>
+        </FadeIn>
+        <FadeIn delay={40}>
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+            <LinkRow
+              icon="musical-notes"
+              title="Alarm sound"
+              subtitle={`${soundName(settings.defaultSound)} · all sounds.`}
+              testID="settings-sounds"
+              onPress={() => push("sounds")}
+            />
+            <Divider />
+            <LinkRow
+              icon="time"
+              title="Snooze and ring"
+              subtitle={`Snooze ${settings.defaultSnoozeMin === 0 ? "off" : `${settings.defaultSnoozeMin} min`} · ring ${settings.ringDurationMin} min.`}
+              testID="settings-behaviour"
+              onPress={() => push("behaviour")}
+            />
+            <Divider />
+            <LinkRow
+              icon="volume-high"
+              title="Volume and ramp"
+              subtitle="Start quiet, climb to the maximum."
+              testID="settings-extreme"
+              onPress={() => push("extreme")}
+            />
+            <Divider />
+            <LinkRow
+              icon="flag"
+              title="Missions"
+              subtitle="Default mission and Wake-up Check."
+              testID="settings-missions"
+              onPress={() => push("missions")}
+            />
+            <Divider />
+            <LinkRow
+              icon="shield-checkmark"
+              title="Alarm reliability"
+              subtitle={
+                engine
+                  ? engine.exactAllowed
+                    ? "Exact alarms are allowed."
+                    : "One fix is needed."
+                  : "Check the phone settings."
+              }
+              testID="settings-reliability"
+              onPress={() => push("reliability")}
+            />
+            <Divider />
+            <LinkRow
+              icon="notifications"
+              title="Reminders"
+              subtitle="Bedtime and upcoming alarm notices."
+              testID="settings-notifications"
+              onPress={() => push("notifications")}
+            />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={60}>
+          <Text style={groupLabel}>APPEARANCE</Text>
+        </FadeIn>
+        <FadeIn delay={60}>
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+            <LinkRow
+              icon="color-palette"
+              title="Theme and logo"
+              subtitle={`${theme.name} · ${theme.variant === "mixed" ? "Mixed" : theme.variant === "light" ? "Light" : "Dark"}.`}
+              testID="settings-appearance"
+              onPress={() => push("appearance")}
+            />
+            <Divider />
+            <LinkRow
+              icon="settings"
+              title="Advanced alarm test"
+              subtitle="Next alarm, schedule and engine state."
+              testID="settings-diagnostics"
+              onPress={() => push("diagnostics")}
+            />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={80}>
+          <Text style={groupLabel}>SUPPORT</Text>
+        </FadeIn>
+        <FadeIn delay={80}>
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+            <LinkRow
+              icon="chatbubbles"
+              title="Support"
+              subtitle="Create and track a request."
+              testID="settings-support"
+              onPress={() => setSupportOpen(true)}
+            />
+            <Divider />
+            <LinkRow
+              icon="help-circle"
+              title="Help"
+              subtitle="Short answers to common questions."
+              testID="settings-help"
+              onPress={() => setHelpOpen(true)}
+            />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={100}>
+          <Text style={groupLabel}>LEGAL</Text>
+        </FadeIn>
+        <FadeIn delay={100}>
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+            <LinkRow
+              icon="document-text"
+              title="Terms & Conditions"
+              subtitle="What you agree to."
+              testID="settings-terms"
+              onPress={() => setLegalDoc("terms")}
+            />
+            <Divider />
+            <LinkRow
+              icon="lock-closed"
+              title="Privacy Policy"
+              subtitle="What is stored and why."
+              testID="settings-privacy"
+              onPress={() => setLegalDoc("privacy")}
+            />
+            <Divider />
+            <LinkRow
+              icon="refresh"
+              title="Refunds & Cancellation"
+              subtitle="Store rules for a refund."
+              testID="settings-refunds"
+              onPress={() => setLegalDoc("refunds")}
+            />
+            <Divider />
+            <LinkRow
+              icon="options"
+              title="Ad privacy options"
+              subtitle="Manage ad consent."
+              onPress={() => void showPrivacyOptions()}
+            />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={120}>
+          <Text style={groupLabel}>ABOUT</Text>
+        </FadeIn>
+        <FadeIn delay={120}>
+          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+            <LinkRow
+              icon="information-circle"
+              title="About ReWakey"
+              subtitle={`Version ${APP_VERSION}.`}
+              testID="settings-about"
+              onPress={() => setAboutOpen(true)}
+            />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={140}>
           <Card style={{ gap: 8 }}>
-            
             <ToggleLine
               title="Uninstall protection"
               subtitle="Blocks uninstall until you turn it off."
@@ -354,17 +435,15 @@ export function SettingsScreen({
             />
             <ToggleLine
               title="Anti-sleep"
-              subtitle="Full-screen, loud volume, mission to stop."
+              subtitle="Full screen and loud sound until a mission is done."
               value={settings.antiSleepBypassEnabled !== false}
               onChange={(antiSleepBypassEnabled) => onSettings({ antiSleepBypassEnabled })}
             />
             <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
-              A powered-off phone or safe mode still stops alarms.
+              A powered-off phone still stops alarms.
             </Text>
           </Card>
         </FadeIn>
-
-        
 
         <TermsScreen visible={termsOpen} onClose={() => setTermsOpen(false)} />
         <LegalScreen visible={legalDoc === "terms"} doc="terms" onClose={() => setLegalDoc(null)} />
@@ -376,7 +455,6 @@ export function SettingsScreen({
       </ScrollView>
     );
   }
-
   return (
     <ScrollView
       contentContainerStyle={{ padding: 16, paddingBottom: 130, gap: 12 }}
@@ -471,6 +549,15 @@ export function SettingsScreen({
         <MissionsPage settings={settings} onSettings={onSettings} onUpgrade={onUpgrade} />
       ) : null}
 
+      {page === "referral" ? (
+        <Card style={{ gap: 8 }}>
+          <ReferralCard account={account} />
+          <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
+            A friend who joins with your code gives you both Pro days.
+          </Text>
+        </Card>
+      ) : null}
+
       {page === "help" ? (
         <HelpAboutPage
           counts={counts}
@@ -501,31 +588,12 @@ const PAGE_TITLES: Record<Exclude<Page, "main">, string> = {
   notifications: "Notifications and reminders",
   sounds: "Sounds and audio",
   missions: "Missions and challenges",
-  appearance: "Appearance and personalisation",
+  appearance: "Theme and logo",
+  referral: "Refer & Earn",
   help: "Help & About",
 };
 
-const MENU: { id: Page; icon: string; title: string; subtitle: string }[] = [
-  {
-    id: "alarm",
-    icon: "⏰",
-    title: "Alarm & Wake-up",
-    subtitle: "Behaviour, Extreme Wake, reliability and diagnostics",
-  },
-  { id: "sounds", icon: "🔔", title: "Sounds and audio", subtitle: "Alarm sounds, your files, calm music" },
-  {
-    id: "missions",
-    icon: "🎯",
-    title: "Missions and challenges",
-    subtitle: "Default mission, difficulty, Wake-up Check",
-  },
-  {
-    id: "appearance",
-    icon: "🎨",
-    title: "Appearance and personalisation",
-    subtitle: "Theme and timer look",
-  },
-];
+
 
 function PageHeader({ title, onBack }: { title: string; onBack: () => void }) {
   const theme = useTheme();
@@ -707,99 +775,313 @@ function AppearancePage({
 }) {
   const theme = useTheme();
   const pro = isPro(settings);
+  const [preview, setPreview] = useState<ThemeId | null>(null);
+  const chosen = themeDef(settings.theme);
+  const premiumChosen = PRO_THEMES.includes(settings.theme);
+
+  const pick = (id: ThemeId) => {
+    if (themeLocked(id, pro)) {
+      setPreview(id);
+      return;
+    }
+    const variant = id === "light" ? "light" : id === "dark" ? "dark" : settings.themeVariant;
+    onSettings({ theme: id, themeVariant: variant });
+  };
+
   return (
-    <Card style={{ gap: 10 }}>
-      <Label>App theme</Label>
-      
-      {THEMES.map((option) => {
-        const selected = settings.theme === option.id;
-        const locked = themeLocked(option.id, pro);
-        return (
-          <Pressable
-            key={option.id}
-            onPress={() => {
-              if (locked) {
-                onUpgrade();
-                return;
-              }
-              onSettings({ theme: option.id as ThemeId });
-            }}
-            style={{
-              borderRadius: 13,
-              padding: 9,
-              borderWidth: selected ? 2 : 1,
-              borderColor: selected ? option.colors.accent : theme.colors.border,
-              backgroundColor: option.colors.bg,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              opacity: locked ? 0.72 : 1,
-            }}
-          >
-            <View
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 9,
-                backgroundColor: option.colors.gradient[0],
-                borderWidth: 2,
-                borderColor: option.colors.accent,
-              }}
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: option.colors.text, fontWeight: "800", fontSize: 13 }}>
-                {option.name}
-                {PRO_THEMES.includes(option.id) ? " · Pro" : ""}
-              </Text>
-              <Text style={{ color: option.colors.muted, fontSize: 10 }}>{option.tagline}</Text>
-            </View>
-            <Text style={{ color: selected ? option.colors.accent : option.colors.muted, fontSize: 12 }}>
-              {locked ? "🔒" : selected ? "✓" : ""}
-            </Text>
-          </Pressable>
-        );
-      })}
-      <Divider />
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Label>Timer look</Label>
-        {!pro ? null : null}
-      </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {TIMER_THEMES.map((item) => {
-          const selected = settings.timerTheme === item.id;
-          const locked = item.pro && !pro;
+    <View style={{ gap: 12 }}>
+      <Card style={{ gap: 10 }}>
+        <Label>Free themes</Label>
+        {THEME_DEFS.filter((entry) => !entry.pro).map((option) => {
+          const selected = settings.theme === option.id;
+          const colours = buildTheme(option.id, option.id === "light" ? "light" : "dark");
           return (
             <Pressable
-              key={item.id}
-              onPress={() => (locked ? onUpgrade() : onSettings({ timerTheme: item.id }))}
+              key={option.id}
+              onPress={() => pick(option.id)}
+              testID={`theme-${option.id}`}
               style={{
-                paddingHorizontal: 10,
-                paddingVertical: 7,
-                borderRadius: 999,
-                backgroundColor: selected ? item.accent : theme.colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor: selected ? item.accent : theme.colors.border,
-                opacity: locked ? 0.5 : 1,
+                borderRadius: 14,
+                padding: 10,
+                borderWidth: selected ? 2 : 1,
+                borderColor: selected ? theme.colors.accent : theme.colors.border,
+                backgroundColor: colours.colors.bg,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
               }}
             >
+              <View
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  backgroundColor: colours.colors.surface,
+                  borderWidth: 2,
+                  borderColor: colours.colors.accent,
+                }}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colours.colors.text, fontWeight: "800", fontSize: 13 }}>
+                  {option.name}
+                </Text>
+                <Text style={{ color: colours.colors.muted, fontSize: 10 }}>{option.tagline}</Text>
+              </View>
+              {selected ? (
+                <Text style={{ color: colours.colors.accent, fontSize: 13, fontWeight: "900" }}>✓</Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
+        <Divider />
+        <ToggleLine
+          title="Follow phone setting"
+          subtitle="Uses Daylight by day and Nightfall at night."
+          value={settings.themeFollowSystem}
+          onChange={(themeFollowSystem) => onSettings({ themeFollowSystem })}
+        />
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <Label>Pro themes</Label>
+        {THEME_DEFS.filter((entry) => entry.pro).map((option) => {
+          const selected = settings.theme === option.id;
+          const locked = themeLocked(option.id, pro);
+          const colours = buildTheme(option.id, settings.themeVariant === "light" ? "light" : "dark");
+          return (
+            <Pressable
+              key={option.id}
+              onPress={() => pick(option.id)}
+              testID={`theme-${option.id}`}
+              style={{
+                borderRadius: 14,
+                padding: 10,
+                borderWidth: selected ? 2 : 1,
+                borderColor: selected ? colours.colors.accent : theme.colors.border,
+                backgroundColor: colours.colors.bg,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <View
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  backgroundColor: colours.colors.gradient[0],
+                  borderWidth: 2,
+                  borderColor: colours.colors.accent,
+                }}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colours.colors.text, fontWeight: "800", fontSize: 13 }}>
+                  {option.name}
+                </Text>
+                <Text style={{ color: colours.colors.muted, fontSize: 10 }}>{option.tagline}</Text>
+              </View>
               <Text
                 style={{
-                  color: selected ? item.buttonText : theme.colors.textSoft,
+                  color: locked ? theme.colors.muted : colours.colors.accent,
                   fontSize: 10,
-                  fontWeight: "700",
+                  fontWeight: "800",
                 }}
               >
-                {item.name}
-                {locked ? " 🔒" : ""}
+                {locked ? "PREVIEW" : selected ? "✓" : "APPLY"}
               </Text>
             </Pressable>
           );
         })}
-      </View>
-    </Card>
+
+        {premiumChosen && pro ? (
+          <>
+            <Divider />
+            <Label>Look</Label>
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              {VARIANTS.map((variant) => {
+                const on = settings.themeVariant === variant.id;
+                return (
+                  <Pressable
+                    key={variant.id}
+                    onPress={() => onSettings({ themeVariant: variant.id })}
+                    testID={`variant-${variant.id}`}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 9,
+                      borderRadius: 11,
+                      alignItems: "center",
+                      backgroundColor: on ? theme.colors.accent : theme.colors.surfaceAlt,
+                      borderWidth: 1,
+                      borderColor: on ? theme.colors.accent : theme.colors.border,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: on ? theme.colors.accentText : theme.colors.textSoft,
+                        fontSize: 11,
+                        fontWeight: "800",
+                      }}
+                    >
+                      {variant.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+              Mixed keeps light cards with a dark bar.
+            </Text>
+          </>
+        ) : null}
+        {pro ? null : (
+          <Pressable onPress={onUpgrade} style={{ paddingVertical: 4 }}>
+            <Text style={{ color: theme.colors.accent, fontSize: 11.5, fontWeight: "800" }}>
+              Preview is free. Unlock to apply.
+            </Text>
+          </Pressable>
+        )}
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <Label>App logo</Label>
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+          The launcher icon and the in-app mark.
+        </Text>
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {(["black", "white"] as const).map((logo) => {
+            const selected = (pro ? settings.appLogo : "black") === logo;
+            const locked = logo === "white" && !pro;
+            return (
+              <Pressable
+                key={logo}
+                onPress={() => {
+                  if (locked) {
+                    onUpgrade();
+                    return;
+                  }
+                  onSettings({ appLogo: logo });
+                }}
+                testID={`logo-${logo}`}
+                style={{
+                  flex: 1,
+                  borderRadius: 14,
+                  borderWidth: selected ? 2 : 1,
+                  borderColor: selected ? theme.colors.accent : theme.colors.border,
+                  backgroundColor: theme.colors.surfaceAlt,
+                  padding: 10,
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <Image
+                  source={logo === "black" ? BLACK_MARK : WHITE_MARK}
+                  style={{ width: 54, height: 54, borderRadius: 14 }}
+                />
+                <Text style={{ color: theme.colors.text, fontSize: 11, fontWeight: "800" }}>
+                  {logo === "black" ? "Black mark" : "White mark"}
+                </Text>
+                <Text style={{ color: theme.colors.muted, fontSize: 9.5 }}>
+                  {locked ? "Pro only" : selected ? "In use" : "Use this"}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
+          The splash screen and the notification icon keep the brand mark.
+        </Text>
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <Label>Timer look</Label>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {TIMER_THEMES.map((item) => {
+            const selected = settings.timerTheme === item.id;
+            const locked = item.pro && !pro;
+            return (
+              <Pressable
+                key={item.id}
+                onPress={() => (locked ? onUpgrade() : onSettings({ timerTheme: item.id }))}
+                style={{
+                  paddingHorizontal: 11,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  backgroundColor: selected ? item.accent : theme.colors.surfaceAlt,
+                  borderWidth: 1,
+                  borderColor: selected ? item.accent : theme.colors.border,
+                  opacity: locked ? 0.5 : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    color: selected ? item.buttonText : theme.colors.textSoft,
+                    fontSize: 10,
+                    fontWeight: "700",
+                  }}
+                >
+                  {item.name}
+                  {locked ? " · Pro" : ""}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Modal visible={preview !== null} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
+        <View style={{ flex: 1, justifyContent: "center", padding: 24, backgroundColor: "rgba(0,0,0,0.6)" }}>
+          {preview ? (
+            <View style={{ gap: 12 }}>
+              <ThemePreviewCard id={preview} variant={settings.themeVariant} name={themeDef(preview).name} />
+              <Button title="Unlock with Pro" onPress={() => { setPreview(null); onUpgrade(); }} />
+              <Pressable onPress={() => setPreview(null)} style={{ alignSelf: "center", padding: 8 }}>
+                <Text style={{ color: "#F2F2F4", fontSize: 12 }}>Not now</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+      </Modal>
+    </View>
   );
 }
 
+/** A small live sample of a theme, so a free user can preview it. */
+function ThemePreviewCard({ id, variant, name }: { id: ThemeId; variant: ThemeVariant; name: string }) {
+  const sample = buildTheme(id, variant);
+  return (
+    <View style={{ borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: sample.colors.border }}>
+      <View style={{ backgroundColor: sample.colors.bg, padding: 16, gap: 10 }}>
+        <Text style={{ color: sample.colors.muted, fontSize: 10, letterSpacing: 1.6, fontWeight: "800" }}>
+          PREVIEW · {name.toUpperCase()}
+        </Text>
+        <Text style={{ color: sample.colors.text, fontSize: 40, fontWeight: "900", letterSpacing: -1 }}>
+          07:00
+        </Text>
+        <View style={{ backgroundColor: sample.colors.surface, borderRadius: 14, padding: 12, gap: 4 }}>
+          <Text style={{ color: sample.colors.text, fontSize: 13, fontWeight: "800" }}>Morning run</Text>
+          <Text style={{ color: sample.colors.muted, fontSize: 10 }}>Weekdays · Math</Text>
+        </View>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ flex: 1, backgroundColor: sample.colors.accent, borderRadius: 12, padding: 10 }}>
+            <Text style={{ color: sample.colors.accentText, fontSize: 11, fontWeight: "900", textAlign: "center" }}>
+              Ring
+            </Text>
+          </View>
+          <View style={{ flex: 1, backgroundColor: sample.colors.surfaceAlt, borderRadius: 12, padding: 10 }}>
+            <Text style={{ color: sample.colors.text, fontSize: 11, fontWeight: "800", textAlign: "center" }}>
+              Snooze
+            </Text>
+          </View>
+        </View>
+      </View>
+      <View style={{ backgroundColor: sample.colors.chrome, padding: 10 }}>
+        <Text style={{ color: sample.colors.chromeMuted, fontSize: 9.5, textAlign: "center" }}>
+          {variant === "mixed" ? "Mixed look: light cards, dark bar." : `${variant === "light" ? "Light" : "Dark"} look.`}
+        </Text>
+      </View>
+    </View>
+  );
+}
 function AccountDataPage({
   account,
   counts,
@@ -1181,7 +1463,21 @@ function ReliabilityPage({
             <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>Refresh</Text>
           </Pressable>
         </View>
-        
+        <StatusRow
+          label="Exact alarms"
+          on={engine ? engine.exactAllowed : undefined}
+          note={engine ? (engine.exactAllowed ? "On time, even in Doze." : "Android may ring a few minutes late.") : "Android build only."}
+        />
+        <StatusRow
+          label="Alarms saved"
+          on={engine ? engine.registered.length > 0 : undefined}
+          note={engine ? `${engine.registered.length} saved in Android.` : "Android build only."}
+        />
+        <StatusRow
+          label="Battery"
+          on={engine ? engine.batteryUnrestricted : undefined}
+          note={engine ? (engine.batteryUnrestricted ? "No battery limit." : "Battery saving may delay a ring.") : "Android build only."}
+        />
       </Card>
 
       <Card style={{ gap: 8 }}>
@@ -1300,7 +1596,27 @@ function ReliabilityPage({
       </Card>
 
       <Card style={{ gap: 8 }}>
-        
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+          Phone brand setting
+        </Text>
+        <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
+          {autostartHelp(engine?.manufacturer)}
+        </Text>
+        <Button
+          title="Open autostart settings"
+          compact
+          variant="soft"
+          onPress={async () => {
+            await openAutostartSettings();
+            onRefresh?.();
+          }}
+        />
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+          What this app can and cannot do
+        </Text>
         {RELIABILITY_FACTS.map((line) => (
           <View key={line} style={{ flexDirection: "row", gap: 7 }}>
             <Text style={{ color: theme.colors.accent, fontSize: 11 }}>•</Text>
@@ -1617,9 +1933,9 @@ function HelpAboutPage({
       </Card>
 
       <Card style={{ gap: 4, paddingVertical: 4 }}>
-        <LinkRow icon="💬" title="Help" subtitle="Answers and the support inbox" testID="settings-help" onPress={onHelp} />
+        <LinkRow icon="help-circle" title="Help" subtitle="Answers and the support inbox" testID="settings-help" onPress={onHelp} />
         <Divider />
-        <LinkRow icon="🌅" title="About" subtitle="Our story and a review inbox" testID="settings-about" onPress={onAbout} />
+        <LinkRow icon="information-circle" title="About" subtitle="Our story and a review inbox" testID="settings-about" onPress={onAbout} />
         <Divider />
         <LinkRow
           icon="📄"
@@ -1653,7 +1969,7 @@ function LinkRow({
       testID={testID}
       style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 }}
     >
-      <Text style={{ fontSize: 15 }}>{icon}</Text>
+      <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={theme.colors.accent} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{title}</Text>
         <Text style={{ color: theme.colors.muted, fontSize: 10, marginTop: 1 }}>{subtitle}</Text>

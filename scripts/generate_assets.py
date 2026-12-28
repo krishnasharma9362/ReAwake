@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""Regenerate every app icon asset from the master logo (rewakey-logo.png).
+"""Regenerate every app asset from the two master logos.
 
-Run this after changing rewakey-logo.png so no stale generated asset ships.
+Masters live in the repo root:
+  logo-white.png  white R on black  (Pro option)
+  logo-black.png  black R on white  (free default)
+
+Run this after changing either master so no stale generated asset ships.
 """
 import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "assets")
-MASTER = os.path.join(ROOT, "rewakey-logo.png")
+WHITE_MASTER = os.path.join(ROOT, "logo-white.png")
+BLACK_MASTER = os.path.join(ROOT, "logo-black.png")
 
 MASTER_SIZE = (1024, 1024)
 
 
-def load_master():
-    return Image.open(MASTER).convert("RGBA")
+def load(path):
+    return Image.open(path).convert("RGBA")
 
 
 def resize(img, size):
@@ -26,51 +31,60 @@ def save(img, name):
     img.save(os.path.join(ASSETS, name), optimize=True)
 
 
+def silhouette(master, size, colour, pad=162):
+    """The R shape as one flat colour on transparency, inside the safe zone."""
+    inner = MASTER_SIZE[0] - pad * 2
+    small = resize(master, (inner, inner))
+    # White pixels are the mark in logo-white.png, so they become the alpha.
+    alpha = small.convert("L")
+    mask = Image.new("L", MASTER_SIZE, 0)
+    mask.paste(alpha, (pad, pad))
+    layer = Image.new("RGBA", MASTER_SIZE, (0, 0, 0, 0))
+    flat = Image.new("RGB", MASTER_SIZE, colour)
+    layer.paste(flat, mask=mask)
+    return resize(layer, size)
+
+
 def main():
-    master = load_master()
+    white = load(WHITE_MASTER)
+    black = load(BLACK_MASTER)
 
-    # Square app icon used by Expo and the Android mipmap generator.
-    icon = resize(master, MASTER_SIZE)
-    save(icon.convert("RGB"), "icon.png")
+    # Local copies of both masters, for the Android icon script.
+    save(resize(black, MASTER_SIZE).convert("RGB"), "logo-black.png")
+    save(resize(white, MASTER_SIZE).convert("RGB"), "logo-white.png")
 
-    # Splash screen image.
-    save(icon.convert("RGB"), "splash-icon.png")
+    # Default app icon: the black mark on white, the free logo.
+    save(resize(black, MASTER_SIZE).convert("RGB"), "icon.png")
 
-    # In-app brand mark: the same logo, small, for headers and the About page.
-    save(resize(master, (256, 256)).convert("RGB"), "brand-mark.png")
+    # Splash mark. It stays the brand mark on the dark splash background.
+    save(resize(white, MASTER_SIZE).convert("RGB"), "splash-icon.png")
+
+    # In-app marks. Both are complete tiles, so they read on any theme.
+    save(resize(black, (256, 256)).convert("RGB"), "brand-mark-black.png")
+    save(resize(white, (256, 256)).convert("RGB"), "brand-mark-white.png")
+    # Kept for older imports: the free mark.
+    save(resize(black, (256, 256)).convert("RGB"), "brand-mark.png")
 
     # Web favicon.
-    save(resize(master, (48, 48)).convert("RGB"), "favicon.png")
+    save(resize(black, (48, 48)).convert("RGB"), "favicon.png")
 
-    # Adaptive icon layers. Android crops the outer third of the foreground,
-    # so the logo is drawn smaller in the safe zone. The background is the
-    # logo's own black, so the adaptive icon matches the master art.
-    fg = Image.new("RGBA", MASTER_SIZE, (0, 0, 0, 0))
-    fg.paste(resize(master, (700, 700)), ((1024 - 700) // 2, (1024 - 700) // 2))
-    save(fg, "android-icon-foreground.png")
-    bg = Image.new("RGB", MASTER_SIZE, (2, 2, 10))
+    # Adaptive icon layers for the default (black) icon.
+    save(silhouette(white, MASTER_SIZE, (10, 9, 14)), "android-icon-foreground.png")
+    bg = Image.new("RGB", MASTER_SIZE, (253, 252, 249))
     save(bg, "android-icon-background.png")
 
-    # Monochrome layer: white silhouette of the logo on transparency.
-    small = resize(master, (700, 700))
-    gray = Image.new("L", MASTER_SIZE, 0)
-    gray.paste(small.convert("L"), ((1024 - 700) // 2, (1024 - 700) // 2))
-    mono = Image.new("RGBA", MASTER_SIZE, (0, 0, 0, 0))
-    mono.putalpha(gray)
-    # Tint to white.
-    white = Image.new("RGB", MASTER_SIZE, (255, 255, 255))
-    mono.paste(white, mask=gray)
-    save(mono, "android-icon-monochrome.png")
+    # Adaptive icon layers for the Pro white icon.
+    save(silhouette(white, MASTER_SIZE, (250, 250, 252)), "android-icon-foreground-white.png")
+    bg_white = Image.new("RGB", MASTER_SIZE, (2, 2, 10))
+    save(bg_white, "android-icon-background-white.png")
+
+    # Monochrome layer: white mark on transparency, for themed icons.
+    save(silhouette(white, MASTER_SIZE, (255, 255, 255)), "android-icon-monochrome.png")
 
     # Notification icon: small white silhouette.
-    notif = resize(master, (96, 96)).convert("L")
-    notif_rgba = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
-    notif_rgba.putalpha(notif)
-    nwhite = Image.new("RGB", (96, 96), (255, 255, 255))
-    notif_rgba.paste(nwhite, mask=notif)
-    save(notif_rgba, "notification-icon.png")
+    save(silhouette(white, (96, 96), (255, 255, 255), pad=6), "notification-icon.png")
 
-    print("Regenerated assets from rewakey-logo.png")
+    print("Regenerated assets from logo-white.png and logo-black.png")
     for name in sorted(os.listdir(ASSETS)):
         if name.endswith(".png"):
             print("  assets/" + name)

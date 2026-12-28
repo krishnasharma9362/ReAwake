@@ -306,6 +306,9 @@ class RestuderAlarmModule : Module() {
         putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         putExtra("android.provider.extra.APP_PACKAGE", context.packageName)
       }
+      // Brands that stop background apps add their own switch. These are the
+      // known screens; a phone without one falls back to App Info below.
+      "autostart" -> autoStartIntent() ?: appDetails(packageUri)
       else -> appDetails(packageUri)
     }
     if (intent == null) return false
@@ -321,6 +324,27 @@ class RestuderAlarmModule : Module() {
         false
       }
     }
+  }
+
+  /** The vendor autostart page for the big Android brands, when it exists. */
+  private fun autoStartIntent(): Intent? {
+    val candidates = listOf(
+      "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+      "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+      "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+      "com.realme.securitycheck" to "com.realme.securitycheck.permission.startup.StartupAppListActivity",
+      "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+      "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
+      "com.samsung.android.lool" to "com.samsung.android.sm.ui.battery.BatteryActivity",
+      "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+      "com.oneplus.security" to "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity",
+    )
+    for ((pkg, cls) in candidates) {
+      val intent = Intent().setComponent(android.content.ComponentName(pkg, cls))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      if (canOpen(intent)) return intent
+    }
+    return null
   }
 
   private fun appDetails(packageUri: Uri): Intent =

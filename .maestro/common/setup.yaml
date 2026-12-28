@@ -1,6 +1,12 @@
 appId: com.redevelops.rewakey
 ---
-- tapOn: "Skip for now"
+# The four permission cards. Continue keeps the current real states.
 - extendedWaitUntil:
-    visible: "Morning Launch"
+    visible:
+      id: "setup-continue"
+    timeout: 20000
+- tapOn:
+    id: "setup-continue"
+- extendedWaitUntil:
+    visible: "Your first alarm"
     timeout: 20000

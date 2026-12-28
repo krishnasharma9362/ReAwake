@@ -1,0 +1,40 @@
+appId: com.redevelops.rewakey
+---
+# Themes: free picks apply, a Pro theme previews but does not apply.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "tab-settings"
+- tapOn:
+    id: "settings-appearance"
+- extendedWaitUntil:
+    visible: "Free themes"
+    timeout: 20000
+- takeScreenshot: 12-themes
+- tapOn:
+    id: "theme-aurora"
+- extendedWaitUntil:
+    visible: "Unlock with Pro"
+    timeout: 15000
+- takeScreenshot: 12-theme-preview
+- tapOn: "Unlock with Pro"
+- extendedWaitUntil:
+    visible: "Payments open soon"
+    timeout: 15000
+- takeScreenshot: 12-theme-locked
+- tapOn:
+    id: "pro-close"
+- scrollUntilVisible:
+    element:
+      text: "App logo"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: 12-logo
+- tapOn:
+    id: "logo-black"
+- back
+- tapOn:
+    id: "tab-alarms"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000

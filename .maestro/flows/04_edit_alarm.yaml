@@ -1,6 +1,6 @@
 appId: com.redevelops.rewakey
 ---
-# Open the saved alarm, change its repeat days and save again.
+# Open the first alarm, change its repeat days and save again.
 - launchApp
 - runFlow: ../common/ready.yaml
 - scrollUntilVisible:

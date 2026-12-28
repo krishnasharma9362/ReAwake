@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
@@ -120,7 +121,7 @@ export function HomeScreen({
               borderColor: theme.colors.border,
             }}
           >
-            <Text style={{ fontSize: 15 }}>⚙️</Text>
+            <Ionicons name="settings-outline" size={16} color={theme.colors.text} />
           </Pressable>
         </View>
       </FadeIn>
@@ -166,14 +167,25 @@ export function HomeScreen({
             }}
           >
             <Text style={{ color: theme.colors.muted, fontSize: 9, letterSpacing: 1.6, fontWeight: "800" }}>
-              {next ? "NEXT ALARM" : "STATUS"}
+              {next ? "NEXT ALARM" : "NO ALARM SET"}
             </Text>
-            
             {next ? (
-              <Text style={{ color: theme.colors.textSoft, fontSize: 11, marginTop: 2 }}>
-                {next.alarm.label || "Alarm"} · {repeatLabel(next.alarm.days)}
+              <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 2 }}>
+                <Text style={{ color: theme.colors.text, fontSize: 22, fontWeight: "900", letterSpacing: -0.6 }}>
+                  {alarmTime(next.alarm)}
+                </Text>
+                <Text style={{ color: theme.colors.textSoft, fontSize: 11.5, flex: 1 }}>
+                  {next.alarm.label || "Alarm"} · {repeatLabel(next.alarm.days)}
+                </Text>
+                <Text style={{ color: theme.colors.accent, fontSize: 10.5, fontWeight: "800" }}>
+                  {formatCountdown(next.at.getTime() - now.getTime())}
+                </Text>
+              </View>
+            ) : (
+              <Text style={{ color: theme.colors.textSoft, fontSize: 11.5, marginTop: 2 }}>
+                Tap New alarm to start.
               </Text>
-            ) : null}
+            )}
           </View>
 
           {/* Morning Launch: wake up, then study in one tap. */}
@@ -190,20 +202,22 @@ export function HomeScreen({
                 gap: 12,
               }}
             >
-              <Text style={{ fontSize: 24 }}>🚀</Text>
+              <Ionicons name="rocket-outline" size={22} color={theme.colors.accentText} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: theme.colors.accentText, fontSize: 15, fontWeight: "900" }}>
                   Morning Launch
                 </Text>
-                
+                <Text style={{ color: theme.colors.accentText, fontSize: 10.5, opacity: 0.8 }}>
+                  A 25-minute focus block after you wake.
+                </Text>
               </View>
               <Text style={{ color: theme.colors.accentText, fontSize: 18, fontWeight: "900" }}>›</Text>
             </LinearGradient>
           </PressScale>
 
           <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-            <Button title="+" onPress={onNew} style={{ flex: 1 }} />
-            <Button title="⏳" variant="soft" onPress={onOpenTimer} />
+            <Button title="New alarm" testID="new-alarm" onPress={onNew} style={{ flex: 1 }} />
+            <Button title="Focus" variant="soft" onPress={onOpenTimer} />
           </View>
         </HeroGradient>
       </FadeIn>
@@ -240,7 +254,7 @@ export function HomeScreen({
               <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
                 {active.length} on · {alarms.length} total
               </Text>
-              <Pressable onPress={onNew} hitSlop={8} testID="new-alarm">
+              <Pressable onPress={onNew} hitSlop={8}>
                 <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>+ New</Text>
               </Pressable>
             </View>
@@ -257,12 +271,14 @@ export function HomeScreen({
                 borderColor: theme.colors.border,
               }}
             >
-              <Text style={{ fontSize: 38 }}>😴</Text>
-              
-              <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 4 }}>
-                Make one with a wake-up mission. You will not sleep through it.
+              <Ionicons name="alarm-outline" size={34} color={theme.colors.muted} />
+              <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800", marginTop: 10 }}>
+                No alarms yet
               </Text>
-              <Button title="Set" onPress={onNew} style={{ marginTop: 14 }} />
+              <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 4, fontSize: 11.5 }}>
+                Make one with a wake-up mission.
+              </Text>
+              <Button title="Set an alarm" onPress={onNew} style={{ marginTop: 14 }} />
             </View>
           ) : (
             <View style={{ gap: 12 }}>
@@ -364,7 +380,9 @@ export function HomeScreen({
               <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14 }}>
                 {wokeToday ? "Morning report ready" : "See your morning report"}
               </Text>
-              
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 2 }}>
+                Streak, score and this week.
+              </Text>
             </View>
             <Text style={{ color: theme.colors.accent, fontSize: 18 }}>→</Text>
           </View>

@@ -130,6 +130,35 @@ export async function openNotificationSettings(): Promise<boolean> {
   }
 }
 
+/**
+ * The brand autostart page. Samsung, Xiaomi and the other big brands add
+ * their own background switch. The native side knows the pages and falls back
+ * to App Info when the phone does not have one.
+ */
+export async function openAutostartSettings(): Promise<boolean> {
+  if (Platform.OS !== "android") return false;
+  try {
+    await openEngineSettings("autostart");
+    return true;
+  } catch {
+    await openAppSettings();
+    return false;
+  }
+}
+
+/** Short, honest instruction per brand. No promise that a page exists. */
+export function autostartHelp(manufacturer: string | undefined): string {
+  const brand = (manufacturer ?? "").toLowerCase();
+  if (brand.includes("samsung")) return "Settings > Battery > Background usage limits. Keep ReWakey out of Sleeping apps.";
+  if (brand.includes("xiaomi") || brand.includes("redmi") || brand.includes("poco")) return "Security > Permissions > Autostart. Turn ReWakey on.";
+  if (brand.includes("realme")) return "Settings > Battery > App management. Allow ReWakey to run in the background.";
+  if (brand.includes("oppo")) return "Settings > Battery > App battery management. Allow background activity.";
+  if (brand.includes("vivo") || brand.includes("iqoo")) return "Settings > Battery > Background power use. Allow ReWakey.";
+  if (brand.includes("oneplus")) return "Settings > Battery > Battery optimisation. Set ReWakey to Do not optimise.";
+  if (brand.includes("huawei") || brand.includes("honor")) return "Settings > Battery > App launch. Manage ReWakey by hand.";
+  return "Some brands add their own battery limits. Allow ReWakey in the phone battery settings.";
+}
+
 /** Read the real engine state again, for example when the app resumes. */
 export async function readEngineStatus(): Promise<EngineStatus | null> {
   return engineStatus();

@@ -1,6 +1,18 @@
 appId: com.redevelops.rewakey
 ---
-- tapOn: "Skip"
+# Two taps make the first alarm: time, then Set alarm.
 - extendedWaitUntil:
-    visible: "ALARM SETUP"
+    visible:
+      id: "first-alarm-next"
+    timeout: 20000
+- tapOn:
+    id: "first-alarm-next"
+- extendedWaitUntil:
+    visible:
+      id: "first-alarm-set"
+    timeout: 15000
+- tapOn:
+    id: "first-alarm-set"
+- extendedWaitUntil:
+    visible: "Morning Launch"
     timeout: 20000

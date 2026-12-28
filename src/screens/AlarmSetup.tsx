@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BrandMark } from "../components/BrandMark";
 import { FadeIn, Label } from "../components/ui";
 import {
   askNotificationPermission,
@@ -82,10 +83,19 @@ export function AlarmSetup({
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, gap: 10 }}>
           <FadeIn>
-            <Text
-              style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 2, fontWeight: "800" }}
-            >
-              ALARM SETUP
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <BrandMark size={30} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: "900" }}>
+                  Four quick checks
+                </Text>
+                <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+                  Step 1 of 2 · Permissions
+                </Text>
+              </View>
+            </View>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 12, lineHeight: 17 }}>
+              Each one keeps your alarm on time. You can change them later.
             </Text>
             
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
@@ -233,6 +243,7 @@ export function AlarmSetup({
           </View>
 
           <Pressable
+            testID="setup-continue"
             onPress={() => {
               onSettings({ setupDone: true });
               onDone();

@@ -1,6 +1,6 @@
 appId: com.redevelops.rewakey
 ---
-# Fresh install: login with the local 101 test account, then skip onboarding.
+# Fresh install: login with the local 101 test account, then the short setup.
 - launchApp:
     clearState: true
 - runFlow:
@@ -21,17 +21,21 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "login-continue"
 - extendedWaitUntil:
-    visible: "Step 1 of 5.*"
+    visible: "Four quick checks"
     timeout: 30000
-- takeScreenshot: 01-onboarding
-- tapOn: "Skip"
+- takeScreenshot: 01-permissions
+- tapOn:
+    id: "setup-continue"
 - extendedWaitUntil:
-    visible: "ALARM SETUP"
+    visible: "Your first alarm"
     timeout: 20000
-- takeScreenshot: 01-setup
-- tapOn: "Skip for now"
+- takeScreenshot: 01-first-alarm-time
+- tapOn:
+    id: "first-alarm-next"
+- takeScreenshot: 01-first-alarm-ready
+- tapOn:
+    id: "first-alarm-set"
 - extendedWaitUntil:
     visible: "Morning Launch"
     timeout: 20000
-- assertVisible: "Morning Launch"
 - takeScreenshot: 01-home

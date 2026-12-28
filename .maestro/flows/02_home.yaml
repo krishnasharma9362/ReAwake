@@ -1,34 +1,58 @@
 appId: com.redevelops.rewakey
 ---
-# Home plus every main tab.
+# Home, then every bottom tab and every Explore tool.
 - launchApp
 - runFlow: ../common/ready.yaml
 - assertVisible: "Morning Launch"
 - takeScreenshot: 02-home
 - tapOn:
-    id: "tab-sleep"
+    id: "tab-explore"
 - extendedWaitUntil:
-    visible: ".*All offline.*"
+    visible: "Missions and focus tools."
     timeout: 15000
-- takeScreenshot: 02-sleep
+- takeScreenshot: 02-explore
 - tapOn:
-    id: "tab-timer"
+    id: "tool-focus"
 - extendedWaitUntil:
-    visible: "Timer"
+    visible: "Focus timer"
     timeout: 15000
 - takeScreenshot: 02-focus
 - tapOn:
-    id: "tab-school"
+    id: "tool-back"
+- tapOn:
+    id: "tool-sleep"
+- extendedWaitUntil:
+    visible: "Sleep sounds"
+    timeout: 15000
+- takeScreenshot: 02-sleep
+- tapOn:
+    id: "tool-back"
+- tapOn:
+    id: "tool-school"
 - extendedWaitUntil:
     visible: "Timetable"
     timeout: 15000
-- takeScreenshot: 02-school
+- takeScreenshot: 02-timetable
 - tapOn:
-    id: "tab-insights"
+    id: "tool-back"
+- tapOn:
+    id: "tab-stats"
 - extendedWaitUntil:
     visible: "Morning report"
     timeout: 15000
-- takeScreenshot: 02-report
+- takeScreenshot: 02-stats
+- tapOn:
+    id: "tab-pro"
+- extendedWaitUntil:
+    visible: "Wake up stronger."
+    timeout: 15000
+- takeScreenshot: 02-pro
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    visible: "Subscription"
+    timeout: 15000
+- takeScreenshot: 02-settings
 - tapOn:
     id: "tab-alarms"
 - extendedWaitUntil:

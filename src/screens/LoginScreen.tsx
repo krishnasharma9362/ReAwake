@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BrandMark } from "../components/BrandMark";
 import { Button } from "../components/ui";
 import { ALLOW_TEST_LOGIN } from "../config";
 import { note } from "../lib/feedback";
@@ -97,11 +98,7 @@ export function LoginScreen({
           showsVerticalScrollIndicator={false}
         >
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, gap: 9 }}>
-            <Image
-              source={require("../../assets/brand-mark.png")}
-              accessibilityLabel="ReWakey logo"
-              style={{ width: 34, height: 34, borderRadius: 10 }}
-            />
+            <BrandMark size={34} />
             <Text style={{ color: theme.colors.accent, fontSize: 10, letterSpacing: 2.6, fontWeight: "900", flex: 1 }}>
               REWAKEY
             </Text>

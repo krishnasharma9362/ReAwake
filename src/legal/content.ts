@@ -129,7 +129,7 @@ export const LEGAL_DOCS: Record<"terms" | "privacy" | "refunds", LegalDoc> = {
     "sections": [
       {
         "title": "1. Data we collect.",
-        "body": "(a) Account data if you sign in with Google: name, email, profile photo, Google account identifier (via Supabase Auth). (b) App activity: alarms/settings stored on device; if signed in, wake events, mission results, snooze counts, leaderboard score, referral/promo status, entitlement status synced to our Supabase database. (c) Purchase data: Google Play order/product/entitlement status and a hashed purchase token for verification; we never receive card/UPI details. (d) Device/technical data needed for security and diagnostics: app version, Android version, permission states, crash logs if enabled. (e) Support emails you send us."
+        "body": "(a) Account data if you sign in with Google: name, email, profile photo, Google account identifier (via Supabase Auth). (b) App activity: alarms/settings stored on device; if signed in, wake events, mission results, snooze counts, leaderboard score, referral/promo status, entitlement status synced to our Supabase database. (c) Purchase data: Google Play order/product/entitlement status and a hashed purchase token for verification; we never receive card/UPI details. (d) Device/technical data needed for security and diagnostics: app version, Android version, phone model, and crash reports. A crash report holds the error, the app version, the Android version and the phone model only. It never holds your name, email, alarm labels, alarm times, missions or support messages. Crash reports are sent to Sentry and are off when the app has no Sentry key. (e) Support emails you send us."
       },
       {
         "title": "2. Why we use it.",

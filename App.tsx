@@ -10,9 +10,11 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useColorScheme,
   Vibration,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlarmToast, type ToastState } from "./src/components/AlarmToast";
@@ -20,6 +22,8 @@ import { Reveal } from "./src/components/motion";
 import { TopPopdown } from "./src/components/TopPopdown";
 import { AlarmSetup } from "./src/screens/AlarmSetup";
 import { AlarmEditor } from "./src/screens/AlarmEditor";
+import { ExploreScreen, type ExploreTool } from "./src/screens/ExploreScreen";
+import { ProScreen } from "./src/screens/ProScreen";
 import { FocusTimer } from "./src/screens/FocusTimer";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { InsightsScreen } from "./src/screens/InsightsScreen";
@@ -33,7 +37,7 @@ import { TimerScreen } from "./src/screens/TimerScreen";
 import { TimetableScreen } from "./src/screens/TimetableScreen";
 import { WakeCheckOverlay } from "./src/screens/WakeCheckOverlay";
 import { StoreProvider, newAlarm, useStore } from "./src/store";
-import { ThemeContext, THEMES } from "./src/theme";
+import { ThemeContext, useTheme } from "./src/theme";
 import { confirmAction } from "./src/lib/feedback";
 import {
   HAS_NATIVE_ENGINE,
@@ -58,7 +62,9 @@ import { startAmbient, stopSound } from "./src/lib/sound";
 import { timerMethod } from "./src/lib/timerMethods";
 import { pickSurpriseMission } from "./src/lib/surprise";
 import { isMissionId } from "./src/missions/catalog";
-import { effectiveTheme, isPro } from "./src/lib/premium";
+import { isPro, resolveTheme } from "./src/lib/premium";
+import { startCrashReporting } from "./src/lib/crash";
+import { applyAppLogo } from "./src/lib/appIcon";
 import { withEntitlement } from "./src/lib/entitlements";
 import { SUPABASE_CONFIGURED } from "./src/config";
 import mobileAds from "react-native-google-mobile-ads";
@@ -88,6 +94,7 @@ import type {
 } from "./src/types";
 
 setupNotifications();
+startCrashReporting();
 
 const EMPTY_TIMER: TimerState = {
   total: 0,
@@ -105,15 +112,15 @@ const EMPTY_TIMER: TimerState = {
   startedAt: null,
 };
 
-type Tab = "alarms" | "sleep" | "timer" | "school" | "insights" | "settings";
+type Tab = "alarms" | "explore" | "stats" | "pro" | "settings";
 
-/** The bar holds the five main places. Settings opens from the home gear. */
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "alarms", label: "Home", icon: "🏠" },
-  { id: "sleep", label: "Sleep", icon: "🌙" },
-  { id: "timer", label: "Focus", icon: "⏳" },
-  { id: "school", label: "School", icon: "🎓" },
-  { id: "insights", label: "Report", icon: "🌅" },
+/** The bar holds the five main places, in the order a new user needs them. */
+const TABS: { id: Tab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap }[] = [
+  { id: "alarms", label: "Alarms", icon: "alarm-outline", iconOn: "alarm" },
+  { id: "explore", label: "Explore", icon: "compass-outline", iconOn: "compass" },
+  { id: "stats", label: "Stats", icon: "stats-chart-outline", iconOn: "stats-chart" },
+  { id: "pro", label: "Pro", icon: "sparkles-outline", iconOn: "sparkles" },
+  { id: "settings", label: "Settings", icon: "settings-outline", iconOn: "settings" },
 ];
 
 function Shell() {
@@ -150,14 +157,23 @@ function Shell() {
   // Every Pro gate reads this one value. The central entitlement decides it.
   const pro = isPro(state.settings);
 
-  // A Pro theme never applies without Pro, even when an old save holds it.
-  const theme = useMemo(() => {
-    const id = effectiveTheme(state.settings.theme, pro);
-    return THEMES.find((item) => item.id === id) ?? THEMES[0];
-  }, [state.settings.theme, pro]);
+  // One resolver turns the saved choice into colours. A Pro theme never
+  // applies without Pro, even when an old save holds it.
+  const systemDark = useColorScheme() === "dark";
+  const theme = useMemo(
+    () => resolveTheme(state.settings, pro, systemDark),
+    [state.settings, pro, systemDark],
+  );
+
+  // A launcher icon change is native and instant. Free users stay on black.
+  useEffect(() => {
+    void applyAppLogo(pro ? state.settings.appLogo : "black");
+  }, [pro, state.settings.appLogo]);
 
   const [now, setNow] = useState(() => new Date());
   const [tab, setTab] = useState<Tab>("alarms");
+  /** A focus, sleep or timetable tool opened from Explore. */
+  const [tool, setTool] = useState<ExploreTool | null>(null);
   const [ring, setRing] = useState<RingPayload | null>(null);
   const [snoozeUsed, setSnoozeUsed] = useState(0);
   const [editing, setEditing] = useState<Alarm | null>(null);
@@ -283,6 +299,16 @@ function Shell() {
       live = false;
     };
   }, [state.account?.id, setSettings]);
+
+  // A tool screen is one level deep. Back closes it before it leaves the app.
+  useEffect(() => {
+    if (!tool) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setTool(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [tool]);
 
   const activeCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
   const checkId = activeCheck?.id;
@@ -748,7 +774,7 @@ function Shell() {
   // Sleep soundscape audio. It stops on pause, on a tab change and on a ring.
   const sleepAudio = useRef<SoundId | null>(null);
   useEffect(() => {
-    const live = sleepOn && tab === "sleep" && !ring && !timerActive;
+    const live = sleepOn && tool === "sleep" && tab === "explore" && !ring && !timerActive;
     if (!live) {
       if (sleepAudio.current !== null) {
         sleepAudio.current = null;
@@ -840,6 +866,20 @@ function Shell() {
     );
   }
 
+  // First run: permissions first, then one quick alarm, then the home screen.
+  if (!state.settings.setupDone) {
+    return (
+      <ThemeContext.Provider value={theme}>
+        <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
+        <AlarmSetup
+          settings={state.settings}
+          onSettings={setSettings}
+          onDone={() => setSettings({ setupDone: true })}
+        />
+      </ThemeContext.Provider>
+    );
+  }
+
   if (!state.onboarded) {
     return (
       <ThemeContext.Provider value={theme}>
@@ -866,20 +906,6 @@ function Shell() {
     );
   }
 
-  // The first-run permission check, once per install. It can be skipped.
-  if (!state.settings.setupDone) {
-    return (
-      <ThemeContext.Provider value={theme}>
-        <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
-        <AlarmSetup
-          settings={state.settings}
-          onSettings={setSettings}
-          onDone={() => setSettings({ setupDone: true })}
-        />
-      </ThemeContext.Provider>
-    );
-  }
-
   return (
     <ThemeContext.Provider value={theme}>
       <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
@@ -890,7 +916,7 @@ function Shell() {
           pointerEvents="none"
         />
         <View style={{ flex: 1 }}>
-          <Reveal key={timerActive ? "focus" : tab} style={{ flex: 1 }}>
+          <Reveal key={timerActive ? "focus" : tool ?? tab} style={{ flex: 1 }}>
           {timerActive ? (
             <FocusTimer
               remaining={timerRemaining(state.timer)}
@@ -939,19 +965,25 @@ function Shell() {
               progress={state.progress}
               pro={pro}
               onNew={() => setEditing(newAlarm(state.settings))}
-              onOpenTimer={() => setTab("timer")}
+              onOpenTimer={() => {
+                setTab("explore");
+                setTool("focus");
+              }}
               onOpenSettings={() => setTab("settings")}
               onMorningLaunch={() => {
                 startMorningLaunch();
-                setTab("timer");
+                setTab("explore");
+                setTool("focus");
               }}
               onEdit={(alarm) => setEditing(alarm)}
               onToggle={(alarm) => toggleAlarm(alarm.id)}
               onUpgrade={() => setProOpen(true)}
-              onOpenInsights={() => setTab("insights")}
+              onOpenInsights={() => setTab("stats")}
               accountName={state.account?.name ?? "Guest"}
             />
-          ) : tab === "timer" ? (
+          ) : tool === "focus" ? (
+            <View style={{ flex: 1 }}>
+              <ToolBar title="Focus timer" onBack={() => setTool(null)} />
             <TimerScreen
               timer={state.timer}
               pro={pro}
@@ -984,7 +1016,10 @@ function Shell() {
               onMusic={pickMusic}
               onToggleMusic={toggleMusic}
             />
-          ) : tab === "sleep" ? (
+            </View>
+          ) : tool === "sleep" ? (
+            <View style={{ flex: 1 }}>
+              <ToolBar title="Sleep sounds" onBack={() => setTool(null)} />
             <SleepScreen
               track={state.settings.sleepTrack}
               playing={sleepOn && !ring}
@@ -1009,14 +1044,26 @@ function Shell() {
               onBreathDone={handleBreathDone}
               onUpgrade={() => setProOpen(true)}
             />
-          ) : tab === "school" ? (
-            <TimetableScreen
-              entries={state.timetable}
-              onSave={saveClass}
-              onDelete={deleteClass}
-              onToggle={toggleClass}
+            </View>
+          ) : tool === "school" ? (
+            <View style={{ flex: 1 }}>
+              <ToolBar title="Timetable" onBack={() => setTool(null)} />
+              <TimetableScreen
+                entries={state.timetable}
+                onSave={saveClass}
+                onDelete={deleteClass}
+                onToggle={toggleClass}
+              />
+            </View>
+          ) : tab === "explore" ? (
+            <ExploreScreen pro={pro} onTool={setTool} onUpgrade={() => setProOpen(true)} />
+          ) : tab === "pro" ? (
+            <ProScreen
+              settings={state.settings}
+              account={state.account}
+              onEntitlement={(entitlement) => setSettings(withEntitlement(entitlement))}
             />
-          ) : tab === "insights" ? (
+          ) : tab === "stats" ? (
             <InsightsScreen
               log={state.log}
               alarms={state.alarms}
@@ -1113,7 +1160,7 @@ function Shell() {
             style={{
               borderTopWidth: StyleSheet.hairlineWidth,
               borderTopColor: theme.colors.border,
-              backgroundColor: theme.colors.bg,
+              backgroundColor: theme.colors.chrome,
               paddingTop: 8,
               paddingBottom: Math.max(insets.bottom, 10),
               paddingHorizontal: 8,
@@ -1125,7 +1172,10 @@ function Shell() {
                 return (
                   <Pressable
                     key={item.id}
-                    onPress={() => setTab(item.id)}
+                    onPress={() => {
+                      setTool(null);
+                      setTab(item.id);
+                    }}
                     testID={`tab-${item.id}`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
@@ -1135,20 +1185,22 @@ function Shell() {
                       style={{
                         width: "100%",
                         alignItems: "center",
-                        gap: 3,
+                        gap: 4,
                         paddingVertical: 7,
                         borderRadius: 14,
                         backgroundColor: active ? theme.colors.accentSoft : "transparent",
-                        borderWidth: 1,
-                        borderColor: active ? theme.colors.accent + "55" : "transparent",
                       }}
                     >
-                      <Text style={{ fontSize: 17, opacity: active ? 1 : 0.5 }}>{item.icon}</Text>
+                      <Ionicons
+                        name={active ? item.iconOn : item.icon}
+                        size={20}
+                        color={active ? theme.colors.accent : theme.colors.chromeMuted}
+                      />
                       <Text
                         style={{
-                          color: active ? theme.colors.accent : theme.colors.muted,
-                          fontSize: 10,
-                          letterSpacing: 0.2,
+                          color: active ? theme.colors.accent : theme.colors.chromeMuted,
+                          fontSize: 9.5,
+                          letterSpacing: 0.3,
                           fontWeight: active ? "800" : "600",
                         }}
                       >
@@ -1173,8 +1225,8 @@ function Shell() {
             );
           }
           else if (target === "referral") setTab("settings");
-          else if (target === "mission") setTab("alarms");
-          else if (target === "insights") setTab("insights");
+          else if (target === "mission") setTab("explore");
+          else if (target === "insights") setTab("stats");
         }}
       />
 
@@ -1264,6 +1316,43 @@ function Shell() {
       ) : null}
 
     </ThemeContext.Provider>
+  );
+}
+
+/** A small bar above a tool screen, so Back always returns to Explore. */
+function ToolBar({ title, onBack }: { title: string; onBack: () => void }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        paddingHorizontal: 16,
+        paddingTop: 6,
+        paddingBottom: 8,
+      }}
+    >
+      <Pressable
+        onPress={onBack}
+        hitSlop={12}
+        accessibilityLabel="Back"
+        testID="tool-back"
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 17,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: theme.colors.surface,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+        }}
+      >
+        <Ionicons name="chevron-back" size={18} color={theme.colors.text} />
+      </Pressable>
+      <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: "800" }}>{title}</Text>
+    </View>
   );
 }
 

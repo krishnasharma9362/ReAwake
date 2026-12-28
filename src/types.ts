@@ -1,4 +1,11 @@
-export type ThemeId = "midnight" | "ember" | "aurora" | "ivory";
+/** Five app themes. Two are free, three need Pro. */
+export type ThemeId = "light" | "dark" | "ember" | "aurora" | "lagoon";
+
+/** Every theme has a light, dark and mixed look. Mixed is the combination. */
+export type ThemeVariant = "light" | "dark" | "mixed";
+
+/** Which master logo the app shows. Pro can pick white. */
+export type AppLogo = "black" | "white";
 
 /** Which Android volume stream and audio attributes an alarm uses. */
 
@@ -80,6 +87,12 @@ export interface Entitlement {
 
 export interface Settings {
   theme: ThemeId;
+  /** Light, dark or mixed look inside the chosen theme. */
+  themeVariant: ThemeVariant;
+  /** Follow the phone day/night setting for the two free themes. */
+  themeFollowSystem: boolean;
+  /** Launcher icon and in-app mark. Free is always black. */
+  appLogo: AppLogo;
   /** Theme used by the full-screen running timer. */
   timerTheme: TimerThemeId;
   /** Old Pro flag. Kept so an old save still loads; `entitlement` is the truth. */

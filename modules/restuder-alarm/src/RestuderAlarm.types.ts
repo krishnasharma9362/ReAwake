@@ -81,6 +81,7 @@ export type SettingsTarget =
   | "battery"
   | "batteryList"
   | "notifications"
+  | "autostart"
   | "app";
 
 export interface VolumeBlockedEvent {

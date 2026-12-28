@@ -70,7 +70,10 @@ const SAMPLE_CLASS: ClassEntry = {
 const INITIAL: AppState = {
   alarms: [SAMPLE],
   settings: {
-    theme: "midnight",
+    theme: "dark",
+    themeVariant: "dark",
+    themeFollowSystem: false,
+    appLogo: "black",
     timerTheme: "ink",
     pro: false,
     entitlement: { source: "free" },
@@ -196,15 +199,21 @@ function mergeState(raw: string | null): AppState {
     // The old alarm-stream choice is gone. Every alarm now rings on the media
     // stream only, so a saved value has no effect and is dropped.
     delete (settings as Partial<Settings> & { alarmAudioMode?: string }).alarmAudioMode;
-    // The old "daylight" theme is gone. It was light, so Ivory is the closest.
-    if (
-      settings.theme !== "midnight" &&
-      settings.theme !== "ember" &&
-      settings.theme !== "aurora" &&
-      settings.theme !== "ivory"
-    ) {
-      settings.theme = "ivory";
+    // The old "daylight" theme is gone. Old ids map to the closest new one.
+    const LEGACY_THEMES: Record<string, ThemeId> = {
+      midnight: "dark",
+      ivory: "light",
+      ember: "ember",
+      aurora: "aurora",
+    };
+    if (!["light", "dark", "ember", "aurora", "lagoon"].includes(settings.theme)) {
+      settings.theme = LEGACY_THEMES[String(settings.theme)] ?? "dark";
     }
+    if (!["light", "dark", "mixed"].includes(settings.themeVariant)) {
+      settings.themeVariant = settings.theme === "light" ? "light" : "dark";
+    }
+    if (typeof settings.themeFollowSystem !== "boolean") settings.themeFollowSystem = false;
+    if (settings.appLogo !== "white") settings.appLogo = "black";
     if (
       settings.timerTheme !== "ink" &&
       settings.timerTheme !== "aurora" &&
