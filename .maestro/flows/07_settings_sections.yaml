@@ -53,7 +53,7 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 07-settings-reliability
 - scrollUntilVisible:
     element:
-      text: "Phone brand setting"
+      text: "Phone brand autostart"
     direction: DOWN
     timeout: 15000
 - takeScreenshot: 07-settings-reliability-actions
