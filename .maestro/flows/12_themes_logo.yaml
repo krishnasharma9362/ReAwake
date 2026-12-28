@@ -5,6 +5,11 @@ appId: com.redevelops.rewakey
 - runFlow: ../common/ready.yaml
 - tapOn:
     id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-appearance"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "settings-appearance"
 - extendedWaitUntil:

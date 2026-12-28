@@ -8,8 +8,14 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Wake up stronger."
     timeout: 20000
-- assertVisible: "Payments open soon"
 - takeScreenshot: 08-pro
+- scrollUntilVisible:
+    element:
+      text: "Payments open soon"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Payments open soon"
+- takeScreenshot: 08-pro-plans
 - scrollUntilVisible:
     element:
       text: "Refer & Earn"

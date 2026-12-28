@@ -8,6 +8,11 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Subscription"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "settings-support"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "settings-support"
 - extendedWaitUntil:
