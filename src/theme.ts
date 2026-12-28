@@ -50,56 +50,81 @@ export interface ThemeDef {
   light: { accent: string; accentAlt: string; accentText: string };
   /** Accent pair on a dark canvas. */
   dark: { accent: string; accentAlt: string; accentText: string };
-  /** Tint used behind the light hero card. */
+  /** Tint used behind cards and the hero glow. */
   tint: string;
+  /** Page colour for the light look. Tinted, never plain grey. */
+  lightBg: string;
+  /** Page colour for the dark look. Tinted, never plain black. */
+  darkBg: string;
+  /** Deep brand colour. Readable on light surfaces. */
+  ink: string;
 }
 
-/** Free themes. Both are monochrome, like the logo. */
+/**
+ * Five themes with a real colour identity. Daylight is warm paper with a deep
+ * indigo and coral pair; Nightfall is a navy night with aqua and lilac. The
+ * three Pro themes each have their own canvas, not one grey base.
+ */
 export const THEME_DEFS: ThemeDef[] = [
   {
     id: "light",
     name: "Daylight",
-    tagline: "Ink on paper.",
+    tagline: "Warm paper, indigo ink.",
     pro: false,
-    light: { accent: "#14131A", accentAlt: "#4A4954", accentText: "#FFFFFF" },
+    light: { accent: "#2F47D6", accentAlt: "#E2603C", accentText: "#FFFFFF" },
     dark: { accent: "#F6F6F8", accentAlt: "#A6A6B2", accentText: "#0B0B0F" },
-    tint: "#FFFFFF",
+    tint: "#F0C3A2",
+    lightBg: "#F7EEE2",
+    darkBg: "#14131A",
+    ink: "#232453",
   },
   {
     id: "dark",
     name: "Nightfall",
-    tagline: "Soft black, low glare.",
+    tagline: "Navy night, aqua light.",
     pro: false,
-    light: { accent: "#14131A", accentAlt: "#4A4954", accentText: "#FFFFFF" },
-    dark: { accent: "#F6F6F8", accentAlt: "#8B8B97", accentText: "#0B0B0F" },
-    tint: "#1B1B22",
+    light: { accent: "#2F47D6", accentAlt: "#E2603C", accentText: "#FFFFFF" },
+    dark: { accent: "#41E0C4", accentAlt: "#8C9BFF", accentText: "#04231F" },
+    tint: "#2C4270",
+    lightBg: "#ECF1F8",
+    darkBg: "#060B18",
+    ink: "#16213F",
   },
   {
     id: "ember",
     name: "Ember",
     tagline: "Copper light, warm dark.",
     pro: true,
-    light: { accent: "#B4511F", accentAlt: "#D98A3D", accentText: "#FFFFFF" },
+    light: { accent: "#B84A17", accentAlt: "#D98A3D", accentText: "#FFFFFF" },
     dark: { accent: "#FF9E63", accentAlt: "#FFC98B", accentText: "#231007" },
-    tint: "#FFE6D5",
+    tint: "#F2A26B",
+    lightBg: "#FFF0E4",
+    darkBg: "#140B07",
+    ink: "#3A1508",
   },
   {
     id: "aurora",
     name: "Aurora",
     tagline: "Violet night, teal light.",
     pro: true,
-    light: { accent: "#5B3DF5", accentAlt: "#8F6BFF", accentText: "#FFFFFF" },
+    light: { accent: "#5433E0", accentAlt: "#0E9C8F", accentText: "#FFFFFF" },
     dark: { accent: "#B9A5FF", accentAlt: "#8FE3D6", accentText: "#140A33" },
-    tint: "#EDE7FF",
+    tint: "#C9B6FF",
+    lightBg: "#F1ECFF",
+    darkBg: "#0A0718",
+    ink: "#241452",
   },
   {
     id: "lagoon",
     name: "Lagoon",
     tagline: "Deep teal, clean air.",
     pro: true,
-    light: { accent: "#0E7C74", accentAlt: "#159E8F", accentText: "#FFFFFF" },
+    light: { accent: "#0A6F67", accentAlt: "#0E7EA8", accentText: "#FFFFFF" },
     dark: { accent: "#5FE3CE", accentAlt: "#7FD3F7", accentText: "#04231F" },
-    tint: "#DDF6F1",
+    tint: "#9BE0D2",
+    lightBg: "#E7F7F2",
+    darkBg: "#04120F",
+    ink: "#03332E",
   },
 ];
 
@@ -109,44 +134,8 @@ export const VARIANTS: { id: ThemeVariant; label: string }[] = [
   { id: "mixed", label: "Mixed" },
 ];
 
-type Canvas = {
-  bg: string;
-  bgAlt: string;
-  surface: string;
-  surfaceAlt: string;
-  text: string;
-  textSoft: string;
-  muted: string;
-  border: string;
-  ringTrack: string;
-};
-
-const LIGHT: Canvas = {
-  bg: "#F5F4F0",
-  bgAlt: "#FDFCF9",
-  surface: "#FFFFFF",
-  surfaceAlt: "#EDECE5",
-  text: "#131218",
-  textSoft: "#494852",
-  muted: "#7F7E89",
-  border: "rgba(19,18,24,0.10)",
-  ringTrack: "rgba(19,18,24,0.08)",
-};
-
-const DARK: Canvas = {
-  bg: "#08080B",
-  bgAlt: "#111116",
-  surface: "#15151B",
-  surfaceAlt: "#1E1E26",
-  text: "#F5F5F7",
-  textSoft: "#C2C2CC",
-  muted: "#84848F",
-  border: "rgba(255,255,255,0.09)",
-  ringTrack: "rgba(255,255,255,0.08)",
-};
-
 /** Blend two hex colours. `t` is the weight of the second colour. */
-function mix(a: string, b: string, t: number): string {
+export function mix(a: string, b: string, t: number): string {
   const parse = (hex: string) => {
     const clean = hex.replace("#", "");
     const full =
@@ -186,15 +175,30 @@ export function themeDef(id: ThemeId): ThemeDef {
 /**
  * Build one theme. A mixed theme keeps a light canvas for reading and adds a
  * dark bar and clock card, so it is a real combination of both looks.
+ *
+ * The light canvas carries a real tint from the theme. Text, borders and
+ * shadows are stronger than a plain white page, so the light look keeps depth.
  */
 export function buildTheme(id: ThemeId, variant: ThemeVariant): Theme {
   const def = themeDef(id);
   const mixed = variant === "mixed";
   const dark = variant === "dark";
-  const canvas = dark ? DARK : LIGHT;
   const accent = dark ? def.dark : def.light;
-  const tint = mix(def.tint, "#FFFFFF", 0.55);
-  const heroTop = dark ? mix(canvas.surface, accent.accent, 0.16) : mix("#FFFFFF", def.tint, 0.4);
+
+  const lightBg = def.lightBg;
+  const lightSurface = mix(lightBg, "#FFFFFF", 0.78);
+  const darkBg = def.darkBg;
+
+  const bg = dark ? darkBg : lightBg;
+  const bgAlt = dark ? mix(darkBg, "#FFFFFF", 0.05) : mix(lightBg, "#FFFFFF", 0.55);
+  const surface = dark ? mix(darkBg, "#FFFFFF", 0.08) : lightSurface;
+  const surfaceAlt = dark ? mix(darkBg, "#FFFFFF", 0.13) : mix(def.tint, "#FFFFFF", 0.68);
+
+  const text = dark ? "#F6F6FA" : "#17141F";
+  const textSoft = dark ? "#CDCDDB" : "#413C4C";
+  const muted = dark ? "#9595A8" : "#6A6475";
+  const border = dark ? "rgba(255,255,255,0.12)" : rgba(def.ink, 0.16);
+  const ringTrack = dark ? "rgba(255,255,255,0.10)" : rgba(def.ink, 0.10);
 
   return {
     id: def.id,
@@ -202,27 +206,29 @@ export function buildTheme(id: ThemeId, variant: ThemeVariant): Theme {
     name: def.name,
     tagline: def.tagline,
     colors: {
-      bg: canvas.bg,
-      bgAlt: canvas.bgAlt,
-      surface: canvas.surface,
-      surfaceAlt: canvas.surfaceAlt,
-      text: canvas.text,
-      textSoft: canvas.textSoft,
-      muted: canvas.muted,
+      bg,
+      bgAlt,
+      surface,
+      surfaceAlt,
+      text,
+      textSoft,
+      muted,
       accent: accent.accent,
       accentAlt: accent.accentAlt,
       accentText: accent.accentText,
-      accentSoft: rgba(accent.accent, dark ? 0.16 : 0.10),
-      border: canvas.border,
-      danger: dark ? "#FF8189" : "#B23A2F",
-      success: dark ? "#6FE0B4" : "#1D7A5B",
-      ringTrack: canvas.ringTrack,
-      gradient: dark ? [heroTop, canvas.bg] : [tint, canvas.bgAlt],
-      glow: rgba(accent.accent, dark ? 0.26 : 0.18),
-      overlay: rgba(dark ? "#05050A" : "#FFFDF8", 0.92),
-      chrome: mixed ? DARK.bg : canvas.bg,
-      chromeText: mixed ? DARK.text : canvas.text,
-      chromeMuted: mixed ? DARK.muted : canvas.muted,
+      accentSoft: rgba(accent.accent, dark ? 0.20 : 0.14),
+      border,
+      danger: dark ? "#FF8189" : "#A62E22",
+      success: dark ? "#6FE0B4" : "#14664B",
+      ringTrack,
+      gradient: dark
+        ? [mix(surface, accent.accent, 0.14), darkBg]
+        : [mix(def.tint, lightSurface, 0.42), lightBg],
+      glow: rgba(accent.accentAlt, dark ? 0.28 : 0.26),
+      overlay: rgba(dark ? "#05050A" : "#FFFDF8", 0.94),
+      chrome: mixed ? def.darkBg : bg,
+      chromeText: mixed ? "#F6F6FA" : text,
+      chromeMuted: mixed ? "#9595A8" : muted,
       isDark: dark,
     },
   };

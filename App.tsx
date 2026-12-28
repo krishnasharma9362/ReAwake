@@ -38,7 +38,7 @@ import { TimetableScreen } from "./src/screens/TimetableScreen";
 import { WakeCheckOverlay } from "./src/screens/WakeCheckOverlay";
 import { StoreProvider, newAlarm, useStore } from "./src/store";
 import { ThemeContext, useTheme } from "./src/theme";
-import { confirmAction } from "./src/lib/feedback";
+import { confirmAction, note } from "./src/lib/feedback";
 import {
   HAS_NATIVE_ENGINE,
   engineStatus,
@@ -53,6 +53,8 @@ import {
   type RingingAlarm,
 } from "./src/lib/alarmEngine";
 import {
+  cancelWakeCheckNotice,
+  scheduleWakeCheckNotice,
   sendTestNotification,
   setupNotifications,
   syncNotifications,
@@ -62,6 +64,8 @@ import { startAmbient, stopSound } from "./src/lib/sound";
 import { timerMethod } from "./src/lib/timerMethods";
 import { pickSurpriseMission } from "./src/lib/surprise";
 import { isMissionId } from "./src/missions/catalog";
+import { isAlarmLocked } from "./src/lib/alarmLock";
+import { randomQuote } from "./src/lib/quotes";
 import { isPro, resolveTheme } from "./src/lib/premium";
 import { startCrashReporting } from "./src/lib/crash";
 import { applyAppLogo } from "./src/lib/appIcon";
@@ -619,10 +623,14 @@ function Shell() {
       );
     }
     if (ring.kind === "alarm" && ring.wakeCheck) {
+      // The quote is random and is never chosen by the user.
+      const quote = randomQuote();
+      const at = Date.now() + ring.checkDelay * 60_000;
       setChecks((list) => [
         ...list,
-        { id: id(), at: Date.now() + ring.checkDelay * 60_000, ring: { ...ring, id: id() } },
+        { id: id(), at, ring: { ...ring, id: id(), wakeQuote: quote.id } },
       ]);
+      void scheduleWakeCheckNotice(at, quote.text);
     }
     setSnoozeUsed(0);
     setRing(null);
@@ -662,9 +670,21 @@ function Shell() {
       const key = response.notification.request.identifier;
       if (answered.current === key) return;
       answered.current = key;
-      const data = response.notification.request.content.data as { alarmId?: string } | null;
+      const data = response.notification.request.content.data as
+        | { alarmId?: string; screen?: string }
+        | null;
       const alarm = state.alarms.find((item) => item.id === data?.alarmId);
-      if (!alarm) return;
+      if (!alarm) {
+        // A notice that is not an alarm opens the screen it belongs to.
+        if (data?.screen === "settings") setTab("settings");
+        else if (data?.screen === "pro") setTab("pro");
+        else if (data?.screen === "stats") setTab("stats");
+        else if (data?.screen === "explore") {
+          setTab("explore");
+          setTool(null);
+        }
+        return;
+      }
       setSnoozeUsed(0);
       setRing(ringFrom(alarm));
     };
@@ -886,6 +906,7 @@ function Shell() {
         <StatusBar style={theme.colors.isDark ? "light" : "dark"} />
         <Onboarding
           pro={state.settings.pro}
+          onEmailOptIn={(emailOptIn) => setSettings({ emailOptIn, emailOptInAt: emailOptIn ? Date.now() : undefined })}
           onUpgrade={() => setProOpen(true)}
           onSkip={finishOnboarding}
           onDone={(alarm) => {
@@ -975,7 +996,13 @@ function Shell() {
                 setTab("explore");
                 setTool("focus");
               }}
-              onEdit={(alarm) => setEditing(alarm)}
+              onEdit={(alarm) => {
+                if (isAlarmLocked(alarm)) {
+                  note("Alarm locked", "It cannot be edited until it rings.");
+                  return;
+                }
+                setEditing(alarm);
+              }}
               onToggle={(alarm) => toggleAlarm(alarm.id)}
               onUpgrade={() => setProOpen(true)}
               onOpenInsights={() => setTab("stats")}
@@ -1306,8 +1333,12 @@ function Shell() {
           key={checkId}
           check={activeCheck}
           haptics={state.settings.haptics}
-          onAwake={() => setChecks((list) => list.filter((check) => check.id !== checkId))}
+          onAwake={() => {
+            void cancelWakeCheckNotice();
+            setChecks((list) => list.filter((check) => check.id !== checkId));
+          }}
           onExpired={() => {
+            void cancelWakeCheckNotice();
             setChecks((list) => list.filter((check) => check.id !== checkId));
             setSnoozeUsed(0);
             setRing({ ...activeCheck.ring, id: id() });

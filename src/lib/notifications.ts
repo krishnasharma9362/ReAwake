@@ -18,6 +18,7 @@ const CHANNEL_BEDTIME = "reminders-bedtime";
 const CHANNEL_CLASS = "reminders-class";
 const CHANNEL_TIMER = "timer";
 const CHANNEL_TIMER_END = "timer-end";
+const CHANNEL_WAKE_CHECK = "wake-check";
 
 /** Minutes before the next alarm that the reminder can arrive. */
 const UPCOMING_MINUTES = 30;
@@ -92,6 +93,13 @@ async function prepareChannels(tone: string): Promise<void> {
     ...base,
     name: "Focus timer finished",
     description: "One notice when a focus block ends.",
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+  // Quiet channel for the running timer. It must never sound like an alarm.
+  await Notifications.setNotificationChannelAsync(CHANNEL_WAKE_CHECK, {
+    ...base,
+    name: "Wake-up Check",
+    description: "A check some minutes after an alarm.",
     importance: Notifications.AndroidImportance.HIGH,
   });
   // Quiet channel for the running timer. It must never sound like an alarm.
@@ -237,7 +245,14 @@ async function runSync(
 ): Promise<void> {
   if (!enabled) return;
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    // Cancel only the notices this file owns. A planned Wake-up Check notice
+    // must survive an alarm or timer change.
+    const planned = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
+    await Promise.all(
+      planned
+        .filter((item) => /^(upcoming:|bedtime$|class:|timer-end:)/.test(item.identifier))
+        .map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier).catch(() => undefined)),
+    );
     const granted = await requestNotificationPermission();
     if (!granted) return;
     const tone = toneFile(settings.notifyTone);
@@ -374,4 +389,41 @@ export async function sendTestNotification(delaySeconds: number): Promise<boolea
   } catch {
     return false;
   }
+}
+
+/**
+ * Tells the user that a Wake-up Check is coming, with the quote they must
+ * type. The notice opens the check screen when it is tapped.
+ */
+export async function scheduleWakeCheckNotice(at: number, quote: string): Promise<void> {
+  if (!enabled) return;
+  try {
+    const granted = await requestNotificationPermission();
+    if (!granted) return;
+    await prepareChannels("beeps.wav");
+    const minutes = Math.max(1, Math.round((at - Date.now()) / 60_000));
+    await Notifications.scheduleNotificationAsync({
+      identifier: "wake-check",
+      content: {
+        title: `Wake-up Check in ${minutes} min`,
+        body: quote,
+        sound: "beeps.wav",
+        data: { screen: "wake-check" },
+        priority: Notifications.AndroidNotificationPriority.HIGH as string,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: new Date(at),
+        channelId: CHANNEL_WAKE_CHECK,
+      },
+    });
+  } catch {
+    // The in-app check still runs.
+  }
+}
+
+export async function cancelWakeCheckNotice(): Promise<void> {
+  if (!enabled) return;
+  await Notifications.cancelScheduledNotificationAsync("wake-check").catch(() => undefined);
+  await Notifications.dismissNotificationAsync("wake-check").catch(() => undefined);
 }

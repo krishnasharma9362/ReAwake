@@ -64,14 +64,14 @@ export function quoteById(id?: string): Quote {
   return QUOTES.find((item) => item.id === id) ?? QUOTES[0];
 }
 
-/** Loose match, so capital letters and extra spaces do not fail the check. */
+/** One random quote from the full list. The user never picks it. */
+export function randomQuote(): Quote {
+  return QUOTES[Math.floor(Math.random() * QUOTES.length)] ?? QUOTES[0];
+}
+
+/** Exact match. Only extra spaces at the ends or in the middle are ignored. */
 export function quotesMatch(typed: string, quote: string): boolean {
-  const clean = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+  const clean = (value: string) => value.replace(/\s+/g, " ").trim();
   const target = clean(quote);
   if (!target) return false;
   return clean(typed) === target;

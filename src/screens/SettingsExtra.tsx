@@ -171,6 +171,24 @@ export function NotificationsPage({
         />
       </Card>
 
+      <Card style={{ gap: 8 }}>
+        <Label>Notice types</Label>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: theme.colors.text, fontWeight: "700", fontSize: 13 }}>Alarm (essential)</Text>
+            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>Cannot be turned off.</Text>
+          </View>
+          <Text style={{ color: theme.colors.success, fontSize: 11, fontWeight: "800" }}>On</Text>
+        </View>
+        <Divider />
+        <Toggle
+          title="Offers & updates"
+          subtitle="Pro offers, streaks and news, max 3 a week."
+          value={settings.notifyOffers === true}
+          onChange={(notifyOffers) => onSettings({ notifyOffers })}
+        />
+      </Card>
+
       <Card style={{ gap: 10 }}>
         <Label>Reminders</Label>
         <Toggle

@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { Card, Label, ScreenHeader } from "../components/ui";
+import { Card, Label, PressScale, ScreenHeader } from "../components/ui";
+import { Reveal } from "../components/motion";
 import { MissionPreview } from "../components/MissionPreview";
 import {
   MISSIONS,
@@ -9,20 +11,30 @@ import {
   missionsByCategory,
   type MissionInfo,
 } from "../missions/catalog";
-import { useTheme } from "../theme";
+import { mix, useTheme } from "../theme";
 
 export type ExploreTool = "focus" | "sleep" | "school";
 
-const TOOLS: { id: ExploreTool; icon: keyof typeof Ionicons.glyphMap; title: string; line: string }[] = [
-  { id: "focus", icon: "hourglass-outline", title: "Focus timer", line: "Pomodoro and deep work blocks." },
-  { id: "sleep", icon: "moon-outline", title: "Sleep sounds", line: "Calm tracks with a sleep timer." },
-  { id: "school", icon: "school-outline", title: "Timetable", line: "Class reminders before each period." },
+const TOOLS: {
+  id: ExploreTool;
+  emoji: string;
+  title: string;
+  line: string;
+  colours: [string, string];
+}[] = [
+  { id: "focus", emoji: "⏳", title: "Focus", line: "Deep work blocks", colours: ["#5B4BF5", "#9C6BFF"] },
+  { id: "sleep", emoji: "🌙", title: "Sleep", line: "Calm soundscapes", colours: ["#0E7C9B", "#3FC9C1"] },
+  { id: "school", emoji: "🎒", title: "Classes", line: "Timetable alerts", colours: ["#D9603B", "#F2A65A"] },
 ];
 
-/**
- * Explore holds the missions and the three focus tools. Every card opens a
- * real screen; nothing here is a placeholder.
- */
+/** One colour family per mission group, so the grid reads at a glance. */
+const CATEGORY_COLOUR: Record<string, string> = {
+  "Math & Logic": "#5B4BF5",
+  Memory: "#C2418A",
+  "Body & Movement": "#E2603C",
+  Focus: "#0E8C7F",
+};
+
 export function ExploreScreen({
   pro,
   onTool,
@@ -38,129 +50,135 @@ export function ExploreScreen({
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 14 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader title="Explore" subtitle="Missions and focus tools." />
+        <ScreenHeader title="Explore" subtitle="Missions, focus and sleep." />
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          {TOOLS.map((tool) => (
-            <Pressable
-              key={tool.id}
-              onPress={() => onTool(tool.id)}
-              testID={`tool-${tool.id}`}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flex: 1,
-                backgroundColor: theme.colors.surface,
-                borderRadius: 18,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                padding: 12,
-                gap: 8,
-                opacity: pressed ? 0.85 : 1,
-              })}
-            >
-              <View
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 12,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: theme.colors.accentSoft,
-                }}
-              >
-                <Ionicons name={tool.icon} size={18} color={theme.colors.accent} />
-              </View>
-              <Text style={{ color: theme.colors.text, fontSize: 12.5, fontWeight: "800" }}>
-                {tool.title}
-              </Text>
-              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 14 }}>
-                {tool.line}
-              </Text>
-            </Pressable>
+          {TOOLS.map((tool, index) => (
+            <Reveal key={tool.id} delay={index * 60} style={{ flex: 1 }}>
+              <PressScale onPress={() => onTool(tool.id)} testID={`tool-${tool.id}`}>
+                <LinearGradient
+                  colors={tool.colours}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ borderRadius: 20, padding: 13, gap: 9, minHeight: 118 }}
+                >
+                  <Text style={{ fontSize: 25 }}>{tool.emoji}</Text>
+                  <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "900" }}>{tool.title}</Text>
+                  <Text style={{ color: "rgba(255,255,255,0.86)", fontSize: 10.5 }}>{tool.line}</Text>
+                </LinearGradient>
+              </PressScale>
+            </Reveal>
           ))}
         </View>
 
-        <Card style={{ gap: 4 }}>
-          <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "800" }}>
-            {MISSIONS.length} wake-up missions
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text style={{ color: theme.colors.text, fontSize: 17, fontWeight: "900", flex: 1 }}>
+            Missions
           </Text>
-          <Text style={{ color: theme.colors.muted, fontSize: 11.5, lineHeight: 16 }}>
-            Finish one to stop the alarm. Tap a mission to try it.
-          </Text>
-        </Card>
-
-        {MISSION_CATEGORIES.map((category) => (
-          <View key={category.name} style={{ gap: 8 }}>
-            <Label>{category.name}</Label>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {missionsByCategory(category.name).map((mission) => (
-                <Pressable
-                  key={mission.id}
-                  onPress={() => setOpen(mission)}
-                  testID={`mission-${mission.id}`}
-                  accessibilityRole="button"
-                  style={({ pressed }) => ({
-                    width: "48%",
-                    flexGrow: 1,
-                    backgroundColor: theme.colors.surface,
-                    borderRadius: 16,
-                    borderWidth: 1,
-                    borderColor: theme.colors.border,
-                    padding: 12,
-                    gap: 4,
-                    opacity: pressed ? 0.85 : 1,
-                  })}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Ionicons
-                      name={mission.sensor ? "phone-portrait-outline" : "sparkles-outline"}
-                      size={13}
-                      color={theme.colors.accent}
-                    />
-                    <Text style={{ color: theme.colors.muted, fontSize: 9.5, fontWeight: "800", letterSpacing: 0.6 }}>
-                      {mission.tag.toUpperCase()}
-                    </Text>
-                  </View>
-                  <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-                    {mission.name}
-                  </Text>
-                  <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 14 }} numberOfLines={2}>
-                    {mission.how}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        ))}
+          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>{MISSIONS.length} games</Text>
+        </View>
 
         {!pro ? (
-          <Card style={{ gap: 8 }}>
-            <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "800" }}>
-              More missions with Pro
-            </Text>
-            <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
-              Stack up to five missions on one alarm.
-            </Text>
-            <Pressable
-              onPress={onUpgrade}
-              accessibilityRole="button"
+          <Pressable onPress={onUpgrade} testID="explore-pro">
+            <LinearGradient
+              colors={[mix(theme.colors.accent, theme.colors.bg, 0.15), theme.colors.surface]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={{
-                alignSelf: "flex-start",
-                paddingHorizontal: 14,
-                paddingVertical: 8,
-                borderRadius: 999,
-                backgroundColor: theme.colors.accent,
+                borderRadius: 16,
+                padding: 12,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
               }}
             >
-              <Text style={{ color: theme.colors.accentText, fontSize: 11.5, fontWeight: "900" }}>
-                See Pro
+              <Text style={{ fontSize: 18 }}>✨</Text>
+              <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800", flex: 1 }}>
+                Stack up to 5 missions with Pro
               </Text>
-            </Pressable>
-          </Card>
+              <Ionicons name="chevron-forward" size={16} color={theme.colors.accent} />
+            </LinearGradient>
+          </Pressable>
         ) : null}
+
+        {MISSION_CATEGORIES.map((category, section) => {
+          const colour = CATEGORY_COLOUR[category.name] ?? theme.colors.accent;
+          const tintBg = mix(theme.colors.surface, colour, theme.colors.isDark ? 0.16 : 0.10);
+          return (
+            <Reveal key={category.name} delay={section * 40} style={{ gap: 9 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+                <Text style={{ fontSize: 16 }}>{category.icon}</Text>
+                <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "900", flex: 1 }}>
+                  {category.name}
+                </Text>
+                <View
+                  style={{
+                    width: 22,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: colour,
+                  }}
+                />
+              </View>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 9 }}>
+                {missionsByCategory(category.name).map((mission) => (
+                  <PressScale
+                    key={mission.id}
+                    onPress={() => setOpen(mission)}
+                    testID={`mission-${mission.id}`}
+                    style={{ width: "47%", flexGrow: 1 }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor: tintBg,
+                        borderRadius: 18,
+                        borderWidth: 1,
+                        borderColor: mix(colour, theme.colors.bg, 0.62),
+                        padding: 12,
+                        gap: 7,
+                        minHeight: 104,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 12,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: colour,
+                        }}
+                      >
+                        <Text style={{ fontSize: 17 }}>{mission.emoji}</Text>
+                      </View>
+                      <Text
+                        style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}
+                        numberOfLines={1}
+                      >
+                        {mission.name}
+                      </Text>
+                      <Text style={{ color: theme.colors.muted, fontSize: 10 }} numberOfLines={1}>
+                        {mission.tag}
+                      </Text>
+                    </View>
+                  </PressScale>
+                ))}
+              </View>
+            </Reveal>
+          );
+        })}
+
+        <Card style={{ gap: 5 }}>
+          <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+            Finish one to stop the alarm
+          </Text>
+          <Text style={{ color: theme.colors.muted, fontSize: 11 }}>Tap any mission to try it.</Text>
+        </Card>
       </ScrollView>
 
       <Modal visible={open !== null} animationType="slide" transparent onRequestClose={() => setOpen(null)}>
@@ -168,8 +186,8 @@ export function ExploreScreen({
           <View
             style={{
               backgroundColor: theme.colors.bg,
-              borderTopLeftRadius: 26,
-              borderTopRightRadius: 26,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
               borderTopWidth: 1,
               borderColor: theme.colors.border,
               padding: 20,
@@ -178,12 +196,25 @@ export function ExploreScreen({
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 14,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor:
+                    CATEGORY_COLOUR[open ? categoryName(open) : ""] ?? theme.colors.accent,
+                }}
+              >
+                <Text style={{ fontSize: 20 }}>{open?.emoji}</Text>
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: theme.colors.text, fontSize: 19, fontWeight: "900" }}>
                   {open?.name}
                 </Text>
                 <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 2 }}>
-                  {open?.tag} mission{open?.sensor ? " · uses a phone sensor" : ""}
+                  {open?.tag} mission
                 </Text>
               </View>
               <Pressable onPress={() => setOpen(null)} hitSlop={12} accessibilityLabel="Close">
@@ -191,7 +222,9 @@ export function ExploreScreen({
               </Pressable>
             </View>
             {open ? <MissionPreview id={open.id} /> : null}
-            <Text style={{ color: theme.colors.textSoft, fontSize: 13, lineHeight: 19 }}>{open?.how}</Text>
+            <Text style={{ color: theme.colors.textSoft, fontSize: 12.5, lineHeight: 18 }}>
+              {open?.how}
+            </Text>
             <Pressable
               onPress={() => setOpen(null)}
               style={{
@@ -201,11 +234,24 @@ export function ExploreScreen({
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: theme.colors.accentText, fontSize: 14, fontWeight: "800" }}>Close</Text>
+              <Text style={{ color: theme.colors.accentText, fontSize: 14, fontWeight: "800" }}>
+                Close
+              </Text>
             </Pressable>
           </View>
         </View>
       </Modal>
     </View>
   );
+}
+
+function categoryName(mission: MissionInfo): string {
+  return missionCategoryOf(mission);
+}
+
+function missionCategoryOf(mission: MissionInfo): string {
+  if (mission.tag === "Logic") return "Math & Logic";
+  if (mission.tag === "Memory") return "Memory";
+  if (mission.tag === "Body") return "Body & Movement";
+  return "Focus";
 }

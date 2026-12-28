@@ -23,6 +23,7 @@ import type {
   WakeLog,
 } from "./types";
 import { dateKey, id } from "./lib/time";
+import { isAlarmLocked } from "./lib/alarmLock";
 import { normalizeEntitlement } from "./lib/entitlements";
 import {
   DAILY_QUESTS,
@@ -53,7 +54,8 @@ const SAMPLE: Alarm = {
   loud: false,
   wakeCheck: false,
   checkDelay: 3,
-  wakeQuote: "q1",
+  lockEnabled: false,
+  lockMinutes: 10,
 };
 
 const SAMPLE_CLASS: ClassEntry = {
@@ -112,6 +114,8 @@ const INITIAL: AppState = {
     notifyTimetable: true,
     notifyTone: "dawn",
     setupDone: false,
+    notifyOffers: false,
+    emailOptIn: false,
   },
   timetable: [SAMPLE_CLASS],
   timer: {
@@ -213,6 +217,8 @@ function mergeState(raw: string | null): AppState {
       settings.themeVariant = settings.theme === "light" ? "light" : "dark";
     }
     if (typeof settings.themeFollowSystem !== "boolean") settings.themeFollowSystem = false;
+    if (typeof settings.notifyOffers !== "boolean") settings.notifyOffers = false;
+    if (typeof settings.emailOptIn !== "boolean") settings.emailOptIn = false;
     if (settings.appLogo !== "white") settings.appLogo = "black";
     if (
       settings.timerTheme !== "ink" &&
@@ -363,11 +369,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toggleAlarm = useCallback((alarmId: string) => {
     setState((current) => ({
       ...current,
-      alarms: current.alarms.map((item) =>
-        item.id === alarmId
-          ? { ...item, enabled: !item.enabled, lastFired: item.enabled ? item.lastFired : undefined }
-          : item,
-      ),
+      alarms: current.alarms.map((item) => {
+        if (item.id !== alarmId) return item;
+        // A locked alarm cannot be turned off inside the app before it rings.
+        if (item.enabled && isAlarmLocked(item)) return item;
+        return {
+          ...item,
+          enabled: !item.enabled,
+          lastFired: item.enabled ? item.lastFired : undefined,
+        };
+      }),
     }));
   }, []);
 
@@ -684,7 +695,8 @@ export function newAlarm(settings?: Settings): Alarm {
     // Wake-up Check is a Pro feature, so a new alarm never starts with it.
     wakeCheck: false,
     checkDelay: 3,
-    wakeQuote: "q1",
+    lockEnabled: false,
+    lockMinutes: 10,
   };
 }
 

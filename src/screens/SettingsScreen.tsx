@@ -18,12 +18,12 @@ import { SupportScreen } from "./SupportScreen";
 import { HelpScreen } from "./HelpScreen";
 import { SUPPORT_EMAIL } from "../config";
 import { SoundPicker } from "./SoundPicker";
-import { DiagnosticsPage, ExtremePage, NotificationsPage, PermissionCard, StatusRow } from "./SettingsExtra";
+import { ExtremePage, NotificationsPage, PermissionCard, StatusRow } from "./SettingsExtra";
 import { TermsScreen } from "./TermsScreen";
 import { LegalScreen, type LegalDocId } from "./LegalScreen";
 import { ReferralCard } from "../components/ReferralCard";
 import { APP_VERSION } from "../lib/version";
-import { requestDeviceAdmin, disableDeviceAdmin } from "../lib/deviceAdmin";
+import { requestDeviceAdmin, disableDeviceAdmin, isDeviceAdminActive } from "../lib/deviceAdmin";
 import { showPrivacyOptions } from "../services/consent";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
 import { THEME_DEFS, VARIANTS, buildTheme, themeDef, useTheme } from "../theme";
@@ -79,14 +79,8 @@ type Page =
   | "referral"
   | "help";
 
-const CALM_TRACKS: SoundId[] = [
-  "forestRain",
-  "rainyLoop",
-  "deepFocus",
-  "lofiChords",
-  "softPiano",
-  "oceanCalm",
-];
+const FOCUS_TRACKS: SoundId[] = ["deepFocus", "lofiChords", "softPiano", "lofiStudy", "nightDesk", "lakedawn"];
+const SLEEP_TRACKS: SoundId[] = ["forestRain", "rainyLoop", "oceanCalm", "quietRoom", "brownNoise", "stillWater"];
 
 export interface SettingsCounts {
   alarms: number;
@@ -143,6 +137,7 @@ export function SettingsScreen({
   onFavouriteSound?: (id: SoundId) => void;
 }) {
   const theme = useTheme();
+  const [adminActive, setAdminActive] = useState(false);
   const [stack, setStack] = useState<Page[]>(["main"]);
   const [termsOpen, setTermsOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null);
@@ -150,6 +145,16 @@ export function SettingsScreen({
   const [aboutOpen, setAboutOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    void isDeviceAdminActive().then((value) => {
+      if (live) setAdminActive(value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [resumeTick]);
   const page = stack[stack.length - 1];
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -338,14 +343,6 @@ export function SettingsScreen({
               testID="settings-appearance"
               onPress={() => push("appearance")}
             />
-            <Divider />
-            <LinkRow
-              icon="settings"
-              title="Advanced alarm test"
-              subtitle="Next alarm, schedule and engine state."
-              testID="settings-diagnostics"
-              onPress={() => push("diagnostics")}
-            />
           </Card>
         </FadeIn>
 
@@ -429,14 +426,17 @@ export function SettingsScreen({
           <Card style={{ gap: 8 }}>
             <ToggleLine
               title="Uninstall protection"
-              subtitle="Blocks uninstall until you turn it off."
-              value={settings.uninstallProtectionEnabled === true}
-              onChange={async (uninstallProtectionEnabled) => {
-                if (uninstallProtectionEnabled) {
+              subtitle={adminActive ? "On. Turn off here." : "Off. Turns on in Android settings."}
+              value={adminActive}
+              onChange={async (wanted) => {
+                if (wanted) {
                   const ok = await requestDeviceAdmin();
-                  if (ok) onSettings({ uninstallProtectionEnabled: true });
+                  setAdminActive(ok);
+                  onSettings({ uninstallProtectionEnabled: ok });
+                  note(ok ? "Uninstall protection on" : "Not turned on", ok ? "Device admin is active." : "Complete the Android screen to turn it on.");
                 } else {
-                  await disableDeviceAdmin();
+                  const ok = await disableDeviceAdmin();
+                  setAdminActive(!ok ? adminActive : false);
                   onSettings({ uninstallProtectionEnabled: false });
                 }
               }}
@@ -476,6 +476,7 @@ export function SettingsScreen({
           account={account}
           counts={counts}
           settings={settings}
+          onSettings={onSettings}
           onSignOut={onSignOut}
           onSignIn={onSignIn}
           onRename={onRename}
@@ -530,17 +531,6 @@ export function SettingsScreen({
           onTest={onTestNotification}
           onOpen={onOpenEngineSettings}
           engine={engine}
-        />
-      ) : null}
-
-      {page === "diagnostics" ? (
-        <DiagnosticsPage
-          engine={engine}
-          notice={notice}
-          onRefresh={onRefreshEngine}
-          onOpen={onOpenEngineSettings}
-          onTestNativeAlarm={onTestNativeAlarm}
-          onTestRing={onTestRing}
         />
       ) : null}
 
@@ -665,12 +655,6 @@ function AlarmHub({
       title: "Alarm reliability",
       subtitle: "Notifications, exact alarms, full screen, battery",
       state: engine ? (engine.exactAllowed ? "allowed" : "attention") : "unknown",
-    },
-    {
-      page: "diagnostics",
-      icon: "🧪",
-      title: "Diagnostics",
-      subtitle: "Next alarm, schedule, registered alarms",
     },
   ];
 
@@ -1096,6 +1080,7 @@ function AccountDataPage({
   account,
   counts,
   settings,
+  onSettings,
   onSignOut,
   onSignIn,
   onRename,
@@ -1105,6 +1090,7 @@ function AccountDataPage({
   account: Account | null;
   counts: SettingsCounts;
   settings: Settings;
+  onSettings: (patch: Partial<Settings>) => void;
   onSignOut: () => void;
   onSignIn: () => void;
   onRename: (name: string) => void;
@@ -1233,6 +1219,15 @@ function AccountDataPage({
             TEST account: this phone only, no server writes.
           </Text>
         ) : null}
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <ToggleLine
+          title="Email updates"
+          subtitle="Pro discounts and new mission alerts."
+          value={settings.emailOptIn === true}
+          onChange={(emailOptIn) => onSettings({ emailOptIn, emailOptInAt: emailOptIn ? Date.now() : undefined })}
+        />
       </Card>
 
       {account ? (
@@ -1411,10 +1406,8 @@ function ReliabilityPage({
   notice,
   tick,
   onRefresh,
-  onOpen,
-  onTestRing,
   onTestNativeAlarm,
-  onReminders,
+  onTestRing,
 }: {
   engine?: EngineStatus | null;
   notice?: string | null;
@@ -1447,124 +1440,48 @@ function ReliabilityPage({
     onRefresh?.();
   };
 
-  const notificationState: CheckState =
-    engine?.notificationsAllowed === false
-      ? "not_allowed"
-      : engine?.notificationsAllowed === true
-        ? "allowed"
-        : checkFromBoolean(permission === "granted" ? true : permission === "denied" ? false : null);
-
-  const exactState: CheckState = engine ? checkFromBoolean(engine.exactAllowed) : "unknown";
-  const fullScreenState: CheckState = engine
-    ? engine.sdk >= 34
-      ? checkFromBoolean(engine.fullScreenAllowed)
-      : "attention"
-    : "unknown";
-  const batteryState: CheckState = engine
-    ? checkFromBoolean(engine.batteryUnrestricted)
-    : "unknown";
-  const samsung = (engine?.manufacturer ?? "").toLowerCase().includes("samsung");
+  const notificationOk = permission === "granted";
+  const exactOk = engine?.exactAllowed === true;
+  const fullOk = engine ? (engine.sdk >= 34 ? engine.fullScreenAllowed : true) : false;
+  const batteryOk = engine?.batteryUnrestricted === true;
+  const ready = [notificationOk, exactOk, fullOk, batteryOk].filter(Boolean).length;
 
   return (
-    <View style={{ gap: 12 }}>
-      <Card style={{ gap: 6 }}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Label>Real engine state</Label>
-          <View style={{ flex: 1 }} />
-          <Pressable onPress={onRefresh} hitSlop={8}>
-            <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>Refresh</Text>
-          </Pressable>
-        </View>
-        <StatusRow
-          label="Exact alarms"
-          on={engine ? engine.exactAllowed : undefined}
-          note={engine ? (engine.exactAllowed ? "On time, even in Doze." : "Android may ring a few minutes late.") : "Android build only."}
-        />
-        <StatusRow
-          label="Alarms saved"
-          on={engine ? engine.registered.length > 0 : undefined}
-          note={engine ? `${engine.registered.length} saved in Android.` : "Android build only."}
-        />
-        <StatusRow
-          label="Battery"
-          on={engine ? engine.batteryUnrestricted : undefined}
-          note={engine ? (engine.batteryUnrestricted ? "No battery limit." : "Battery saving may delay a ring.") : "Android build only."}
-        />
-      </Card>
-
-      <Card style={{ gap: 8 }}>
-        <Label>Full-screen self-test</Label>
-        <StatusRow
-          label="Full-screen"
-          on={engine ? engine.fullScreenAllowed : undefined}
-          note={
-            engine
-              ? engine.fullScreenAllowed
-                ? "Allowed. The alarm can cover the lock screen."
-                : "Blocked. Allow it, then test again."
-              : "Android build only."
-          }
-        />
-        <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>
-          1. Lock the phone. 2. Tap Ring in 30s. 3. Screen wakes with the alarm.
-        </Text>
-        {engine && engine.sdk >= 34 && !engine.fullScreenAllowed ? (
-          <Text style={{ color: theme.colors.danger, fontSize: 10.5, lineHeight: 15 }}>
-            Android 14+ blocks the full-screen alarm until this is allowed.
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "900" }}>
+            {ready} of 4 ready
           </Text>
-        ) : null}
-        {notice ? (
-          <View style={{ gap: 2 }}>
-            <Text style={{ color: theme.colors.muted, fontSize: 9.5, letterSpacing: 1.2, fontWeight: "800" }}>
-              RESULT
-            </Text>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16 }}>{notice}</Text>
-          </View>
-        ) : null}
-        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-          <Button
-            title="Allow full-screen"
-            compact
-            variant="soft"
-            onPress={async () => {
-              const opened = await openFullScreenSettings();
-              if (!opened) await openAppSettings();
-              onRefresh?.();
-            }}
-          />
-          <Button
-            title="Ring in 30s"
-            compact
-            onPress={onTestNativeAlarm ?? onTestRing}
-          />
+          <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>One fix each.</Text>
         </View>
-      </Card>
+        <Pressable onPress={onRefresh} hitSlop={8} testID="reliability-refresh">
+          <Ionicons name="refresh" size={18} color={theme.colors.accent} />
+        </Pressable>
+      </View>
 
       <PermissionCard
         icon="🔔"
         title="Notifications"
-        state={notificationState}
-        summary="Shows the ringing alarm. Needed for a closed-app ring."
-        note="Without this, an alarm cannot ring while the app is closed."
-        actionLabel={permission === "granted" ? "Open notification settings" : busy ? "Asking…" : "Allow notifications"}
+        state={notificationOk ? "allowed" : permission === "denied" ? "not_allowed" : "unknown"}
+        summary="Rings with the app closed."
+        actionLabel={notificationOk ? "Manage" : busy ? "Asking…" : "Allow"}
         onAction={async () => {
-          if (permission === "granted") {
+          if (notificationOk) {
             await openNotificationSettings();
             return;
           }
           await ask();
         }}
-        secondaryLabel="App info"
-        onSecondary={() => void openAppSettings()}
       />
 
       <PermissionCard
         icon="⏰"
-        title="Alarms"
-        state={exactState}
-        summary="Rings on the exact minute, even in Doze."
-        note="When this is off, Android may move the alarm a few minutes later. It still rings."
-        actionLabel={exactState === "allowed" ? "Manage" : "Enable"}
+        title="Exact alarms"
+        state={engine ? checkFromBoolean(exactOk) : "unknown"}
+        summary="Rings on the exact minute."
+        note={exactOk ? undefined : "Late rings are possible without this."}
+        actionLabel={exactOk ? "Manage" : "Allow"}
         onAction={async () => {
           const opened = await openExactAlarmSettings();
           if (!opened) await openAppSettings();
@@ -1574,15 +1491,11 @@ function ReliabilityPage({
 
       <PermissionCard
         icon="🖥️"
-        title="Full-screen"
-        state={fullScreenState}
-        summary="Covers the lock screen on Android 14 and later."
-        note={
-          fullScreenState === "attention"
-            ? "No separate permission on this Android version."
-            : "Keep the Full-screen alarm switch in behaviour on too."
-        }
-        actionLabel={fullScreenState === "allowed" ? "Manage" : "Enable"}
+        title="Full-screen alarm"
+        state={engine ? (engine.sdk >= 34 ? checkFromBoolean(fullOk) : "allowed") : "unknown"}
+        summary="Shows over the lock screen."
+        note={engine && engine.sdk < 34 ? "Not needed on this Android version." : undefined}
+        actionLabel={fullOk ? "Manage" : "Allow"}
         onAction={async () => {
           const opened = await openFullScreenSettings();
           if (!opened) await openAppSettings();
@@ -1593,10 +1506,9 @@ function ReliabilityPage({
       <PermissionCard
         icon="🔋"
         title="Battery"
-        state={batteryState}
-        summary="Keeps Android from delaying ReWakey's alarms."
-        note={(samsung ? `${SAMSUNG_HINT} ` : "") + "This asks for ReWakey only, never for the whole phone."}
-        actionLabel={batteryState === "allowed" ? "Manage" : "Fix"}
+        state={engine ? checkFromBoolean(batteryOk) : "unknown"}
+        summary="No delay in deep sleep."
+        actionLabel={batteryOk ? "Manage" : "Allow"}
         onAction={async () => {
           await openBatteryRequest();
           onRefresh?.();
@@ -1606,26 +1518,17 @@ function ReliabilityPage({
       />
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-          Reminders
+        <Text style={{ color: theme.colors.text, fontSize: 12.5, fontWeight: "800" }}>
+          Phone brand autostart
         </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
-          Bedtime, class and focus notices with a sound.
-        </Text>
-        <Button title="Reminder settings" variant="soft" compact onPress={onReminders} />
-      </Card>
-
-      <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-          Phone brand setting
-        </Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5 }} numberOfLines={2}>
           {autostartHelp(engine?.manufacturer)}
         </Text>
         <Button
           title="Open autostart settings"
           compact
           variant="soft"
+          testID="reliability-autostart"
           onPress={async () => {
             await openAutostartSettings();
             onRefresh?.();
@@ -1634,18 +1537,19 @@ function ReliabilityPage({
       </Card>
 
       <Card style={{ gap: 8 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
-          What this app can and cannot do
+        <Text style={{ color: theme.colors.text, fontSize: 12.5, fontWeight: "800" }}>
+          Real test
         </Text>
-        {RELIABILITY_FACTS.map((line) => (
-          <View key={line} style={{ flexDirection: "row", gap: 7 }}>
-            <Text style={{ color: theme.colors.accent, fontSize: 11 }}>•</Text>
-            <Text style={{ color: theme.colors.textSoft, fontSize: 11, lineHeight: 16, flex: 1 }}>
-              {line}
-            </Text>
-          </View>
-        ))}
-        <Button title="Play test now" variant="soft" compact onPress={onTestRing} />
+        <Button
+          title="Ring in 30 seconds"
+          compact
+          testID="reliability-test"
+          onPress={onTestNativeAlarm ?? onTestRing}
+        />
+        <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
+          Lock the phone first. Force stop and power off stop every alarm.
+        </Text>
+        {notice ? <Text style={{ color: theme.colors.accent, fontSize: 10.5 }}>{notice}</Text> : null}
       </Card>
     </View>
   );
@@ -1752,13 +1656,13 @@ function SoundsPage({
         <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
           Plays under your focus timer.
         </Text>
-        <TrackRow value={settings.focusMusic} onPick={(focusMusic) => onSettings({ focusMusic })} />
+        <TrackRow tracks={FOCUS_TRACKS} value={settings.focusMusic} onPick={(focusMusic) => onSettings({ focusMusic })} />
         <Divider />
         <Label>Sleep soundscape</Label>
         <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
           Plays on the sleep screen.
         </Text>
-        <TrackRow value={settings.sleepTrack} onPick={(sleepTrack) => onSettings({ sleepTrack })} />
+        <TrackRow tracks={SLEEP_TRACKS} value={settings.sleepTrack} onPick={(sleepTrack) => onSettings({ sleepTrack })} />
       </Card>
 
       <SoundPicker
@@ -1780,11 +1684,11 @@ function SoundsPage({
   );
 }
 
-function TrackRow({ value, onPick }: { value: SoundId; onPick: (id: SoundId) => void }) {
+function TrackRow({ tracks, value, onPick }: { tracks: SoundId[]; value: SoundId; onPick: (id: SoundId) => void }) {
   const theme = useTheme();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-      {CALM_TRACKS.map((id) => {
+      {tracks.map((id) => {
         const selected = value === id;
         return (
           <Pressable
@@ -1969,6 +1873,29 @@ function HelpAboutPage({
   );
 }
 
+/** Each settings group keeps one colour, so the list reads without labels. */
+const ICON_TONE: Record<string, string> = {
+  person: "#5B4BF5",
+  sparkles: "#C2418A",
+  gift: "#D9603B",
+  "musical-notes": "#0E8C9B",
+  time: "#B84A17",
+  "volume-high": "#7A3FC4",
+  flag: "#C2418A",
+  "shield-checkmark": "#14795F",
+  notifications: "#2F6BD6",
+  "color-palette": "#8A4FD3",
+  settings: "#5F6474",
+  chatbubbles: "#0E8C9B",
+  "help-circle": "#2F6BD6",
+  "document-text": "#5F6474",
+  "lock-closed": "#14795F",
+  refresh: "#B84A17",
+  options: "#C2418A",
+  "information-circle": "#2F6BD6",
+  wrap: "#D9603B",
+};
+
 function LinkRow({
   icon,
   title,
@@ -1983,13 +1910,25 @@ function LinkRow({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const tone = ICON_TONE[icon] ?? theme.colors.accent;
   return (
     <Pressable
       onPress={onPress}
       testID={testID}
-      style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9 }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9 }}
     >
-      <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={theme.colors.accent} />
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 11,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: theme.colors.isDark ? `${tone}33` : `${tone}1F`,
+        }}
+      >
+        <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={tone} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{title}</Text>
         <Text style={{ color: theme.colors.muted, fontSize: 10, marginTop: 1 }}>{subtitle}</Text>

@@ -59,6 +59,9 @@ export interface Alarm {
   checkDelay: number;
   /** Id of the quote the user must type at the wake-up check. */
   wakeQuote?: string;
+  /** Minutes before the alarm when it becomes locked. 0 = off. */
+  lockEnabled?: boolean;
+  lockMinutes?: number;
   lastFired?: string;
 }
 
@@ -166,6 +169,12 @@ export interface Settings {
   notifyTone: SoundId;
   /** The guided permission setup is finished. */
   setupDone: boolean;
+  /** Optional offers and update notices. Never alarm alerts. */
+  notifyOffers: boolean;
+  /** The user asked for Pro discounts and mission news by email. */
+  emailOptIn: boolean;
+  /** When the email opt-in was given. */
+  emailOptInAt?: number;
   /** User-enabled uninstall protection preference. The OS device-admin step is separate. */
   uninstallProtectionEnabled?: boolean;
   /** User-enabled anti-sleep-bypass preference. */

@@ -243,6 +243,54 @@ export function AlarmSetup({
             />
           </View>
 
+          <View
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              padding: 13,
+              gap: 8,
+            }}
+          >
+            <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>
+              Stay on time
+            </Text>
+            <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 16 }}>
+              Alarm alerts, wake streaks and occasional Pro offers.
+            </Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Pressable
+                onPress={async () => {
+                  await askNotificationPermission();
+                  await refresh();
+                }}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  alignItems: "center",
+                  backgroundColor: theme.colors.accent,
+                }}
+              >
+                <Text style={{ color: theme.colors.accentText, fontWeight: "800", fontSize: 12 }}>Allow</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => undefined}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  alignItems: "center",
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                }}
+              >
+                <Text style={{ color: theme.colors.textSoft, fontWeight: "700", fontSize: 12 }}>Not now</Text>
+              </Pressable>
+            </View>
+          </View>
+
           <Pressable
             testID="setup-continue"
             onPress={() => {

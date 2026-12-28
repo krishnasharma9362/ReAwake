@@ -12,7 +12,7 @@ import {
   missionsByCategory,
   type MissionInfo,
 } from "../missions/catalog";
-import { QUOTES, quoteById } from "../lib/quotes";
+import { randomQuote } from "../lib/quotes";
 import { soundName } from "../lib/sounds";
 import { WAKE_CHECK_FEATURE } from "../lib/premium";
 import { DAY_SHORT, repeatLabel } from "../lib/time";
@@ -63,8 +63,6 @@ export function AlarmEditor({
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [missionInfo, setMissionInfo] = useState<MissionInfo | null>(null);
-  const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteDraft, setQuoteDraft] = useState(draft.wakeQuote ?? QUOTES[0].id);
   const [wakeInfo, setWakeInfo] = useState(false);
   const [limitNote, setLimitNote] = useState<string | null>(null);
   const [dupWarn, setDupWarn] = useState(false);
@@ -99,10 +97,6 @@ export function AlarmEditor({
 
   const toggleMission = (missionId: MissionId) => {
     if (draft.missions.includes(missionId)) {
-      if (draft.missions.length === 1) {
-        setLimitNote("Keep at least one mission. It is what stops the alarm.");
-        return;
-      }
       patch({ missions: draft.missions.filter((item) => item !== missionId) });
       return;
     }
@@ -115,7 +109,7 @@ export function AlarmEditor({
 
   const summary =
     selectedMissions.length === 0
-      ? "No mission"
+      ? "No mission · stop with one tap"
       : selectedMissions.length === 1
         ? selectedMissions[0].name
         : `${selectedMissions[0].name} +${selectedMissions.length - 1}`;
@@ -128,7 +122,7 @@ export function AlarmEditor({
     onSave({
       ...draft,
       label: draft.label.trim(),
-      missions: draft.missions.length > 0 ? draft.missions : ["math"],
+      missions: draft.missions,
       enabled: true,
     });
   };
@@ -527,7 +521,7 @@ export function AlarmEditor({
                         )}
                       </View>
                       <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 15 }}>
-                        Type a quote after you dismiss the alarm.
+                        A random quote, shown after you dismiss.
                       </Text>
                     </View>
                     <Switch
@@ -538,8 +532,7 @@ export function AlarmEditor({
                           return;
                         }
                         if (value) {
-                          setQuoteDraft(draft.wakeQuote ?? QUOTES[0].id);
-                          setQuoteOpen(true);
+                          patch({ wakeCheck: true, wakeQuote: randomQuote().id });
                           return;
                         }
                         patch({ wakeCheck: false });
@@ -557,28 +550,9 @@ export function AlarmEditor({
                   ) : null}
                   {draft.wakeCheck ? (
                     <View style={{ gap: 6 }}>
-                      <Pressable
-                        onPress={() => {
-                          setQuoteDraft(draft.wakeQuote ?? QUOTES[0].id);
-                          setQuoteOpen(true);
-                        }}
-                        style={{
-                          borderRadius: 12,
-                          borderWidth: 1,
-                          borderColor: theme.colors.border,
-                          backgroundColor: theme.colors.surfaceAlt,
-                          padding: 10,
-                          gap: 3,
-                        }}
-                      >
-                        
-                        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>
-                          “{quoteById(draft.wakeQuote).text}”
-                        </Text>
-                        <Text style={{ color: theme.colors.accent, fontSize: 10, fontWeight: "800" }}>
-                          Change quote
-                        </Text>
-                      </Pressable>
+                      <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+                        The quote is random for each alarm. It cannot be chosen.
+                      </Text>
                       <View style={{ flexDirection: "row", gap: 5, flexWrap: "wrap" }}>
                         {[1, 2, 3, 5, 10].map((delay) => (
                           <Chip
@@ -594,6 +568,52 @@ export function AlarmEditor({
                 </View>
               </View>
             ) : null}
+          </View>
+
+          {/* Lock alarm: app-level guard for the minutes before a ring. */}
+          <View
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: draft.lockEnabled ? theme.colors.accent : theme.colors.border,
+              padding: 14,
+              gap: 8,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <Text style={{ fontSize: 18 }}>🔒</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "800" }}>
+                  Lock alarm
+                </Text>
+                <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+                  No off or edit before it rings.
+                </Text>
+              </View>
+              <Switch
+                value={draft.lockEnabled === true}
+                onValueChange={(lockEnabled) => patch({ lockEnabled })}
+                trackColor={{ false: theme.colors.ringTrack, true: theme.colors.accent }}
+                thumbColor={draft.lockEnabled ? theme.colors.accentText : theme.colors.muted}
+                testID="alarm-lock-switch"
+              />
+            </View>
+            {draft.lockEnabled ? (
+              <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+                {[5, 10, 15, 30].map((minutes) => (
+                  <Chip
+                    key={minutes}
+                    label={`${minutes} min`}
+                    selected={(draft.lockMinutes ?? 10) === minutes}
+                    onPress={() => patch({ lockMinutes: minutes })}
+                  />
+                ))}
+              </View>
+            ) : null}
+            <Text style={{ color: theme.colors.muted, fontSize: 10, lineHeight: 14 }}>
+              Stops changes in ReWakey. The phone power button stays yours.
+            </Text>
           </View>
 
           {!isNew ? (
@@ -836,67 +856,6 @@ export function AlarmEditor({
           </View>
         ) : null}
 
-        {/* Quote picker, opened when the wake-up check turns on. */}
-        <Modal animationType="slide" visible={quoteOpen} onRequestClose={() => setQuoteOpen(false)}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                paddingHorizontal: 16,
-                paddingVertical: 10,
-              }}
-            >
-              <Pressable onPress={() => setQuoteOpen(false)} hitSlop={12}>
-                <Text style={{ color: theme.colors.textSoft, fontSize: 13 }}>Cancel</Text>
-              </Pressable>
-              <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14 }}>
-                Wake-up quote
-              </Text>
-              <View style={{ width: 44 }} />
-            </View>
-            
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 6, paddingBottom: 40 }}>
-              {QUOTES.map((quote) => {
-                const selected = quoteDraft === quote.id;
-                return (
-                  <Pressable
-                    key={quote.id}
-                    onPress={() => setQuoteDraft(quote.id)}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 10,
-                      paddingVertical: 11,
-                      paddingHorizontal: 12,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      borderColor: selected ? theme.colors.accent : theme.colors.border,
-                      backgroundColor: selected ? theme.colors.accentSoft : theme.colors.surface,
-                    }}
-                  >
-                    <Text style={{ flex: 1, color: theme.colors.text, fontSize: 13, lineHeight: 19 }}>
-                      {quote.text}
-                    </Text>
-                    <Text style={{ color: theme.colors.accent, fontWeight: "900", fontSize: 13 }}>
-                      {selected ? "✓" : ""}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-            <View style={{ padding: 16 }}>
-              <Button
-                title="Use this quote"
-                onPress={() => {
-                  patch({ wakeCheck: true, wakeQuote: quoteDraft });
-                  setQuoteOpen(false);
-                }}
-              />
-            </View>
-          </SafeAreaView>
-        </Modal>
       </SafeAreaView>
     </Modal>
   );

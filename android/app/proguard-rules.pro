@@ -12,3 +12,20 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# Expo and React Native
+-keep class com.facebook.react.** { *; }
+-keep class expo.modules.** { *; }
+-keep class host.exp.exponent.** { *; }
+
+# Supabase / OkHttp / Kotlin serialization
+-keep class io.github.jan.supabase.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-keep class okhttp3.** { *; }
+-keep class okio.** { *; }
+
+# Sentry
+-keep class io.sentry.** { *; }
+
+# Google Mobile Ads
+-keep class com.google.android.gms.ads.** { *; }

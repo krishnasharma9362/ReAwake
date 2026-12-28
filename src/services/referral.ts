@@ -188,18 +188,20 @@ export function supabaseReferralService(): ReferralService {
       const { data: userData } = await supabase.auth.getUser();
       const id = userData.user?.id;
       if (!id) return { ok: false, message: "Sign in before you claim a code." };
-      const { error } = await supabase
-        .from("profiles")
-        .update({ referred_by: code })
-        .eq("id", id)
-        .is("referred_by", null);
+      const { data, error } = await supabase.functions.invoke("referral-qualify", {
+        body: { code },
+      });
       if (error) {
         return {
           ok: false,
-          message: "Could not save the code. The referral-qualify function must claim it on the server.",
+          message: "Could not reach the referral service. Try again later.",
         };
       }
-      return { ok: true, message: "Code saved. The reward is added after your first alarm." };
+      const body = (data ?? {}) as { ok?: boolean; status?: string; message?: string };
+      if (body.ok !== true) {
+        return { ok: false, message: body.message || "That code could not be claimed." };
+      }
+      return { ok: true, message: body.message || "Code saved. The reward is added after your first alarm." };
     },
   };
 }

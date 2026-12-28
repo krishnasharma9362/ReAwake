@@ -1,6 +1,7 @@
 import { NativeModules, Platform } from "react-native";
 
 import { supabase } from "../lib/supabase";
+import { TEST_FEATURES } from "../lib/testChannels";
 
 export type IntegrityAction = "sign_in" | "purchase" | "promo" | "referral" | "rewarded_pro";
 
@@ -28,8 +29,10 @@ export async function getIntegrityToken(action: IntegrityAction): Promise<string
 export async function verifyIntegrity(action: IntegrityAction): Promise<IntegrityResult> {
   const token = await getIntegrityToken(action);
   if (!token) {
-    // Fail-safe: skip verification when no token is available.
-    return { ok: true };
+    // No token means the device cannot prove it is genuine. A test channel
+    // build has no Play Integrity key, so it is trusted there only.
+    if (TEST_FEATURES) return { ok: true };
+    return { ok: false, message: "This device could not be verified." };
   }
   if (!supabase) {
     return { ok: false, message: "Integrity verification is not connected." };

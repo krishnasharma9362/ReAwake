@@ -24,11 +24,13 @@ export function Onboarding({
   pro,
   onDone,
   onSkip,
+  onEmailOptIn,
 }: {
   pro: boolean;
   onDone: (alarm: Alarm) => void;
   onSkip: () => void;
   onUpgrade: () => void;
+  onEmailOptIn?: (value: boolean) => void;
 }) {
   const theme = useTheme();
   const [step, setStep] = useState(0);
@@ -37,10 +39,12 @@ export function Onboarding({
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [mission, setMission] = useState<MissionId>("math");
   const [label, setLabel] = useState("");
+  const [emailOptIn, setEmailOptIn] = useState(false);
 
   const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 
   const finish = () => {
+    onEmailOptIn?.(emailOptIn);
     onDone({
       id: `alarm-${Date.now().toString(36)}`,
       hour,
@@ -223,6 +227,29 @@ export function Onboarding({
                   fontSize: 14,
                 }}
               />
+              <Pressable
+                onPress={() => setEmailOptIn((value) => !value)}
+                style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 }}
+              >
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 6,
+                    borderWidth: 1,
+                    borderColor: emailOptIn ? theme.colors.accent : theme.colors.border,
+                    backgroundColor: emailOptIn ? theme.colors.accent : "transparent",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {emailOptIn ? <Text style={{ color: theme.colors.accentText, fontSize: 12, fontWeight: "900" }}>✓</Text> : null}
+                </View>
+                <Text style={{ color: theme.colors.textSoft, fontSize: 11.5, flex: 1 }}>
+                  Get Pro discounts and new mission alerts by email.
+                </Text>
+              </Pressable>
+
               <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
                 The alarm rings at full volume, even on the lock screen.
               </Text>

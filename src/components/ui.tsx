@@ -387,10 +387,14 @@ export function PressScale({
   children,
   onPress,
   style,
+  testID,
+  accessibilityLabel,
 }: {
   children: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
+  accessibilityLabel?: string;
 }) {
   const reduced = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
@@ -405,7 +409,14 @@ export function PressScale({
   };
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
-      <Pressable onPress={onPress} onPressIn={() => spring(0.975)} onPressOut={() => spring(1)}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => spring(0.975)}
+        onPressOut={() => spring(1)}
+        testID={testID}
+        accessibilityRole={onPress ? "button" : undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
         {children}
       </Pressable>
     </Animated.View>

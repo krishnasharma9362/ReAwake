@@ -28,13 +28,17 @@ export interface PrivacyOptionsResult {
 
 export async function showPrivacyOptions(): Promise<PrivacyOptionsResult> {
   try {
+    const info = await AdsConsent.requestInfoUpdate();
+    if (info.privacyOptionsRequirementStatus !== "REQUIRED") {
+      return { ok: false, message: "Privacy options are not required in your region." };
+    }
     await AdsConsent.showPrivacyOptionsForm();
     return { ok: true, message: "Privacy options opened." };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     return {
       ok: false,
-      message: `Privacy options form is not available in this build: ${detail}`,
+      message: `Privacy options form is not available: ${detail}`,
     };
   }
 }

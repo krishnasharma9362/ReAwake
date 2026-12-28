@@ -72,18 +72,6 @@ appId: com.redevelops.rewakey
 - back
 - scrollUntilVisible:
     element:
-      id: "settings-diagnostics"
-    direction: DOWN
-    timeout: 15000
-- tapOn:
-    id: "settings-diagnostics"
-- extendedWaitUntil:
-    visible: "Next alarm:.*"
-    timeout: 15000
-- takeScreenshot: 07-settings-diagnostics
-- back
-- scrollUntilVisible:
-    element:
       id: "settings-missions"
     direction: DOWN
     timeout: 15000
