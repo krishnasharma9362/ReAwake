@@ -48,7 +48,7 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "settings-reliability"
 - extendedWaitUntil:
-    visible: "Engine state"
+    visible: "Exact alarms"
     timeout: 15000
 - takeScreenshot: 07-settings-reliability
 - scrollUntilVisible:
