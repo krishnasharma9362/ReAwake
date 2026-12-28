@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AppState,
   Image,
@@ -150,6 +150,13 @@ export function SettingsScreen({
   const [supportOpen, setSupportOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
   const page = stack[stack.length - 1];
+  const scrollRef = useRef<ScrollView>(null);
+
+  // A new page always opens at the top. Without this, the scroll position of
+  // the previous page stayed, so a short page opened halfway down.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [page]);
 
   const push = (next: Page) => setStack((current) => [...current, next]);
   const back = () => {
@@ -457,6 +464,7 @@ export function SettingsScreen({
   }
   return (
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={{ padding: 16, paddingBottom: 130, gap: 12 }}
       showsVerticalScrollIndicator={false}
     >

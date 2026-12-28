@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { BrandMark } from "../components/BrandMark";
 import { FadeIn, Label } from "../components/ui";
 import {
@@ -131,7 +132,7 @@ export function AlarmSetup({
 
           <FadeIn delay={30}>
             <PermissionRow
-              icon="🔔"
+              icon="notifications-outline"
               title="Notifications"
               state={notifications}
               action={notifications === "allowed" ? "Manage" : "Allow"}
@@ -152,7 +153,7 @@ export function AlarmSetup({
 
           <FadeIn delay={60}>
             <PermissionRow
-              icon="⏰"
+              icon="alarm-outline"
               title="Alarms"
               state={exact}
               action={exact === "allowed" ? "Manage" : "Enable"}
@@ -169,7 +170,7 @@ export function AlarmSetup({
 
           <FadeIn delay={90}>
             <PermissionRow
-              icon="🖥️"
+              icon="phone-portrait-outline"
               title="Full-screen"
               state={full}
               action={full === "unavailable" ? "Manage" : full === "allowed" ? "Manage" : "Enable"}
@@ -190,7 +191,7 @@ export function AlarmSetup({
 
           <FadeIn delay={120}>
             <PermissionRow
-              icon="🔋"
+              icon="battery-half-outline"
               title="Battery"
               state={battery}
               action={battery === "allowed" ? "Manage" : "Fix"}
@@ -322,7 +323,7 @@ function PermissionRow({
             backgroundColor: theme.colors.surfaceAlt,
           }}
         >
-          <Text style={{ fontSize: 16 }}>{icon}</Text>
+          <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={theme.colors.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "800" }}>

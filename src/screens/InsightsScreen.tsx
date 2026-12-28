@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Label } from "../components/ui";
@@ -144,8 +145,9 @@ export function InsightsScreen({
             borderColor: theme.colors.accent,
           }}
         >
+          <Ionicons name="trophy-outline" size={13} color={theme.colors.accent} />
           <Text style={{ color: theme.colors.accent, fontSize: 11, fontWeight: "800" }}>
-            🏆 Leaderboard
+            Leaderboard
           </Text>
         </Pressable>
       </View>
@@ -163,7 +165,11 @@ export function InsightsScreen({
           gap: 12,
         }}
       >
-        <Text style={{ fontSize: 30 }}>{todayEntry ? "🌅" : "😴"}</Text>
+        <Ionicons
+          name={todayEntry ? "sunny-outline" : "moon-outline"}
+          size={28}
+          color={todayEntry ? theme.colors.accent : theme.colors.muted}
+        />
         <View style={{ flex: 1 }}>
           <Text style={{ color: theme.colors.text, fontSize: 16, fontWeight: "800" }}>
             {todayEntry ? `Up at ${clockOf(minutesOf(todayEntry))}` : "Not up yet today"}
