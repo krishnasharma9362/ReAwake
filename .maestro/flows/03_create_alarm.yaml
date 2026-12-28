@@ -14,3 +14,12 @@ appId: com.redevelops.rewakey
     visible: "Morning Launch"
     timeout: 15000
 - takeScreenshot: 03-alarm-saved
+# The new alarm starts enabled for a few minutes from now. Turn it off so it
+# does not ring in the middle of a later flow.
+- swipe:
+    direction: UP
+    duration: 400
+- tapOn:
+    id: "alarm-switch"
+    index: 1
+- takeScreenshot: 03-alarm-disabled

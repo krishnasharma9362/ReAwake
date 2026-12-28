@@ -348,6 +348,7 @@ export function HomeScreen({
                             </View>
                           </View>
                           <Switch
+                            testID="alarm-switch"
                             value={on}
                             onValueChange={() => onToggle(alarm)}
                             trackColor={{ false: theme.colors.ringTrack, true: theme.colors.accent }}
