@@ -24,7 +24,7 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 12-theme-preview
 - tapOn: "Unlock with Pro"
 - extendedWaitUntil:
-    visible: "Payments open soon"
+    visible: "Wake up stronger"
     timeout: 15000
 - takeScreenshot: 12-theme-locked
 - tapOn:
