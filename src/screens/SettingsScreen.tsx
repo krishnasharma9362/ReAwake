@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
+import type { ScrollViewInstance } from "react-native";
 import {
   AppState,
   Image,
@@ -150,7 +151,7 @@ export function SettingsScreen({
   const [supportOpen, setSupportOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
   const page = stack[stack.length - 1];
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // A new page always opens at the top. Without this, the scroll position of
   // the previous page stayed, so a short page opened halfway down.
