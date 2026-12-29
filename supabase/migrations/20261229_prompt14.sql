@@ -85,3 +85,10 @@ create policy "profiles own read" on public.profiles for select using (auth.uid(
 create policy "entitlements own read" on public.entitlements for select using (auth.uid() = user_id);
 create policy "wake_events own insert" on public.wake_events for insert with check (auth.uid() = user_id);
 create policy "referrals own read" on public.referrals for select using (auth.uid() = referrer_id or auth.uid() = referred_id);
+
+update public.profiles
+set referral_code = 'RAW' || upper(substr(md5(id::text), 1, 4))
+where referral_code is null;
+
+create policy "profiles own insert" on public.profiles for insert with check (auth.uid() = id);
+create policy "profiles own update" on public.profiles for update using (auth.uid() = id);

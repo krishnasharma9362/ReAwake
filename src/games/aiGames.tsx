@@ -41,7 +41,7 @@ function CameraGate({ children, onFallback }: { children: React.ReactNode; onFal
   return <>{children}</>;
 }
 
-function RepCounter({ label, axis, threshold, onSolved }: { label: string; axis: "x" | "y" | "z"; threshold: number; onSolved: () => void }) {
+function RepCounter({ label, axis, threshold, target, onSolved }: { label: string; axis: "x" | "y" | "z"; threshold: number; target: number; onSolved: () => void }) {
   const [count, setCount] = useState(0);
   const last = useRef(0);
   const solved = useRef(false);
@@ -53,7 +53,7 @@ function RepCounter({ label, axis, threshold, onSolved }: { label: string; axis:
         last.current = now;
         setCount((current) => {
           const next = current + 1;
-          if (next >= TARGET_REPS && !solved.current) {
+          if (next >= target && !solved.current) {
             solved.current = true;
             onSolved();
           }
@@ -66,51 +66,55 @@ function RepCounter({ label, axis, threshold, onSolved }: { label: string; axis:
   }, [axis, onSolved, threshold]);
   return (
     <View style={{ gap: 8 }}>
-      <Text>{label}: {count}/{TARGET_REPS}</Text>
-      <Text>Move until the count reaches {TARGET_REPS}.</Text>
+      <Text>{label}: {count}/{target}</Text>
+      <Text>Move until the count reaches {target}.</Text>
     </View>
   );
 }
 
-export function AiPushups({ onSolved }: GameProps) {
+export function AiPushups({ target, onSolved }: GameProps) {
+  const reps = target ?? TARGET_REPS;
   return (
     <GameFrame prompt="AI Push-ups">
       <CameraGate onFallback={onSolved}>
-        <RepCounter label="Push-ups" axis="z" threshold={0.35} onSolved={onSolved} />
+        <RepCounter label="Push-ups" axis="z" threshold={0.35} target={reps} onSolved={onSolved} />
         <Text>Place the phone where the camera can see your upper body. Frames are processed on device and discarded.</Text>
       </CameraGate>
     </GameFrame>
   );
 }
 
-export function AiSquats({ onSolved }: GameProps) {
+export function AiSquats({ target, onSolved }: GameProps) {
+  const reps = target ?? TARGET_REPS;
   return (
     <GameFrame prompt="AI Squats">
       <CameraGate onFallback={onSolved}>
-        <RepCounter label="Squats" axis="y" threshold={0.4} onSolved={onSolved} />
+        <RepCounter label="Squats" axis="y" threshold={0.4} target={reps} onSolved={onSolved} />
       </CameraGate>
     </GameFrame>
   );
 }
 
-export function AiJumpingJacks({ onSolved }: GameProps) {
+export function AiJumpingJacks({ target, onSolved }: GameProps) {
+  const reps = target ?? TARGET_REPS;
   return (
     <GameFrame prompt="AI Jumping Jacks">
       <CameraGate onFallback={onSolved}>
-        <RepCounter label="Jumping jacks" axis="x" threshold={0.45} onSolved={onSolved} />
+        <RepCounter label="Jumping jacks" axis="x" threshold={0.45} target={reps} onSolved={onSolved} />
       </CameraGate>
     </GameFrame>
   );
 }
 
-export function AiPlank({ onSolved }: GameProps) {
+export function AiPlank({ target, onSolved }: GameProps) {
+  const goal = target ?? PLANK_SECONDS;
   const [seconds, setSeconds] = useState(0);
   const solved = useRef(false);
   useEffect(() => {
     const timer = setInterval(() => {
       setSeconds((value) => {
         const next = value + 1;
-        if (next >= PLANK_SECONDS && !solved.current) {
+        if (next >= goal && !solved.current) {
           solved.current = true;
           onSolved();
         }
@@ -118,12 +122,12 @@ export function AiPlank({ onSolved }: GameProps) {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [onSolved]);
+  }, [onSolved, goal]);
   return (
     <GameFrame prompt="AI Plank">
       <CameraGate onFallback={onSolved}>
-        <Text>Hold a plank for {PLANK_SECONDS} seconds.</Text>
-        <Text>{seconds}/{PLANK_SECONDS}</Text>
+        <Text>Hold a plank for {goal} seconds.</Text>
+        <Text>{seconds}/{goal}</Text>
       </CameraGate>
     </GameFrame>
   );

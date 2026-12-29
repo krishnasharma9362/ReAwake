@@ -5,6 +5,7 @@ import type { Difficulty } from "../types";
 
 export interface GameProps {
   difficulty: Difficulty;
+  target?: number;
   onSolved: () => void;
 }
 

@@ -210,3 +210,28 @@ export const MAX_SELECTED = PRO_MISSION_LIMIT;
 export function missionLimit(pro: boolean): number {
   return pro ? PRO_MISSION_LIMIT : FREE_MISSION_LIMIT;
 }
+
+export interface MissionTargetRange {
+  min: number;
+  max: number;
+  defaultValue: number;
+}
+
+export function missionTargetRange(id: MissionId): MissionTargetRange | null {
+  switch (id) {
+    case "shake":
+      return { min: 10, max: 100, defaultValue: 20 };
+    case "walk":
+      return { min: 10, max: 200, defaultValue: 40 };
+    case "tapFrenzy":
+      return { min: 10, max: 100, defaultValue: 30 };
+    case "aiPushups":
+    case "aiSquats":
+    case "aiJumpingJacks":
+      return { min: 4, max: 50, defaultValue: 8 };
+    case "aiPlank":
+      return { min: 10, max: 120, defaultValue: 20 };
+    default:
+      return null;
+  }
+}

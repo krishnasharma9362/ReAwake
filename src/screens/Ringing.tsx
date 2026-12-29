@@ -43,6 +43,8 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
   const [now, setNow] = useState(() => new Date());
   const [blocked, setBlocked] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [soundPaused, setSoundPaused] = useState(false);
+  const [pauseLeft, setPauseLeft] = useState(120);
   const solvedRef = useRef(false);
   const startedRef = useRef(Date.now());
   const blockedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -80,6 +82,21 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!soundPaused) return;
+    const timer = setInterval(() => {
+      setPauseLeft((value) => {
+        if (value <= 1) {
+          setSoundPaused(false);
+          if (!ring.native) startSound(ring.sound, ring.ramp, ring.loud);
+          return 120;
+        }
+        return value - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [soundPaused, ring.native, ring.sound, ring.ramp, ring.loud]);
 
   const solved = () => {
     if (solvedRef.current) return;
@@ -145,6 +162,34 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
               </Text>
             </View>
           ) : null}
+
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+            {soundPaused ? (
+              <Text style={{ color: "#E3B368", fontSize: 11, fontWeight: "800" }}>
+                Sound paused for the mission. Rings again in {Math.floor(pauseLeft / 60)}:{String(pauseLeft % 60).padStart(2, "0")}.
+              </Text>
+            ) : (
+              <Pressable
+                onPress={() => {
+                  stopSound();
+                  setPauseLeft(120);
+                  setSoundPaused(true);
+                }}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  backgroundColor: "rgba(227,179,104,0.16)",
+                  borderWidth: 1,
+                  borderColor: "rgba(227,179,104,0.5)",
+                }}
+              >
+                <Text style={{ color: "#E3B368", fontSize: 11, fontWeight: "800" }}>
+                  Pause sound for 2 minutes
+                </Text>
+              </Pressable>
+            )}
+          </View>
 
           <Reveal style={{ flex: 1, marginTop: 16 }}>
             {missions.length === 0 ? (
@@ -226,6 +271,7 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
                           key={`${ring.id}-${missions[index]}`}
                           id={missions[index]}
                           difficulty={ring.difficulty}
+                          target={ring.missionTargets?.[missions[index]]}
                           onSolved={solved}
                         />
                       </ScrollView>

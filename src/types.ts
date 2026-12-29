@@ -54,6 +54,7 @@ export interface Alarm {
   sound: SoundId;
   missions: MissionId[];
   difficulty: Difficulty;
+  missionTargets?: Partial<Record<MissionId, number>>;
   snoozeMin: number;
   /** 0 turns snooze off. */
   snoozeLimit: number;
@@ -266,6 +267,7 @@ export interface RingPayload {
   sound: SoundId;
   missions: MissionId[];
   difficulty: Difficulty;
+  missionTargets?: Partial<Record<MissionId, number>>;
   snoozeMin: number;
   snoozeLimit: number;
   ramp: boolean;

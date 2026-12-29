@@ -8,6 +8,7 @@ import {
   MISSIONS,
   MISSION_CATEGORIES,
   missionCategory,
+  missionTargetRange,
   missionLimit,
   missionsByCategory,
   type MissionInfo,
@@ -383,6 +384,54 @@ export function AlarmEditor({
                   );
                 })}
               </View>
+              <Text style={{ color: theme.colors.muted, fontSize: 11 }}>
+                {draft.difficulty === 1 ? "Easy: shorter counts and simpler patterns." : draft.difficulty === 2 ? "Medium: standard counts." : "Hard: longer counts and faster checks."}
+              </Text>
+            </View>
+          ) : null}
+
+          {selectedMissions.some((m) => missionTargetRange(m.id)) ? (
+            <View style={{ gap: 8 }}>
+              <Label>Mission targets</Label>
+              {selectedMissions.map((mission) => {
+                const range = missionTargetRange(mission.id);
+                if (!range) return null;
+                const value = draft.missionTargets?.[mission.id] ?? range.defaultValue;
+                return (
+                  <View key={mission.id} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text style={{ flex: 1, color: theme.colors.text, fontSize: 12 }}>
+                      {mission.emoji} {mission.name}
+                    </Text>
+                    <Pressable
+                      onPress={() =>
+                        patch({
+                          missionTargets: {
+                            ...(draft.missionTargets ?? {}),
+                            [mission.id]: Math.max(range.min, value - 1),
+                          },
+                        })
+                      }
+                    >
+                      <Text style={{ color: theme.colors.accent, fontSize: 18, fontWeight: "800" }}>-</Text>
+                    </Pressable>
+                    <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800", minWidth: 36, textAlign: "center" }}>
+                      {value}
+                    </Text>
+                    <Pressable
+                      onPress={() =>
+                        patch({
+                          missionTargets: {
+                            ...(draft.missionTargets ?? {}),
+                            [mission.id]: Math.min(range.max, value + 1),
+                          },
+                        })
+                      }
+                    >
+                      <Text style={{ color: theme.colors.accent, fontSize: 18, fontWeight: "800" }}>+</Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
             </View>
           ) : null}
 

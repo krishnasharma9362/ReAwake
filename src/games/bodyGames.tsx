@@ -11,8 +11,8 @@ import { Button } from "../components/ui";
 import { muteSound, unmuteSound } from "../lib/sound";
 import { GameFrame, type GameProps } from "./shared";
 
-export function ShakeIt({ difficulty, onSolved }: GameProps) {
-  const target = 12 + difficulty * 6;
+export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps) {
+  const target = targetProp ?? 12 + difficulty * 6;
   const [count, setCount] = useState(0);
   const [sensor, setSensor] = useState<"checking" | "on" | "off">("checking");
   const last = useRef(0);
@@ -81,8 +81,8 @@ export function ShakeIt({ difficulty, onSolved }: GameProps) {
 }
 
 /** Real step counting. The phone must move with the user, so they get up. */
-export function WalkIt({ difficulty, onSolved }: GameProps) {
-  const target = 12 + difficulty * 8;
+export function WalkIt({ difficulty, target: targetProp, onSolved }: GameProps) {
+  const target = targetProp ?? 12 + difficulty * 8;
   const [steps, setSteps] = useState(0);
   const [sensor, setSensor] = useState<"checking" | "on" | "off">("checking");
   const [note, setNote] = useState<string | null>(null);
@@ -170,8 +170,8 @@ export function WalkIt({ difficulty, onSolved }: GameProps) {
  * Shout detection with the microphone. The alarm is muted while the game runs,
  * so the meter hears the user and not the alarm.
  */
-export function ScreamIt({ difficulty, onSolved }: GameProps) {
-  const target = 1400 + difficulty * 500;
+export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps) {
+  const target = targetProp ?? 1400 + difficulty * 500;
   const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, isMeteringEnabled: true });
   const [level, setLevel] = useState(0);
   const [held, setHeld] = useState(0);
@@ -287,8 +287,8 @@ export function ScreamIt({ difficulty, onSolved }: GameProps) {
   );
 }
 
-export function TapFrenzy({ difficulty, onSolved }: GameProps) {
-  const target = 18 + difficulty * 6;
+export function TapFrenzy({ difficulty, target: targetProp, onSolved }: GameProps) {
+  const target = targetProp ?? 18 + difficulty * 6;
   const [count, setCount] = useState(0);
   const theme = useTheme();
   const done = count >= target;

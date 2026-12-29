@@ -403,7 +403,10 @@ export function SettingsScreen({
               icon="options"
               title="Ad privacy options"
               subtitle="Manage ad consent."
-              onPress={() => void showPrivacyOptions()}
+              onPress={async () => {
+                const result = await showPrivacyOptions();
+                note(result.ok ? "Privacy options opened" : "Privacy options unavailable", result.message);
+              }}
             />
           </Card>
         </FadeIn>

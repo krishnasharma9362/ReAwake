@@ -615,6 +615,8 @@ function Shell() {
           snoozes,
           missionSeconds,
         }).catch(() => undefined);
+        // A completed alarm may qualify a pending referral for this account.
+        void referralService(state.account).completeFirstAlarm(state.account).catch(() => undefined);
       }
     }
     if (ring.alarmId && ring.once) {
@@ -1412,6 +1414,7 @@ function toRing(alarm: Alarm): RingPayload {
     sound: alarm.sound,
     missions: alarm.missions,
     difficulty: alarm.difficulty,
+    missionTargets: alarm.missionTargets,
     snoozeMin: alarm.snoozeMin,
     snoozeLimit: alarm.snoozeLimit,
     ramp: alarm.ramp,

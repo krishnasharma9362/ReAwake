@@ -55,6 +55,7 @@ export interface ReferralService {
   id: "local" | "server";
   getSummary(account: Account | null): Promise<ReferralSummary>;
   recordReferral(code: string): Promise<{ ok: boolean; message: string }>;
+  completeFirstAlarm(account: Account | null): Promise<{ ok: boolean; message: string }>;
 }
 
 const KEY = "rewakey.referral.v1";
@@ -117,6 +118,7 @@ export const localReferralService: ReferralService = {
       message: "Sign in to claim a referral code. Guest codes stay on this phone.",
     };
   },
+  completeFirstAlarm: async () => ({ ok: false, message: "Sign in to qualify a referral." }),
 };
 
 export function supabaseReferralService(): ReferralService {
@@ -125,7 +127,18 @@ export function supabaseReferralService(): ReferralService {
     getSummary: async (account) => {
       if (!supabase || !account?.id) return emptySummary("", "server");
       const profile = await fetchProfile(account.id);
-      const code = profile?.referral_code || account.referralCode || "";
+      let code = profile?.referral_code || account.referralCode || "";
+      if (!code) {
+        code = codeFrom(account.id || account.email || "guest");
+        try {
+          await supabase.from("profiles").upsert(
+            { id: account.id, email: account.email, referral_code: code },
+            { onConflict: "id" },
+          );
+        } catch {
+          // Display the generated code even if the profile write fails.
+        }
+      }
       const { data, error } = await supabase
         .from("referrals")
         .select("*")
@@ -203,6 +216,15 @@ export function supabaseReferralService(): ReferralService {
       }
       return { ok: true, message: body.message || "Code saved. The reward is added after your first alarm." };
     },
+    completeFirstAlarm: async (account) => {
+      if (!supabase || !account?.id) return { ok: false, message: "Sign in to qualify a referral." };
+      const { data, error } = await supabase.functions.invoke("referral-qualify", {
+        body: { alarmCompleted: true },
+      });
+      if (error) return { ok: false, message: "Could not reach the referral service." };
+      const body = (data ?? {}) as { ok?: boolean; message?: string };
+      return { ok: body.ok === true, message: body.message || "Referral checked." };
+    },
   };
 }
 
@@ -219,6 +241,7 @@ export function testReferralService(account: Account | null): ReferralService {
       ok: false,
       message: "Test account: referral codes are not saved or rewarded.",
     }),
+    completeFirstAlarm: async () => ({ ok: false, message: "Test account: referrals are not saved." }),
   };
 }
 

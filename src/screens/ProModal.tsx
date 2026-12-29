@@ -293,7 +293,10 @@ export function ProModal({
             }}
           >
             <Text style={{ fontSize: 14 }}>🎟️</Text>
-            
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: theme.colors.text, fontSize: 12, fontWeight: "800" }}>Redeem a promo code</Text>
+              <Text style={{ color: theme.colors.muted, fontSize: 10 }}>Add Pro days from a code.</Text>
+            </View>
             <Text style={{ color: theme.colors.muted, fontSize: 11 }}>{promoOpen ? "▴" : "▾"}</Text>
           </Pressable>
 
