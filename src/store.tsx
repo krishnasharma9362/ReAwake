@@ -116,6 +116,7 @@ const INITIAL: AppState = {
     setupDone: false,
     notifyOffers: false,
     emailOptIn: false,
+    alarmBackground: "default",
   },
   timetable: [SAMPLE_CLASS],
   timer: {

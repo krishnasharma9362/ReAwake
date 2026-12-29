@@ -27,6 +27,7 @@ import { requestDeviceAdmin, disableDeviceAdmin, isDeviceAdminActive } from "../
 import { showPrivacyOptions } from "../services/consent";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
 import { THEME_DEFS, VARIANTS, buildTheme, themeDef, useTheme } from "../theme";
+import * as DocumentPicker from "expo-document-picker";
 import { TIMER_THEMES } from "../lib/timerThemes";
 import { MISSIONS, MISSION_CATEGORIES, missionsByCategory } from "../missions/catalog";
 import { previewSound, stopSound } from "../lib/sound";
@@ -1222,11 +1223,48 @@ function AccountDataPage({
       </Card>
 
       <Card style={{ gap: 8 }}>
+        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "800" }}>Alarm background</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <Button title="Default" compact variant={settings.alarmBackground === "default" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "default" })} />
+          <Button title="Free: Sunrise" compact variant={settings.alarmBackground === "free:sunrise" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "free:sunrise" })} />
+          <Button title="Free: Night" compact variant={settings.alarmBackground === "free:night" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "free:night" })} />
+          <Button title="Free: Meadow" compact variant={settings.alarmBackground === "free:meadow" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "free:meadow" })} />
+          {isPro(settings) ? (
+            <>
+              <Button title="Pro: Aurora" compact variant={settings.alarmBackground === "pro:aurora" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "pro:aurora" })} />
+              <Button title="Pro: Ocean" compact variant={settings.alarmBackground === "pro:ocean" ? "primary" : "soft"} onPress={() => onSettings({ alarmBackground: "pro:ocean" })} />
+            </>
+          ) : (
+            <Text style={{ color: theme.colors.muted, fontSize: 11 }}>Pro unlocks more backgrounds.</Text>
+          )}
+          <Button
+            title="Choose photo"
+            compact
+            variant="soft"
+            onPress={async () => {
+              const result = await DocumentPicker.getDocumentAsync({ type: "image/*", copyToCacheDirectory: true });
+              if (result.canceled) return;
+              const uri = result.assets?.[0]?.uri;
+              if (uri) onSettings({ alarmBackground: "photo", alarmBackgroundPhoto: uri });
+            }}
+          />
+        </View>
+      </Card>
+      <Card style={{ gap: 8 }}>
         <ToggleLine
           title="Email updates"
           subtitle="Pro discounts and new mission alerts."
           value={settings.emailOptIn === true}
-          onChange={(emailOptIn) => onSettings({ emailOptIn, emailOptInAt: emailOptIn ? Date.now() : undefined })}
+          onChange={(emailOptIn) => {
+            onSettings({ emailOptIn, emailOptInAt: emailOptIn ? Date.now() : undefined });
+            void (async () => {
+              const { supabase } = await import("../lib/supabase");
+              if (!supabase) return;
+              await supabase.functions.invoke("email-consent", {
+                body: { optIn: emailOptIn, at: Date.now() },
+              });
+            })();
+          }}
         />
       </Card>
 

@@ -69,7 +69,7 @@ import { randomQuote } from "./src/lib/quotes";
 import { isPro, resolveTheme } from "./src/lib/premium";
 import { startCrashReporting } from "./src/lib/crash";
 import { applyAppLogo } from "./src/lib/appIcon";
-import { withEntitlement } from "./src/lib/entitlements";
+import { isProSettings, withEntitlement } from "./src/lib/entitlements";
 import { SUPABASE_CONFIGURED } from "./src/config";
 import mobileAds from "react-native-google-mobile-ads";
 import { requestConsent } from "./src/services/consent";
@@ -842,6 +842,21 @@ function Shell() {
           ring={ring}
           snoozeUsed={snoozeUsed}
           haptics={state.settings.haptics}
+          backgroundSource={
+            state.settings.alarmBackground === "photo" && state.settings.alarmBackgroundPhoto
+              ? { uri: state.settings.alarmBackgroundPhoto }
+              : state.settings.alarmBackground === "free:sunrise"
+              ? require("./assets/backgrounds/free-sunrise.jpg")
+              : state.settings.alarmBackground === "free:night"
+              ? require("./assets/backgrounds/free-night.jpg")
+              : state.settings.alarmBackground === "free:meadow"
+              ? require("./assets/backgrounds/free-meadow.jpg")
+              : state.settings.alarmBackground === "pro:aurora" && isProSettings(state.settings)
+              ? require("./assets/backgrounds/pro-aurora.jpg")
+              : state.settings.alarmBackground === "pro:ocean" && isProSettings(state.settings)
+              ? require("./assets/backgrounds/pro-ocean.jpg")
+              : undefined
+          }
           onComplete={completeRing}
           onSnooze={snooze}
           onEmergency={() => {

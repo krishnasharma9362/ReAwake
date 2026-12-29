@@ -1,5 +1,6 @@
 import type { MissionId } from "../types";
 import { ScreamIt, ShakeIt, TapFrenzy, WalkIt } from "./bodyGames";
+import { AiHunt, AiJumpingJacks, AiPlank, AiPushups, AiSquats, AiTongueTwister } from "./aiGames";
 import {
   DigitMemory,
   MathSprint,
@@ -55,6 +56,18 @@ export function MissionGame({ id, ...props }: GameProps & { id: MissionId }) {
       return <SpellIt {...props} />;
     case "cardPairs":
       return <CardPairs {...props} />;
+    case "aiPushups":
+      return <AiPushups {...props} />;
+    case "aiSquats":
+      return <AiSquats {...props} />;
+    case "aiJumpingJacks":
+      return <AiJumpingJacks {...props} />;
+    case "aiPlank":
+      return <AiPlank {...props} />;
+    case "aiHunt":
+      return <AiHunt {...props} />;
+    case "aiTongueTwister":
+      return <AiTongueTwister {...props} />;
     default:
       return <MathSprint {...props} />;
   }

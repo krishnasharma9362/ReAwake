@@ -33,7 +33,13 @@ export type MissionId =
   | "spellIt"
   | "cardPairs"
   | "walk"
-  | "scream";
+  | "scream"
+  | "aiPushups"
+  | "aiSquats"
+  | "aiJumpingJacks"
+  | "aiPlank"
+  | "aiHunt"
+  | "aiTongueTwister";
 
 export type Difficulty = 1 | 2 | 3;
 
@@ -179,6 +185,10 @@ export interface Settings {
   uninstallProtectionEnabled?: boolean;
   /** User-enabled anti-sleep-bypass preference. */
   antiSleepBypassEnabled?: boolean;
+  /** Alarm background choice: default, free:<name>, pro:<name>, or photo. */
+  alarmBackground?: string;
+  /** A user-chosen photo URI for the alarm background. */
+  alarmBackgroundPhoto?: string;
 }
 
 /** Saved XP, daily quest progress and badges. All local. */

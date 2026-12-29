@@ -159,6 +159,17 @@ export const MISSIONS: MissionInfo[] = [
   },
 ];
 
+const AI_MISSIONS: MissionInfo[] = [
+  { id: "aiPushups", name: "AI Push-ups", emoji: "💪", blurb: "Do push-ups in view of the camera.", how: "The camera watches on this phone only. Do 8 push-ups. Frames are processed on device and discarded.", tag: "Body", sensor: true },
+  { id: "aiSquats", name: "AI Squats", emoji: "🧎", blurb: "Do squats in view of the camera.", how: "The camera watches on this phone only. Do 8 squats. Frames are processed on device and discarded.", tag: "Body", sensor: true },
+  { id: "aiJumpingJacks", name: "AI Jumping Jacks", emoji: "🤸", blurb: "Do jumping jacks in view of the camera.", how: "The camera watches on this phone only. Do 8 jumping jacks. Frames are processed on device and discarded.", tag: "Body", sensor: true },
+  { id: "aiPlank", name: "AI Plank", emoji: "🧘", blurb: "Hold a plank for 20 seconds.", how: "The camera watches on this phone only. Hold a plank for 20 seconds. Frames are processed on device and discarded.", tag: "Body", sensor: true },
+  { id: "aiHunt", name: "AI Hunt", emoji: "🔎", blurb: "Find items in the room.", how: "The camera watches on this phone only. Find three items. Frames are processed on device and discarded.", tag: "Body", sensor: true },
+  { id: "aiTongueTwister", name: "AI Tongue Twister", emoji: "🗣️", blurb: "Say a tongue twister.", how: "Say the phrase out loud, then type it. Frames and audio stay on this phone.", tag: "Focus", sensor: true },
+];
+// @ts-ignore
+MISSIONS.push(...AI_MISSIONS);
+
 export const MISSION_MAP: Record<MissionId, MissionInfo> = MISSIONS.reduce(
   (map, mission) => {
     map[mission.id] = mission;

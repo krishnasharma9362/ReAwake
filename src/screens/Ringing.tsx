@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import {
+  Image,
   Platform,
   Pressable,
   SafeAreaView,
@@ -24,13 +25,14 @@ interface Props {
   ring: RingPayload;
   snoozeUsed: number;
   haptics: boolean;
+  backgroundSource?: number | { uri: string };
   onComplete: (missionSeconds?: number) => void;
   onSnooze: () => void;
   /** A deliberate emergency stop. It always exists, so nobody is trapped. */
   onEmergency: () => void;
 }
 
-export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEmergency }: Props) {
+export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onComplete, onSnooze, onEmergency }: Props) {
   // Only real mission ids are kept. An unknown id is shown as an error, never
   // replaced by a different game without telling the user.
   const known = ring.missions.filter((mission) => Boolean(MISSION_MAP[mission]));
@@ -102,8 +104,11 @@ export function Ringing({ ring, snoozeUsed, haptics, onComplete, onSnooze, onEme
   return (
     <View style={StyleSheet.absoluteFill}>
       <StatusBar barStyle="light-content" hidden />
+      {backgroundSource ? (
+        <Image source={backgroundSource} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      ) : null}
       <LinearGradient
-        colors={["#2B1B3D", "#170F22", "#0B0710"]}
+        colors={["rgba(43,27,61,0.82)", "rgba(23,15,34,0.88)", "rgba(11,7,16,0.92)"]}
         style={[StyleSheet.absoluteFill, { padding: 18 }]}
       >
         <SafeAreaView style={{ flex: 1 }}>

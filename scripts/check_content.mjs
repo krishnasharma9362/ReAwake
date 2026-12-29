@@ -22,7 +22,7 @@ const ids = union
   ? [...union[1].matchAll(/"([a-zA-Z]+)"/g)].map((match) => match[1])
   : [];
 const catalog = read("src/missions/catalog.ts");
-const catalogIds = [...catalog.matchAll(/\n    id: "([a-zA-Z]+)",/g)].map((match) => match[1]);
+const catalogIds = [...catalog.matchAll(/\bid: "([a-zA-Z]+)",/g)].map((match) => match[1]);
 const games = read("src/games/index.tsx");
 const caseIds = [...games.matchAll(/case "([a-zA-Z]+)":/g)].map((match) => match[1]);
 
@@ -33,7 +33,7 @@ for (const id of ids) {
 for (const id of caseIds) {
   if (!ids.includes(id)) failures.push(`game ${id} does not exist in MissionId`);
 }
-if (ids.length !== 17) failures.push(`expected 17 missions, found ${ids.length}`);
+if (ids.length !== 23) failures.push(`expected 23 missions, found ${ids.length}`);
 
 // ------------------------------------------------------------------ sounds --
 const sounds = read("src/lib/sounds.ts");
