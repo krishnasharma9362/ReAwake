@@ -92,6 +92,27 @@ export function WakeCheckOverlay({
             </Text>
           </View>
 
+          <View style={{ marginTop: 10, minHeight: 30 }}>
+            <Text style={{ color: "#C9B8D6", fontSize: 11, letterSpacing: 1, fontWeight: "700", marginBottom: 4 }}>
+              WHAT YOU TYPED
+            </Text>
+            <Text style={{ fontSize: 16, lineHeight: 22 }}>
+              {typed.length === 0 ? (
+                <Text style={{ color: "rgba(251,244,234,0.35)" }}>Start typing the line above…</Text>
+              ) : (
+                typed.split("").map((ch, i) => {
+                  const expected = quote.text[i];
+                  const ok = expected !== undefined && ch === expected;
+                  return (
+                    <Text key={i} style={{ color: ok ? "#6FE8D2" : "#FF7B85", fontWeight: ok ? "600" : "800" }}>
+                      {ch}
+                    </Text>
+                  );
+                })
+              )}
+            </Text>
+          </View>
+
           <TextInput
             value={typed}
             onChangeText={checkText}

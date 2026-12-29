@@ -25,11 +25,12 @@ Deno.serve(async (req) => {
 
   const admin = adminClient();
   const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
-  const { count } = await admin
+  const { count, error: countError } = await admin
     .from("support_tickets")
     .select("id", { count: "exact", head: true })
     .eq("contact_email", email)
     .gte("created_at", oneHourAgo);
+  if (countError) return json({ ok: false, message: countError.message }, 500);
   if ((count ?? 0) >= 3) {
     return json({ ok: false, message: "Too many tickets. Please wait before opening another." });
   }

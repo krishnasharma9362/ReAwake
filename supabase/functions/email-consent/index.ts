@@ -12,10 +12,11 @@ Deno.serve(async (req) => {
   const caller = await callerClient(req);
   const admin = adminClient();
   if (caller) {
-    await admin.from("profiles").update({
+    const { error } = await admin.from("profiles").update({
       email_opt_in: optIn,
       email_opt_in_at: optIn ? at : null,
     }).eq("id", caller.userId);
+    if (error) return json({ ok: false, message: error.message }, 500);
   }
 
   return json({ ok: true, message: optIn ? "Email updates turned on." : "Email updates turned off." });

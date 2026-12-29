@@ -17,16 +17,27 @@ async function userId(): Promise<string | null> {
 
 export interface EntitlementRow {
   source?: string | null;
-  label?: string | null;
-  plan_id?: string | null;
-  code?: string | null;
+  plan?: string | null;
+  status?: string | null;
   expires_at?: string | null;
   starts_at?: string | null;
 }
 
 function sourceOf(value: string | null | undefined): Entitlement["source"] {
-  if (value === "purchase" || value === "promo" || value === "test") return value;
+  if (value === "play") return "purchase";
+  if (value === "promo") return "promo";
+  if (value === "referral") return "promo";
+  if (value === "manual") return "promo";
+  if (value === "purchase" || value === "test") return value;
   return "promo";
+}
+
+function labelFor(source: string | null | undefined, plan: string | null | undefined): string {
+  if (source === "play") return "Google Play purchase";
+  if (source === "referral") return "Referral reward";
+  if (source === "manual") return "Manual grant";
+  if (plan) return `ReWakey Pro · ${plan}`;
+  return "ReWakey Pro";
 }
 
 /** Read the active Pro row for the signed-in user, if one exists. */
@@ -36,18 +47,18 @@ export async function fetchMyEntitlement(): Promise<Entitlement | null | undefin
   if (!id) return null;
   const { data, error } = await supabase
     .from("entitlements")
-    .select("source,label,plan_id,code,expires_at,starts_at")
+    .select("source,plan,status,starts_at,expires_at")
     .eq("user_id", id);
   if (error) return undefined;
   const now = Date.now();
   const active = ((data ?? []) as EntitlementRow[])
+    .filter((row) => (row.status == null || row.status === "active"))
     .map((row) => {
       const expiresAt = row.expires_at ? Date.parse(row.expires_at) : NaN;
       return {
         source: sourceOf(row.source),
-        label: row.label || (row.plan_id ? `ReWakey Pro · ${row.plan_id}` : "ReWakey Pro"),
-        planId: row.plan_id || undefined,
-        code: row.code || undefined,
+        label: labelFor(row.source, row.plan),
+        planId: row.plan || undefined,
         at: row.starts_at ? Date.parse(row.starts_at) : undefined,
         expiresAt: Number.isFinite(expiresAt) ? expiresAt : undefined,
       } satisfies Entitlement;
@@ -63,28 +74,31 @@ export interface WakeEventInput {
   snoozes: number;
   missionSeconds?: number;
   at?: number;
+  success?: boolean;
 }
 
 /**
  * Store the raw wake event. Score is not sent as trusted truth: the server
  * view can calculate it from these recorded fields.
  *
- * Expected wake_events columns:
- * user_id uuid, event_at timestamptz, alarm_id text, missions text[],
- * snooze_count integer, mission_seconds integer.
+ * Live wake_events columns:
+ * user_id uuid, alarm_id text, scheduled_at timestamptz (NOT NULL),
+ * dismissed_at timestamptz, mission text, snoozes integer, success boolean.
  */
 export async function submitWakeEvent(input: WakeEventInput): Promise<boolean> {
   if (!supabase) return false;
   const id = await userId();
   if (!id) return false;
+  const now = new Date();
+  const scheduled = new Date(input.at ?? Date.now());
   const { error } = await supabase.from("wake_events").insert({
     user_id: id,
-    event_at: new Date(input.at ?? Date.now()).toISOString(),
     alarm_id: input.alarmId ?? null,
-    missions: input.missions,
-    snooze_count: Math.max(0, Math.round(input.snoozes)),
-    mission_seconds:
-      input.missionSeconds === undefined ? null : Math.max(0, Math.round(input.missionSeconds)),
+    scheduled_at: scheduled.toISOString(),
+    dismissed_at: now.toISOString(),
+    mission: input.missions.join(","),
+    snoozes: Math.max(0, Math.round(input.snoozes)),
+    success: input.success !== false,
   });
   return !error;
 }

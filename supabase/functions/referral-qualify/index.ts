@@ -3,29 +3,47 @@ import { corsHeaders, json } from "../_shared/cors.ts";
 
 const REWARD_DAYS = 7;
 
-async function grantReferralReward(admin: ReturnType<typeof adminClient>, ids: string[], code: string): Promise<string> {
+async function hasCompletedAlarm(admin: ReturnType<typeof adminClient>, userId: string): Promise<boolean> {
+  const { data, error } = await admin
+    .from("wake_events")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("success", true)
+    .limit(1);
+  if (error) return false;
+  return Array.isArray(data) && data.length > 0;
+}
+
+async function grantReferralReward(
+  admin: ReturnType<typeof adminClient>,
+  referrerId: string,
+  refereeId: string,
+): Promise<{ ok: boolean; message?: string; expiresAt?: string }> {
   const now = Date.now();
-  const baseExpiry = now + 7 * 86400000;
+  const baseExpiry = now + REWARD_DAYS * 86400000;
   let maxExisting = 0;
-  for (const id of ids) {
-    const { data } = await admin.from("entitlements").select("expires_at").eq("user_id", id);
+  for (const id of [referrerId, refereeId]) {
+    const { data, error } = await admin.from("entitlements").select("expires_at").eq("user_id", id);
+    if (error) return { ok: false, message: error.message };
     for (const row of data ?? []) {
       const value = row?.expires_at ? Date.parse(String(row.expires_at)) : 0;
-      if (value > maxExisting) maxExisting = value;
+      if (Number.isFinite(value) && value > maxExisting) maxExisting = value;
     }
   }
   const expiresAt = new Date(Math.max(baseExpiry, maxExisting || baseExpiry)).toISOString();
-  for (const id of ids) {
-    await admin.from("entitlements").insert({
+  const nowIso = new Date(now).toISOString();
+  for (const id of [referrerId, refereeId]) {
+    const { error } = await admin.from("entitlements").insert({
       user_id: id,
-      source: "promo",
-      label: "Referral reward",
-      code,
-      starts_at: new Date().toISOString(),
+      source: "referral",
+      plan: "pro",
+      status: "active",
+      starts_at: nowIso,
       expires_at: expiresAt,
     });
+    if (error) return { ok: false, message: error.message };
   }
-  return expiresAt;
+  return { ok: true, expiresAt };
 }
 
 Deno.serve(async (req) => {
@@ -38,75 +56,113 @@ Deno.serve(async (req) => {
 
   const admin = adminClient();
 
-  // A completed alarm can qualify a referral that was saved earlier.
+  // A completed alarm can qualify a referral saved earlier.
   if (body.alarmCompleted === true) {
-    const { data: profile } = await admin.from("profiles").select("*").eq("id", caller.userId).maybeSingle();
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("id,referred_by")
+      .eq("id", caller.userId)
+      .maybeSingle();
+    if (profileError) return json({ ok: false, status: "rejected", message: profileError.message }, 500);
     if (!profile?.referred_by) {
       return json({ ok: true, status: "none", message: "No referral is pending for this account." });
     }
-    const { data: referral } = await admin
+    const referrerId = String(profile.referred_by);
+    const { data: referral, error: referralError } = await admin
       .from("referrals")
       .select("*")
-      .eq("referred_id", caller.userId)
-      .eq("status", "pending")
+      .eq("referee_id", caller.userId)
       .maybeSingle();
+    if (referralError) return json({ ok: false, status: "rejected", message: referralError.message }, 500);
     if (!referral) {
       return json({ ok: true, status: "qualified", message: "Referral already handled." });
     }
-    const { data: events } = await admin
-      .from("wake_events")
-      .select("event_at")
-      .eq("user_id", caller.userId)
-      .limit(1);
-    if (!(events && events.length > 0)) {
+    if (referral.status === "rewarded" || referral.status === "qualified") {
+      return json({ ok: true, status: "qualified", message: "Referral already handled." });
+    }
+    if (referral.status !== "pending") {
+      return json({ ok: true, status: referral.status, message: "Referral already handled." });
+    }
+    const completed = await hasCompletedAlarm(admin, caller.userId);
+    if (!completed) {
       return json({ ok: true, status: "pending", message: "The reward is added after your first alarm." });
     }
-    const { data: referrer } = await admin.from("profiles").select("id").eq("referral_code", profile.referred_by).maybeSingle();
-    const ids = [referrer?.id, caller.userId].filter(Boolean) as string[];
-    const expiresAt = await grantReferralReward(admin, ids, profile.referred_by);
-    await admin.from("referrals").update({ status: "qualified", qualified_at: new Date().toISOString() }).eq("id", referral.id);
+    const reward = await grantReferralReward(admin, referrerId, caller.userId);
+    if (!reward.ok) return json({ ok: false, status: "rejected", message: reward.message ?? "Could not grant reward." }, 500);
+    const nowIso = new Date().toISOString();
+    const { error: updateError } = await admin
+      .from("referrals")
+      .update({ status: "rewarded", qualified_at: nowIso, rewarded_at: nowIso })
+      .eq("id", referral.id);
+    if (updateError) return json({ ok: false, status: "rejected", message: updateError.message }, 500);
     return json({ ok: true, status: "qualified", message: "Referral qualified. Pro added to both accounts." });
   }
 
   const code = String(body.code ?? "").trim().toUpperCase();
-  const codeOk = /^[A-Z0-9]{4,20}$/.test(code);
-  if (!codeOk) {
+  if (!/^[A-Z0-9]{4,20}$/.test(code)) {
     return json({ ok: false, status: "rejected", message: "Enter a valid ReWakey code." });
   }
 
-  const { data: profile } = await admin.from("profiles").select("*").eq("id", caller.userId).maybeSingle();
+  const { data: profile, error: profileError } = await admin
+    .from("profiles")
+    .select("id,referred_by")
+    .eq("id", caller.userId)
+    .maybeSingle();
+  if (profileError) return json({ ok: false, status: "rejected", message: profileError.message }, 500);
   if (profile?.referred_by) {
     return json({ ok: false, status: "rejected", message: "This account already used a referral code." });
   }
 
-  const { data: referrer } = await admin.from("profiles").select("id").eq("referral_code", code).maybeSingle();
+  const { data: referrer, error: referrerError } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("referral_code", code)
+    .maybeSingle();
+  if (referrerError) return json({ ok: false, status: "rejected", message: referrerError.message }, 500);
   if (!referrer) return json({ ok: false, status: "rejected", message: "That code was not found." });
   if (referrer.id === caller.userId) {
     return json({ ok: false, status: "rejected", message: "You cannot use your own code." });
   }
 
-  // Require at least one completed wake event after this claim before qualifying.
-  const { data: events } = await admin
-    .from("wake_events")
-    .select("event_at")
-    .eq("user_id", caller.userId)
-    .order("event_at", { ascending: false })
-    .limit(1);
+  const { data: existingReferral, error: existingError } = await admin
+    .from("referrals")
+    .select("id,status")
+    .eq("referee_id", caller.userId)
+    .maybeSingle();
+  if (existingError) return json({ ok: false, status: "rejected", message: existingError.message }, 500);
+  if (existingReferral) {
+    return json({ ok: false, status: "rejected", message: "This account already used a referral code." });
+  }
 
-  await admin.from("profiles").update({ referred_by: code }).eq("id", caller.userId).is("referred_by", null);
-  const { data: referral } = await admin.from("referrals").insert({
-    referrer_id: referrer.id,
-    referred_id: caller.userId,
-    code,
-    status: (events?.length ?? 0) > 0 ? "qualified" : "pending",
-  }).select().single();
+  const completed = await hasCompletedAlarm(admin, caller.userId);
 
-  if ((events?.length ?? 0) > 0) {
-    const ids = [referrer.id, caller.userId];
-    await grantReferralReward(admin, ids, code);
-    if (referral) {
-      await admin.from("referrals").update({ status: "qualified", qualified_at: new Date().toISOString() }).eq("id", referral.id);
-    }
+  const { data: referral, error: insertError } = await admin
+    .from("referrals")
+    .insert({
+      referrer_id: referrer.id,
+      referee_id: caller.userId,
+      status: completed ? "pending" : "pending",
+    })
+    .select()
+    .single();
+  if (insertError) return json({ ok: false, status: "rejected", message: insertError.message }, 500);
+
+  const { error: profileUpdateError } = await admin
+    .from("profiles")
+    .update({ referred_by: referrer.id })
+    .eq("id", caller.userId)
+    .is("referred_by", null);
+  if (profileUpdateError) return json({ ok: false, status: "rejected", message: profileUpdateError.message }, 500);
+
+  if (completed) {
+    const reward = await grantReferralReward(admin, referrer.id, caller.userId);
+    if (!reward.ok) return json({ ok: false, status: "rejected", message: reward.message ?? "Could not grant reward." }, 500);
+    const nowIso = new Date().toISOString();
+    const { error: updateError } = await admin
+      .from("referrals")
+      .update({ status: "rewarded", qualified_at: nowIso, rewarded_at: nowIso })
+      .eq("id", referral.id);
+    if (updateError) return json({ ok: false, status: "rejected", message: updateError.message }, 500);
     return json({ ok: true, status: "qualified", message: "Referral qualified. Pro added to both accounts." });
   }
 

@@ -12,14 +12,29 @@ Deno.serve(async (req) => {
 
   const admin = adminClient();
   const id = caller.userId;
-  await admin.from("entitlements").delete().eq("user_id", id);
-  await admin.from("wake_events").delete().eq("user_id", id);
-  await admin.from("referrals").delete().or(`referrer_id.eq.${id},referred_id.eq.${id}`);
-  await admin.from("support_tickets").delete().eq("user_id", id);
-  await admin.from("profiles").delete().eq("id", id);
 
-  // Keep a hashed record only if a legal_retention table exists; otherwise the
-  // auth user deletion below removes all readable account data.
+  const steps: { table: string; error: unknown }[] = [];
+  const del = async (table: string, column = "user_id") => {
+    const { error } = await admin.from(table).delete().eq(column, id);
+    if (error) steps.push({ table, error });
+  };
+  await del("entitlements");
+  await del("wake_events");
+  // referrals uses referrer_id / referee_id
+  {
+    const { error } = await admin.from("referrals").delete().or(`referrer_id.eq.${id},referee_id.eq.${id}`);
+    if (error) steps.push({ table: "referrals", error });
+  }
+  await del("support_tickets");
+  await del("promo_redemptions");
+  const { error: profileError } = await admin.from("profiles").delete().eq("id", id);
+  if (profileError) steps.push({ table: "profiles", error: profileError });
+
+  if (steps.length > 0) {
+    const message = steps.map((s) => `${s.table}: ${(s.error as { message?: string })?.message ?? s.error}`).join("; ");
+    return json({ ok: false, message: `Could not delete all server data: ${message}` }, 500);
+  }
+
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) return json({ ok: false, message: "The server could not delete the account. Contact support." });
 

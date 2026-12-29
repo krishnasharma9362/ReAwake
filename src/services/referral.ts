@@ -166,7 +166,7 @@ export function supabaseReferralService(): ReferralService {
         const { data: referredRows } = await supabase
           .from("referrals")
           .select("*")
-          .eq("referred_id", account.id);
+          .eq("referee_id", account.id);
         const referred = (referredRows ?? [])[0] as Record<string, unknown> | undefined;
         if (referred) {
           referredStatus =
