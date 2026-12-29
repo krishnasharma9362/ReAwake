@@ -429,6 +429,7 @@ export function SettingsScreen({
         <FadeIn delay={140}>
           <Card style={{ gap: 8 }}>
             <ToggleLine
+              icon="shield-checkmark"
               title="Uninstall protection"
               subtitle={adminActive ? "On. Turn off here." : "Off. Turns on in Android settings."}
               value={adminActive}
@@ -446,6 +447,7 @@ export function SettingsScreen({
               }}
             />
             <ToggleLine
+              icon="moon"
               title="Anti-sleep"
               subtitle="Full screen and loud sound until a mission is done."
               value={settings.antiSleepBypassEnabled !== false}
@@ -833,6 +835,7 @@ function AppearancePage({
         })}
         <Divider />
         <ToggleLine
+          icon="phone-portrait"
           title="Follow phone setting"
           subtitle="Uses Daylight by day and Nightfall at night."
           value={settings.themeFollowSystem}
@@ -1255,6 +1258,7 @@ function AccountDataPage({
       </Card>
       <Card style={{ gap: 8 }}>
         <ToggleLine
+          icon="mail"
           title="Email updates"
           subtitle="Pro discounts and new mission alerts."
           value={settings.emailOptIn === true}
@@ -1372,6 +1376,7 @@ function BehaviourPage({
         ) : null}
         <Divider />
         <ToggleLine
+          icon="notifications"
           title="Vibration"
           subtitle="Buzzes the phone while an alarm rings."
           value={settings.haptics}
@@ -1381,6 +1386,7 @@ function BehaviourPage({
 
       <Card style={{ gap: 10 }}>
         <ToggleLine
+          icon="expand"
           title="Full-screen alarm"
           subtitle="Covers the lock screen and wakes the phone."
           value={settings.ringFullScreen}
@@ -1825,7 +1831,7 @@ function MissionsPage({
           {([1, 2, 3] as const).map((level) => (
             <ChipButton
               key={level}
-              label={level === 1 ? "Easy" : level === 2 ? "Normal" : "Hard"}
+              label={level === 1 ? "Easy" : level === 2 ? "Medium" : "Hard"}
               selected={settings.defaultDifficulty === level}
               onPress={() => onSettings({ defaultDifficulty: level })}
             />
@@ -1833,6 +1839,7 @@ function MissionsPage({
         </View>
         <Divider />
         <ToggleLine
+          icon="shuffle"
           title="Surprise"
           subtitle="Rotates missions from this alarm's own list."
           value={settings.surpriseMissions}
@@ -2015,19 +2022,36 @@ function ChipButton({
 }
 
 function ToggleLine({
+  icon,
   title,
   subtitle,
   value,
   onChange,
 }: {
+  icon?: string;
   title: string;
   subtitle: string;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
   const theme = useTheme();
+  const tone = icon ? ICON_TONE[icon] ?? theme.colors.accent : theme.colors.accent;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      {icon ? (
+        <View
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 11,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: theme.colors.isDark ? `${tone}33` : `${tone}1F`,
+          }}
+        >
+          <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={tone} />
+        </View>
+      ) : null}
       <View style={{ flex: 1 }}>
         <Text style={{ color: theme.colors.text, fontWeight: "700", fontSize: 13 }}>{title}</Text>
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 15 }}>{subtitle}</Text>

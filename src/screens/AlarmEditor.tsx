@@ -28,7 +28,7 @@ const REPEAT_PRESETS: { label: string; days: number[] }[] = [
   { label: "Every day", days: [0, 1, 2, 3, 4, 5, 6] },
 ];
 
-const DIFFICULTY_NAMES = { 1: "Easy", 2: "Normal", 3: "Hard" } as const;
+const DIFFICULTY_NAMES = { 1: "Easy", 2: "Medium", 3: "Hard" } as const;
 
 /**
  * One clean alarm screen. The essentials come first: time, label, repeat,
