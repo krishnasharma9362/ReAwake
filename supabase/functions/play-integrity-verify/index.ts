@@ -1,5 +1,37 @@
-import { callerClient } from "../_shared/supabase.ts";
-import { corsHeaders, json } from "../_shared/cors.ts";
+// Edge Function: play-integrity-verify
+// Self-contained: paste this whole file into the Supabase Edge Function
+// editor for "play-integrity-verify". It has no other file imports.
+
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+/* Shared Supabase helpers, inlined so this file is self-contained. */
+
+async function callerClient(req: Request): Promise<{ client: SupabaseClient; userId: string } | null> {
+  const auth = req.headers.get("Authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return null;
+  const client = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    { global: { headers: { Authorization: `Bearer ${token}` } } },
+  );
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) return null;
+  return { client, userId: data.user.id };
+}
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

@@ -22,18 +22,30 @@ values (encode(digest('WELCOME7', 'sha256'), 'hex'), 7, 100, true);
 
 ## 3. Deploy each Edge Function
 
-For each function below, open **Edge Functions → (function name) → Open Editor**,
-paste the contents of `supabase/functions/<name>/index.ts`, and deploy.
+Each function is one self-contained file. There are no shared files and no
+relative imports. Do this once per function, in this order:
 
-- `redeem-code`
-- `referral-qualify`
-- `delete-account`
-- `support-ticket`
-- `email-consent`
-- `play-integrity-verify`
+1. Open **Edge Functions** in the Supabase dashboard.
+2. For each name in the list below, do these steps:
+   - Open the function with that name. If it does not exist, click
+     **Deploy a new function**, then **Via Editor**, and type the same name.
+   - Select all of the code in the editor and delete it.
+   - Open `supabase/functions/<name>/index.ts` from this repo, copy all of it,
+     and paste it into the editor.
+   - Click **Deploy**.
+   - Wait for the green **Deployed** message before you go to the next name.
 
-Also deploy the shared files by pasting `supabase/functions/_shared/supabase.ts`
-and `supabase/functions/_shared/cors.ts` where the editor asks for shared code.
+Use these exact names, in this order:
+
+1. `redeem-code`
+2. `referral-qualify`
+3. `delete-account`
+4. `support-ticket`
+5. `email-consent`
+6. `play-integrity-verify`
+
+The function name must match the folder name exactly. The list above is the
+only list of functions. Do not create a function called `_shared`.
 
 ## 4. Extra secrets (only these)
 
