@@ -21,8 +21,8 @@ appId: com.redevelops.rewakey
       id: "pro-watch-ad"
     direction: DOWN
     timeout: 15000
-- assertVisible: "Get Pro for one day"
-- assertVisible: "Watch one short ad to add 24 hours of Pro."
+- assertVisible: "Need Pro for one day?"
+- assertVisible: "Watch a short ad to open Pro for today."
 - takeScreenshot: 08-pro-rewarded
 - scrollUntilVisible:
     element:

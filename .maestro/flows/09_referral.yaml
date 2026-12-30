@@ -25,9 +25,14 @@ appId: com.redevelops.rewakey
 - hideKeyboard
 - tapOn: "Apply"
 - extendedWaitUntil:
+    visible: "Code not applied"
+    timeout: 20000
+- takeScreenshot: 09-referral-apply-dialog
+- tapOn: "OK"
+- extendedWaitUntil:
     visible:
       id: "referral-apply-message"
-    timeout: 20000
+    timeout: 15000
 - takeScreenshot: 09-referral-apply-result
 - scrollUntilVisible:
     element:
