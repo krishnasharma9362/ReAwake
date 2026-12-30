@@ -43,7 +43,7 @@ appId: com.redevelops.rewakey
 # A friend code goes to the server and returns a real answer.
 - tapOn:
     id: "referral-code-input"
-- clearText
+- eraseText
 - inputText: "ZZZZ9999"
 - hideKeyboard
 - tapOn: "Apply"
