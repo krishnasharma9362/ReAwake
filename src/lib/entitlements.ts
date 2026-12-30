@@ -20,7 +20,7 @@ export function normalizeEntitlement(raw: unknown): Entitlement {
   if (!raw || typeof raw !== "object") return FREE_ENTITLEMENT;
   const value = raw as Partial<Entitlement>;
   const source = value.source;
-  if (source !== "test" && source !== "promo" && source !== "purchase") {
+  if (source !== "test" && source !== "promo" && source !== "purchase" && source !== "rewarded") {
     return FREE_ENTITLEMENT;
   }
   return {
@@ -44,10 +44,7 @@ export function entitlementOf(settings: Pick<Settings, "entitlement" | "pro">): 
   if (settings.entitlement && settings.entitlement.source !== "free") {
     return isEntitlementActive(settings.entitlement) ? settings.entitlement : FREE_ENTITLEMENT;
   }
-  // An old save only had a boolean. It was a test unlock, never a purchase.
-  if (settings.pro === true) {
-    return { source: "test", label: "Legacy test unlock" };
-  }
+  // A local `pro` flag alone is never trusted. Pro comes from the server row.
   return FREE_ENTITLEMENT;
 }
 

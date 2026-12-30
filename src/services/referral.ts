@@ -4,7 +4,7 @@ import { REFERRAL_BASE_URL } from "../config";
 import { supabase } from "../lib/supabase";
 import type { Account } from "../types";
 import { fetchProfile } from "./auth";
-import { verifyIntegrity } from "./integrity";
+import { getIntegrityToken } from "./integrity";
 
 /**
  * Referral rule:
@@ -194,20 +194,18 @@ export function supabaseReferralService(): ReferralService {
       if (!/^[A-Z0-9]{4,20}$/.test(code)) {
         return { ok: false, message: "Enter a valid ReWakey code." };
       }
-      const integrity = await verifyIntegrity("referral");
-      if (!integrity.ok) {
-        return { ok: false, message: integrity.message ?? "Integrity check failed." };
-      }
       const { data: userData } = await supabase.auth.getUser();
       const id = userData.user?.id;
       if (!id) return { ok: false, message: "Sign in before you claim a code." };
+      const integrityToken = await getIntegrityToken("referral");
       const { data, error } = await supabase.functions.invoke("referral-qualify", {
-        body: { code },
+        body: { code, integrityToken },
       });
       if (error) {
+        const message = (data as { message?: string } | null)?.message;
         return {
           ok: false,
-          message: "Could not reach the referral service. Try again later.",
+          message: message || "Could not reach the referral service. Try again later.",
         };
       }
       const body = (data ?? {}) as { ok?: boolean; status?: string; message?: string };
@@ -218,10 +216,14 @@ export function supabaseReferralService(): ReferralService {
     },
     completeFirstAlarm: async (account) => {
       if (!supabase || !account?.id) return { ok: false, message: "Sign in to qualify a referral." };
+      const integrityToken = await getIntegrityToken("referral");
       const { data, error } = await supabase.functions.invoke("referral-qualify", {
-        body: { alarmCompleted: true },
+        body: { alarmCompleted: true, integrityToken },
       });
-      if (error) return { ok: false, message: "Could not reach the referral service." };
+      if (error) {
+        const message = (data as { message?: string } | null)?.message;
+        return { ok: false, message: message || "Could not reach the referral service." };
+      }
       const body = (data ?? {}) as { ok?: boolean; message?: string };
       return { ok: body.ok === true, message: body.message || "Referral checked." };
     },
@@ -251,7 +253,20 @@ export function referralService(account: Account | null): ReferralService {
   return account?.id && supabase ? supabaseReferralService() : localReferralService;
 }
 
-/** Share text. A public https link is best; the app scheme is the fallback. */
+/**
+ * Share text. It says what the receiver gets, what the sender gets, how to
+ * redeem, and includes the code and the link.
+ */
 export function referralShareText(code: string): string {
-  return `Join me on ReWakey and wake up with missions. My code: ${code}\n${shareLink(code)}`;
+  const link = shareLink(code);
+  return [
+    `Wake up on time with ReWakey. Use my code ${code} and we both get 1 week of Pro.`,
+    "",
+    "You get: 1 week of Pro after your first alarm (a 7-day top-up, max 7 days).",
+    "I get: 1 week of Pro too.",
+    "How to redeem: install ReWakey, sign in with Google, then open Settings → Refer & Earn → Enter friend's code and type my code.",
+    "",
+    `My code: ${code}`,
+    link,
+  ].join("\n");
 }

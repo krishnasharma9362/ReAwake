@@ -1,0 +1,46 @@
+name: Security scan
+
+# Dependency vulnerability scan and secret/static security checks.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install packages from the lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Dependency vulnerability report
+        run: |
+          npm audit --omit=dev >> "$GITHUB_STEP_SUMMARY" || true
+          npm audit --omit=dev
+
+      # A high finding in the Expo build tooling (node-forge via @expo/cli) is
+      # open upstream and does not ship in the APK. This gate fails on critical
+      # findings so a new critical problem blocks the build.
+      - name: Dependency vulnerability gate (critical)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Secret and static security scan
+        run: node scripts/security_scan.mjs

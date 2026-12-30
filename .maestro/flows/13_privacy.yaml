@@ -1,0 +1,38 @@
+appId: com.redevelops.rewakey
+---
+# Privacy choices: a real screen for every region with a working control.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-privacy-choices"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "settings-privacy-choices"
+- extendedWaitUntil:
+    visible: "Personalised ads"
+    timeout: 20000
+- assertVisible: "What ReWakey uses"
+- takeScreenshot: 13-privacy
+- tapOn:
+    id: "privacy-personalised"
+- extendedWaitUntil:
+    visible: "Personalised ads are off."
+    timeout: 10000
+- takeScreenshot: 13-privacy-personalised-off
+- tapOn:
+    id: "privacy-consent"
+- extendedWaitUntil:
+    visible:
+      id: "privacy-consent-message"
+    timeout: 20000
+- takeScreenshot: 13-privacy-consent-result
+- tapOn:
+    id: "privacy-personalised"
+- extendedWaitUntil:
+    visible: "Personalised ads are on."
+    timeout: 10000
+- takeScreenshot: 13-privacy-personalised-on

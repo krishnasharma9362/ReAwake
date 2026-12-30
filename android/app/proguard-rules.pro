@@ -29,3 +29,13 @@
 
 # Google Mobile Ads
 -keep class com.google.android.gms.ads.** { *; }
+
+# ReWakey native modules (Device Admin, Play Integrity, app icon). R8 must keep
+# the classes and the @ReactMethod names so NativeModules.<name> works in release.
+-keep class com.redevelops.rewakey.** { *; }
+-keepclassmembers class * {
+  @com.facebook.react.bridge.ReactMethod <methods>;
+}
+-keep class com.google.android.play.core.integrity.** { *; }
+-keep class com.google.android.play.core.integrity.IntegrityTokenRequest { *; }
+-dontwarn com.google.android.play.core.**

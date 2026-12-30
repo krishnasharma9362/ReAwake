@@ -181,10 +181,8 @@ function mergeState(raw: string | null): AppState {
     // One entitlement decides every Pro gate. An old `pro` boolean becomes a
     // legacy test unlock, never a purchase, and a bad value becomes free.
     settings.entitlement = normalizeEntitlement(settings.entitlement);
-    if (settings.entitlement.source === "free" && parsed.settings?.pro === true) {
-      settings.entitlement = { source: "test", label: "Legacy test unlock" };
-    }
-    settings.pro = settings.entitlement.source !== "free";
+    // A local pro flag is never trusted. The server entitlement decides Pro.
+    settings.pro = settings.entitlement.source !== "free" && settings.entitlement.source !== "test";
     for (const key of [
       "pomodoroFocusMin",
       "pomodoroShortBreakMin",

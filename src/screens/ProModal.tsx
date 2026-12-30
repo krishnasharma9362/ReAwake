@@ -358,11 +358,16 @@ export function ProModal({
 
           {!pro ? (
             <View style={{ borderRadius: 14, borderWidth: 1, borderColor: theme.colors.border, padding: 11, gap: 6 }}>
-              
-              
+              <Text style={{ color: theme.colors.text, fontSize: 12.5, fontWeight: "800" }}>
+                Get Pro for one day
+              </Text>
+              <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+                Watch one short ad to add 24 hours of Pro.
+              </Text>
               <Button
-                title="Watch"
+                title={busy ? "Please wait…" : "Watch an ad"}
                 compact
+                testID="pro-watch-ad"
                 onPress={async () => {
                   setBusy(true);
                   const result = await claimRewardedProDay(settings, (patch) => {

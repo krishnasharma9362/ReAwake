@@ -79,7 +79,7 @@ export interface CustomSoundEntry {
 }
 
 /** Where a Pro unlock came from. One central value decides every Pro gate. */
-export type EntitlementSource = "free" | "test" | "promo" | "purchase";
+export type EntitlementSource = "free" | "test" | "promo" | "purchase" | "rewarded";
 
 export interface Entitlement {
   source: EntitlementSource;
@@ -190,6 +190,8 @@ export interface Settings {
   alarmBackground?: string;
   /** A user-chosen photo URI for the alarm background. */
   alarmBackgroundPhoto?: string;
+  /** Personalised ads switch from Privacy choices. Off means no ad profile. */
+  personalisedAds?: boolean;
 }
 
 /** Saved XP, daily quest progress and badges. All local. */

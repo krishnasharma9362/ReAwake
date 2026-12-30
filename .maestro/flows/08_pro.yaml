@@ -18,6 +18,14 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 08-pro-plans
 - scrollUntilVisible:
     element:
+      id: "pro-watch-ad"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Get Pro for one day"
+- assertVisible: "Watch one short ad to add 24 hours of Pro."
+- takeScreenshot: 08-pro-rewarded
+- scrollUntilVisible:
+    element:
       text: "Refer & Earn"
     direction: DOWN
     timeout: 15000

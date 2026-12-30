@@ -175,6 +175,8 @@ function Shell() {
   }, [pro, state.settings.appLogo]);
 
   const [now, setNow] = useState(() => new Date());
+  /** True when the Wake-up Check notice was tapped and the check should open now. */
+  const [openCheckNow, setOpenCheckNow] = useState(false);
   const [tab, setTab] = useState<Tab>("alarms");
   /** A focus, sleep or timetable tool opened from Explore. */
   const [tool, setTool] = useState<ExploreTool | null>(null);
@@ -314,7 +316,8 @@ function Shell() {
     return () => sub.remove();
   }, [tool]);
 
-  const activeCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
+  const dueCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
+  const activeCheck = dueCheck ?? (openCheckNow ? state.checks[0] ?? null : null);
   const checkId = activeCheck?.id;
   const timerActive = state.timer.endsAt !== null || state.timer.pausedLeft !== null;
   const timerPaused = state.timer.endsAt === null && state.timer.pausedLeft !== null;
@@ -628,11 +631,17 @@ function Shell() {
       // The quote is random and is never chosen by the user.
       const quote = randomQuote();
       const at = Date.now() + ring.checkDelay * 60_000;
+      const checkId = id();
       setChecks((list) => [
         ...list,
-        { id: id(), at, ring: { ...ring, id: id(), wakeQuote: quote.id } },
+        { id: checkId, at, ring: { ...ring, id: id(), wakeQuote: quote.id } },
       ]);
-      void scheduleWakeCheckNotice(at, quote.text);
+      // A status bar notice says when the check comes. Tap opens the check.
+      void scheduleWakeCheckNotice(at, quote.text, checkId).then((scheduled) => {
+        if (!scheduled) {
+          setNotice("Wake-up Check is set. Allow notifications to get the status bar reminder.");
+        }
+      });
     }
     setSnoozeUsed(0);
     setRing(null);
@@ -678,7 +687,12 @@ function Shell() {
       const alarm = state.alarms.find((item) => item.id === data?.alarmId);
       if (!alarm) {
         // A notice that is not an alarm opens the screen it belongs to.
-        if (data?.screen === "settings") setTab("settings");
+        if (data?.screen === "wake-check") {
+          // The Wake-up Check notice opens the check at once, even before
+          // its time. The quote is the random one saved with the check.
+          setOpenCheckNow(true);
+          void cancelWakeCheckNotice();
+        } else if (data?.screen === "settings") setTab("settings");
         else if (data?.screen === "pro") setTab("pro");
         else if (data?.screen === "stats") setTab("stats");
         else if (data?.screen === "explore") {
@@ -1352,10 +1366,12 @@ function Shell() {
           haptics={state.settings.haptics}
           onAwake={() => {
             void cancelWakeCheckNotice();
+            setOpenCheckNow(false);
             setChecks((list) => list.filter((check) => check.id !== checkId));
           }}
           onExpired={() => {
             void cancelWakeCheckNotice();
+            setOpenCheckNow(false);
             setChecks((list) => list.filter((check) => check.id !== checkId));
             setSnoozeUsed(0);
             setRing({ ...activeCheck.ring, id: id() });

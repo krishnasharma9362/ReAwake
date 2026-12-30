@@ -1,17 +1,38 @@
 appId: com.redevelops.rewakey
 ---
-# Refer & Earn: a signed-in TEST account must see a TEST code.
+# Refer & Earn: own code, friend's code field, share, and a real apply answer.
 - launchApp
 - runFlow: ../common/ready.yaml
 - tapOn:
     id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-referral"
+    direction: DOWN
+    timeout: 15000
 - tapOn:
     id: "settings-referral"
 - extendedWaitUntil:
-    visible: "Share invite"
+    visible: "Enter friend's code"
     timeout: 20000
+- assertVisible: "Your code"
 - assertVisible: "TEST.*"
 - assertNotVisible: "Sign in to see your code"
 - takeScreenshot: 09-referral
+- tapOn:
+    id: "referral-code-input"
+- inputText: "ZZZZ9999"
+- hideKeyboard
+- tapOn: "Apply"
+- extendedWaitUntil:
+    visible:
+      id: "referral-apply-message"
+    timeout: 20000
+- takeScreenshot: 09-referral-apply-result
+- scrollUntilVisible:
+    element:
+      text: "Share invite"
+    direction: UP
+    timeout: 15000
 - tapOn: "Share invite"
 - takeScreenshot: 09-referral-share

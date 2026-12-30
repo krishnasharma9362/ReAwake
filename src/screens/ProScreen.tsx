@@ -260,9 +260,10 @@ export function ProScreen({
             Watch a short ad to open Pro for today.
           </Text>
           <Button
-            title="Watch an ad"
+            title={busy ? "Please wait…" : "Watch an ad"}
             compact
             variant="soft"
+            testID="pro-watch-ad"
             disabled={busy}
             onPress={async () => {
               setBusy(true);

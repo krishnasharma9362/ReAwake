@@ -52,6 +52,21 @@ Deno.serve(async (req) => {
   const admin = adminClient();
   const id = caller.userId;
 
+  // Keep only a SHA-256 hash of the email as the minimal legal/tax record.
+  // No readable email, profile or message is kept.
+  try {
+    const { data: userData } = await admin.auth.admin.getUserById(id);
+    const email = String(userData?.user?.email ?? "").trim().toLowerCase();
+    if (email) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+      const emailHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const { error: auditError } = await admin.from("account_deletions").insert({ email_hash: emailHash });
+      if (auditError) console.error("delete-account audit row failed:", auditError.message);
+    }
+  } catch (error) {
+    console.error("delete-account hash step failed:", error instanceof Error ? error.message : String(error));
+  }
+
   const steps: { table: string; error: unknown }[] = [];
   const del = async (table: string, column = "user_id") => {
     const { error } = await admin.from(table).delete().eq(column, id);
@@ -66,6 +81,10 @@ Deno.serve(async (req) => {
   }
   await del("support_tickets");
   await del("promo_redemptions");
+  {
+    const { error } = await admin.from("rate_events").delete().eq("key", id);
+    if (error) steps.push({ table: "rate_events", error });
+  }
   const { error: profileError } = await admin.from("profiles").delete().eq("id", id);
   if (profileError) steps.push({ table: "profiles", error: profileError });
 

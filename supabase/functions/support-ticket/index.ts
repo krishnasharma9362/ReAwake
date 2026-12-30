@@ -28,36 +28,60 @@ function json(body: unknown, status = 200): Response {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function clientIp(req: Request): string {
+  const forwarded = req.headers.get("x-forwarded-for") ?? "";
+  const first = forwarded.split(",")[0]?.trim();
+  return (first || req.headers.get("x-real-ip") || "unknown").slice(0, 60);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ ok: false, message: "Use POST." }, 405);
 
   let body: {
     contactEmail?: string;
     category?: string;
     subject?: string;
     message?: string;
-    userId?: string;
     appVersion?: string;
   } = {};
   try { body = await req.json(); } catch { body = {}; }
 
-  const email = String(body.contactEmail ?? "").trim();
+  const email = String(body.contactEmail ?? "").trim().toLowerCase();
   const subject = String(body.subject ?? "").trim().slice(0, 120);
   const message = String(body.message ?? "").trim().slice(0, 4000);
-  const category = String(body.category ?? "general").trim().slice(0, 40);
-  if (!EMAIL_RE.test(email)) return json({ ok: false, message: "Enter a valid email address." });
-  if (!subject || !message) return json({ ok: false, message: "Fill in subject and message." });
+  const rawCategory = String(body.category ?? "other").trim().toLowerCase();
+  const category = ["login", "alarm", "billing", "account", "other"].includes(rawCategory) ? rawCategory : "other";
+  const appVersion = String(body.appVersion ?? "").trim().slice(0, 40) || null;
+  if (email.length > 254 || !EMAIL_RE.test(email)) return json({ ok: false, message: "Enter a valid email address." });
+  if (subject.length < 3 || message.length < 3) return json({ ok: false, message: "Fill in subject and message." });
 
+  const caller = await callerClient(req);
   const admin = adminClient();
-  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+
+  // One ticket per email every 2 hours, enforced on the server.
+  const twoHoursAgo = new Date(Date.now() - 2 * 3600000).toISOString();
   const { count, error: countError } = await admin
     .from("support_tickets")
     .select("id", { count: "exact", head: true })
     .eq("contact_email", email)
-    .gte("created_at", oneHourAgo);
+    .gte("created_at", twoHoursAgo);
   if (countError) return json({ ok: false, message: countError.message }, 500);
-  if ((count ?? 0) >= 3) {
-    return json({ ok: false, message: "Too many tickets. Please wait before opening another." });
+  if ((count ?? 0) >= 1) {
+    return json({ ok: false, message: "Please wait 2 hours before opening another ticket." }, 429);
+  }
+
+  // Abuse control: at most 5 tickets per network address per day.
+  const ip = clientIp(req);
+  const dayAgo = new Date(Date.now() - 24 * 3600000).toISOString();
+  const { count: ipCount, error: ipError } = await admin
+    .from("support_tickets")
+    .select("id", { count: "exact", head: true })
+    .eq("sender_ip", ip)
+    .gte("created_at", dayAgo);
+  if (ipError) return json({ ok: false, message: "Could not save the ticket. Try again later." }, 500);
+  if ((ipCount ?? 0) >= 5) {
+    return json({ ok: false, message: "Too many tickets from this connection. Try again tomorrow." }, 429);
   }
 
   const { data, error } = await admin.from("support_tickets").insert({
@@ -65,11 +89,12 @@ Deno.serve(async (req) => {
     category,
     subject,
     message,
-    user_id: body.userId ?? null,
-    app_version: body.appVersion ?? null,
+    user_id: caller?.userId ?? null,
+    app_version: appVersion,
+    sender_ip: ip,
     status: "open",
   }).select("id").single();
 
-  if (error) return json({ ok: false, message: "Could not save the ticket." });
+  if (error) return json({ ok: false, message: "Could not save the ticket." }, 500);
   return json({ ok: true, message: "Ticket created. We reply within 72 hours.", ticketId: data?.id });
 });

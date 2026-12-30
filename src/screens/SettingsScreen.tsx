@@ -22,9 +22,14 @@ import { ExtremePage, NotificationsPage, PermissionCard, StatusRow } from "./Set
 import { TermsScreen } from "./TermsScreen";
 import { LegalScreen, type LegalDocId } from "./LegalScreen";
 import { ReferralCard } from "../components/ReferralCard";
+import { PrivacyScreen } from "./PrivacyScreen";
 import { APP_VERSION } from "../lib/version";
-import { requestDeviceAdmin, disableDeviceAdmin, isDeviceAdminActive } from "../lib/deviceAdmin";
-import { showPrivacyOptions } from "../services/consent";
+import {
+  requestDeviceAdmin,
+  disableDeviceAdmin,
+  isDeviceAdminActive,
+  watchDeviceAdmin,
+} from "../lib/deviceAdmin";
 import { PRO_THEMES, WAKE_CHECK_FEATURE, isPro, themeLocked } from "../lib/premium";
 import { THEME_DEFS, VARIANTS, buildTheme, themeDef, useTheme } from "../theme";
 import * as DocumentPicker from "expo-document-picker";
@@ -72,12 +77,12 @@ type Page =
   | "behaviour"
   | "extreme"
   | "reliability"
-  | "diagnostics"
   | "notifications"
   | "sounds"
   | "missions"
   | "appearance"
   | "referral"
+  | "privacy"
   | "help";
 
 const FOCUS_TRACKS: SoundId[] = ["deepFocus", "lofiChords", "softPiano", "lofiStudy", "nightDesk", "lakedawn"];
@@ -146,6 +151,7 @@ export function SettingsScreen({
   const [aboutOpen, setAboutOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [resumeTick, setResumeTick] = useState(0);
+  const [adminMessage, setAdminMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -156,6 +162,16 @@ export function SettingsScreen({
       live = false;
     };
   }, [resumeTick]);
+
+  // Android reports the real Device Admin state after the system dialog
+  // closes, and again when it is changed in the phone settings.
+  useEffect(() => {
+    const stop = watchDeviceAdmin((active) => {
+      setAdminActive(active);
+      setAdminMessage(active ? "On. Android confirmed device admin." : "Off. Device admin is not active.");
+    });
+    return stop;
+  }, []);
   const page = stack[stack.length - 1];
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -401,12 +417,10 @@ export function SettingsScreen({
             <Divider />
             <LinkRow
               icon="options"
-              title="Ad privacy options"
-              subtitle="Manage ad consent."
-              onPress={async () => {
-                const result = await showPrivacyOptions();
-                note(result.ok ? "Privacy options opened" : "Privacy options unavailable", result.message);
-              }}
+              title="Privacy choices"
+              subtitle="Ad consent and personalised ads."
+              testID="settings-privacy-choices"
+              onPress={() => push("privacy")}
             />
           </Card>
         </FadeIn>
@@ -431,21 +445,41 @@ export function SettingsScreen({
             <ToggleLine
               icon="shield-checkmark"
               title="Uninstall protection"
-              subtitle={adminActive ? "On. Turn off here." : "Off. Turns on in Android settings."}
+              subtitle={adminActive ? "On. Android confirmed device admin." : "Off. Tap the switch to activate."}
               value={adminActive}
+              testID="uninstall-protection-switch"
               onChange={async (wanted) => {
                 if (wanted) {
+                  setAdminMessage("Opening Android device admin…");
                   const ok = await requestDeviceAdmin();
                   setAdminActive(ok);
                   onSettings({ uninstallProtectionEnabled: ok });
-                  note(ok ? "Uninstall protection on" : "Not turned on", ok ? "Device admin is active." : "Complete the Android screen to turn it on.");
+                  const text = ok
+                    ? "On. Android confirmed device admin."
+                    : "Not turned on. Tap Activate on the Android screen, then come back.";
+                  setAdminMessage(text);
+                  note(ok ? "Uninstall protection on" : "Not turned on", text);
                 } else {
                   const ok = await disableDeviceAdmin();
-                  setAdminActive(!ok ? adminActive : false);
-                  onSettings({ uninstallProtectionEnabled: false });
+                  const active = ok ? false : await isDeviceAdminActive();
+                  setAdminActive(active);
+                  onSettings({ uninstallProtectionEnabled: active });
+                  const text = active
+                    ? "Still on. Turn it off in Android Settings → Security → Device admin apps."
+                    : "Off. Device admin is not active.";
+                  setAdminMessage(text);
+                  note(active ? "Still on" : "Uninstall protection off", text);
                 }
               }}
             />
+            {adminMessage ? (
+              <Text testID="uninstall-protection-status" style={{ color: theme.colors.textSoft, fontSize: 10.5, lineHeight: 15 }}>
+                {adminMessage}
+              </Text>
+            ) : null}
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+              To turn it on yourself: open ReWakey Settings, tap the Uninstall protection switch, then tap Activate on the Android screen. To turn it off: tap the switch again, or open Android Settings, Security, Device admin apps, ReWakey, Deactivate.
+            </Text>
             <ToggleLine
               icon="moon"
               title="Anti-sleep"
@@ -564,6 +598,14 @@ export function SettingsScreen({
         </Card>
       ) : null}
 
+      {page === "privacy" ? (
+        <PrivacyScreen
+          settings={settings}
+          onSettings={onSettings}
+          onOpenPolicy={() => setLegalDoc("privacy")}
+        />
+      ) : null}
+
       {page === "help" ? (
         <HelpAboutPage
           counts={counts}
@@ -590,12 +632,12 @@ const PAGE_TITLES: Record<Exclude<Page, "main">, string> = {
   behaviour: "Alarm behaviour",
   extreme: "Extreme Wake Mode",
   reliability: "Alarm reliability",
-  diagnostics: "Diagnostics",
   notifications: "Notifications and reminders",
   sounds: "Sounds and audio",
   missions: "Missions and challenges",
   appearance: "Theme and logo",
   referral: "Refer & Earn",
+  privacy: "Privacy choices",
   help: "Help & About",
 };
 
@@ -2027,12 +2069,14 @@ function ToggleLine({
   subtitle,
   value,
   onChange,
+  testID,
 }: {
   icon?: string;
   title: string;
   subtitle: string;
   value: boolean;
   onChange: (value: boolean) => void;
+  testID?: string;
 }) {
   const theme = useTheme();
   const tone = icon ? ICON_TONE[icon] ?? theme.colors.accent : theme.colors.accent;
@@ -2057,6 +2101,7 @@ function ToggleLine({
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 15 }}>{subtitle}</Text>
       </View>
       <Switch
+        testID={testID}
         value={value}
         onValueChange={onChange}
         trackColor={{ false: theme.colors.ringTrack, true: theme.colors.accent }}

@@ -1,13 +1,16 @@
 # Owner deploy steps (no CLI needed)
 
-Do all of this in the Supabase dashboard for your project.
+Do all of this in the Supabase dashboard for your project, from your phone.
 
-## 1. Run the migration
+## 1. Run the migrations
 
 1. Open your project in the Supabase dashboard.
 2. Go to **SQL Editor**.
-3. Open `supabase/migrations/20261229_prompt14.sql` from this repo, copy all of it, paste it into a new query, and run it.
-4. Run it again to confirm it is safe to run twice (no errors).
+3. Run `supabase/migrations/20261229_prompt14.sql` first. Copy all of it,
+   paste it into a new query, and run it.
+4. Then run `supabase/migrations/20261230_prompt17.sql` the same way. Copy all
+   of it, paste it into a new query, and run it.
+5. Run both files again to confirm they are safe to run twice (no errors).
 
 ## 2. Create promo code hashes (if you use promo codes)
 
@@ -23,10 +26,10 @@ values (encode(digest('WELCOME7', 'sha256'), 'hex'), 7, 100, true);
 ## 3. Deploy each Edge Function
 
 Each function is one self-contained file. There are no shared files and no
-relative imports. Do this once per function, in this order:
+relative imports. Do this once per function, in this exact order:
 
 1. Open **Edge Functions** in the Supabase dashboard.
-2. For each name in the list below, do these steps:
+2. For each name in the list below:
    - Open the function with that name. If it does not exist, click
      **Deploy a new function**, then **Via Editor**, and type the same name.
    - Select all of the code in the editor and delete it.
@@ -43,24 +46,59 @@ Use these exact names, in this order:
 4. `support-ticket`
 5. `email-consent`
 6. `play-integrity-verify`
+7. `rewarded-claim`
 
 The function name must match the folder name exactly. The list above is the
 only list of functions. Do not create a function called `_shared`.
 
-## 4. Extra secrets (only these)
+Keep **Verify JWT** off for all seven functions. Each function checks the
+caller's token itself where it needs an account.
+
+## 4. Secrets (only these)
 
 Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
 `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically. Do not set them.
 
-Only set these if you use Play Integrity:
+Only set these if you turn on Play Integrity checks:
 
 - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
-- `PLAY_INTEGRITY_PACKAGE_NAME`
+- `PLAY_INTEGRITY_PACKAGE_NAME` (for example `com.redevelops.rewakey`)
+- `PLAY_INTEGRITY_ENFORCE` (set to `1` only after the two above work)
 
 Set them under **Project Settings → Edge Functions → Secrets**.
 
-## 5. Verify
+With `PLAY_INTEGRITY_ENFORCE` not set, the server still rate-limits and caps
+every claim, but it does not reject a device with a bad integrity result.
+Set it to `1` after you test the two secrets, so bad devices are rejected.
 
-- Sign in with Google, open Settings → Redeem code, enter a promo code.
-- Check the `entitlements` table for a new row.
+## 5. Rewarded ad flow (what happens)
+
+1. The app shows a rewarded ad (test ads in this build).
+2. The ad grants its reward.
+3. The app signs in the request and calls `rewarded-claim`.
+4. The server checks: signed-in user, 5-minute cooldown, 8 claims per day,
+   Play Integrity (when enforced), then adds 24 hours of Pro.
+5. The server never lets ad rewards bank more than 3 days (72 hours) of Pro.
+6. The app shows the server message, or the exact server error if it failed.
+
+At public launch with live ads, add AdMob server-side verification (SSV):
+
+1. In AdMob, open your rewarded ad unit → **Server-side verification**.
+2. Set the SSV callback URL to a server endpoint you control that verifies
+   the Google signature before granting. That endpoint is not part of this
+   repo yet, so do not enable live rewarded ads before it exists.
+3. The app already sends the signed-in user id as the SSV user id and the
+   value `rewarded_pro` as custom data, so the callback can match the user.
+
+## 6. Verify
+
+- Sign in with Google, open Settings → Privacy choices, check the state.
+- Open Settings → Refer & Earn. Copy your code. On a second account, enter
+  the code in "Enter friend's code" and check the message.
+- Watch one rewarded ad in Pro. You must see "24 hours of Pro added" and a
+  new `entitlements` row with `source = rewarded`.
+- Check the `rate_events` table for new rows after claims.
 - Complete an alarm and check `wake_events` for `success = true`.
+- Delete an account from Settings → Account & Data and check that
+  `account_deletions` has one row with a hash only, and that the auth user
+  and app rows are gone.

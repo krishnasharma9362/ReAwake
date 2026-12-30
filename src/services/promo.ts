@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import { promoEntitlement } from "../lib/entitlements";
+import { getIntegrityToken } from "./integrity";
 import { TEST_FEATURES } from "../lib/testChannels";
 import type { Entitlement } from "../types";
 
@@ -59,8 +60,9 @@ const supabasePromoService: PromoService = {
     const code = raw.trim();
     if (!code) return { ok: false, message: "Enter a code." };
     try {
+      const integrityToken = await getIntegrityToken("promo");
       const { data, error } = await supabase.functions.invoke("redeem-code", {
-        body: { code },
+        body: { code, integrityToken },
       });
       if (error) return { ok: false, message: offlineMessage };
       const body = (data ?? {}) as {
@@ -86,7 +88,7 @@ const supabasePromoService: PromoService = {
         message: body.message || `Code accepted: ${days} days of Pro.`,
         entitlement: {
           source: "promo",
-          label: `${days}-day promo code`,
+          label: `${days === 7 ? "7-day" : "30-day"} promo code`,
           code,
           at: Date.now(),
           expiresAt,

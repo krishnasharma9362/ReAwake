@@ -115,7 +115,7 @@ async function prepareChannels(tone: string): Promise<void> {
 
 /** The channel ids this app owns, for the diagnostics screen. */
 export function reminderChannelIds(): string[] {
-  return [CHANNEL_UPCOMING, CHANNEL_BEDTIME, CHANNEL_CLASS, CHANNEL_TIMER_END, CHANNEL_TIMER];
+  return [CHANNEL_UPCOMING, CHANNEL_BEDTIME, CHANNEL_CLASS, CHANNEL_TIMER_END, CHANNEL_TIMER, CHANNEL_WAKE_CHECK];
 }
 
 /** Channel states, so the app can say when Android muted one of them. */
@@ -395,21 +395,27 @@ export async function sendTestNotification(delaySeconds: number): Promise<boolea
  * Tells the user that a Wake-up Check is coming, with the quote they must
  * type. The notice opens the check screen when it is tapped.
  */
-export async function scheduleWakeCheckNotice(at: number, quote: string): Promise<void> {
-  if (!enabled) return;
+export async function scheduleWakeCheckNotice(
+  at: number,
+  _quote: string,
+  checkId?: string,
+): Promise<boolean> {
+  if (!enabled) return false;
   try {
     const granted = await requestNotificationPermission();
-    if (!granted) return;
+    if (!granted) return false;
     await prepareChannels("beeps.wav");
     const minutes = Math.max(1, Math.round((at - Date.now()) / 60_000));
     await Notifications.scheduleNotificationAsync({
       identifier: "wake-check",
       content: {
         title: `Wake-up Check in ${minutes} min`,
-        body: quote,
+        body: "Tap to open. Type the line to cancel it.",
         sound: "beeps.wav",
-        data: { screen: "wake-check" },
+        data: { screen: "wake-check", checkId: checkId ?? "" },
         priority: Notifications.AndroidNotificationPriority.HIGH as string,
+        color: "#E3B368",
+        autoDismiss: false,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -417,8 +423,10 @@ export async function scheduleWakeCheckNotice(at: number, quote: string): Promis
         channelId: CHANNEL_WAKE_CHECK,
       },
     });
+    return true;
   } catch {
     // The in-app check still runs.
+    return false;
   }
 }
 

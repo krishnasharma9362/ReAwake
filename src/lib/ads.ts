@@ -29,5 +29,7 @@ export function rewardedAdUnitId(): string {
 }
 
 export function adsTestModeLabel(): string {
-  return isTestBuild ? "Test ads" : "Live ads";
+  // Truthful label: the build shows test ads whenever a test unit is in use,
+  // including when the owner has not set a live unit id yet.
+  return rewardedAdUnitId() === TestIds.REWARDED ? "Test ads" : "Live ads";
 }
