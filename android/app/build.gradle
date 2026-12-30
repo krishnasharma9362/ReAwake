@@ -92,8 +92,8 @@ android {
         applicationId 'com.redevelops.rewakey'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 29
-        versionName "2.9.0"
+        versionCode 30
+        versionName "2.9.1"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -106,15 +106,26 @@ android {
             v1SigningEnabled true
             v2SigningEnabled true
         }
+        // Fixed sideload key, committed on purpose. Every released APK must use
+        // the same key, or Android rejects the update with
+        // "App not installed as package appears to be invalid".
+        // This key is public (it is in the repo). Do not use it for Play.
+        sideload {
+            storeFile file('sideload.keystore')
+            storePassword 'rewakey-sideload'
+            keyAlias 'rewakey-sideload'
+            keyPassword 'rewakey-sideload'
+            v1SigningEnabled true
+            v2SigningEnabled true
+            v3SigningEnabled true
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.sideload
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds

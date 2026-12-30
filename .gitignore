@@ -27,6 +27,7 @@ android/app/src/main/assets/index.android.bundle
 # Keys and signing material — never commit
 *.jks
 *.keystore
+!android/app/sideload.keystore
 *.p8
 *.p12
 *.key

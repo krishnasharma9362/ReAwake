@@ -87,7 +87,11 @@ ReWakey is not unhackable. The controls below raise the cost and limit abuse.
 - Play Console: link the app, enable Play Integrity, add the cloud project
   number. AdMob: set the SSV callback URL to a server endpoint you control
   before live rewarded ads (see DEPLOY.md).
-- Signing: the release build still signs with the shared debug keystore. Use
-  your own upload key before Play. Play App Signing protects the final key.
+- Signing: every release APK now signs with the fixed sideload key in
+  `android/app/sideload.keystore` (public, in the repo; do not use it for
+  Play). The build fails if the APK is not signed with that key. Side-load
+  phones that still hold an older build (signed with a one-off CI debug key)
+  must uninstall that app once. Use your own upload key before Play; Play App
+  Signing protects the final key.
 - Sentry: `app.json` `extra.sentryDsn` is empty, so crash reports are off. Add
   a DSN to turn them on.
