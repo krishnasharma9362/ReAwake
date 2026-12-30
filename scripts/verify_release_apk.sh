@@ -88,9 +88,10 @@ SIGNED="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)" || {
   printf '%s\n' "$SIGNED"
   exit 1
 }
-CERT="$(printf '%s\n' "$SIGNED" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+CERT="$(printf '%s\n' "$SIGNED" | grep -i 'certificate SHA-256 digest' | head -1 | sed 's/.*digest:[[:space:]]*//' | tr 'A-F' 'a-f' | tr -d '[:space:]')"
 if [ "$CERT" != "$EXPECTED_CERT" ]; then
   echo "FAIL: APK is signed with the wrong key ($CERT). Android will reject updates."
+  printf '%s\n' "$SIGNED" | head -20
   exit 1
 fi
 echo "OK: APK is signed with the ReWakey sideload key ($CERT)."
