@@ -23,13 +23,25 @@ appId: com.redevelops.rewakey
     visible: "Personalised ads are off."
     timeout: 10000
 - takeScreenshot: 13-privacy-personalised-off
+# The Google form opens only where the region or the test device needs it.
+# Either result is fine: the form, or the truthful in-app message.
 - tapOn:
     id: "privacy-consent"
 - extendedWaitUntil:
     visible:
       id: "privacy-consent-message"
-    timeout: 20000
+    timeout: 15000
+    optional: true
 - takeScreenshot: 13-privacy-consent-result
+- runFlow:
+    when:
+      notVisible:
+        id: "privacy-consent-message"
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    visible: "Personalised ads"
+    timeout: 10000
 - tapOn:
     id: "privacy-personalised"
 - extendedWaitUntil:
