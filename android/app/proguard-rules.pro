@@ -39,3 +39,16 @@
 -keep class com.google.android.play.core.integrity.** { *; }
 -keep class com.google.android.play.core.integrity.IntegrityTokenRequest { *; }
 -dontwarn com.google.android.play.core.**
+
+# WorkManager + Room (used by expo-notifications). R8 renamed the generated
+# Room database, which crashed the app on launch.
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class androidx.sqlite.** { *; }
+-keep class androidx.startup.** { *; }
+-dontwarn androidx.work.**
+
+# Room and reflection need generic signatures and annotations.
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
