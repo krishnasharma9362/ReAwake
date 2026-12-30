@@ -17,6 +17,10 @@ appId: com.redevelops.rewakey
     timeout: 20000
 - assertVisible: "TEST.*"
 - takeScreenshot: 09-referral-share
+# Copy the code shown on this account, so the own-code test uses the real
+# display code on any test account.
+- copyTextFrom:
+    id: "referral-own-code"
 - tapOn:
     id: "referral-tab-code"
 - extendedWaitUntil:
@@ -27,7 +31,7 @@ appId: com.redevelops.rewakey
 # Own code must show the exact own-code message, without a network error.
 - tapOn:
     id: "referral-code-input"
-- inputText: "TEST101"
+- inputText: ${maestro.copiedText}
 - hideKeyboard
 - tapOn: "Apply"
 - extendedWaitUntil:
