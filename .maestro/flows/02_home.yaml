@@ -19,6 +19,10 @@ appId: com.redevelops.rewakey
 - takeScreenshot: 02-focus
 - tapOn:
     id: "tool-back"
+- extendedWaitUntil:
+    visible:
+      id: "tool-sleep"
+    timeout: 15000
 - tapOn:
     id: "tool-sleep"
 - extendedWaitUntil:
