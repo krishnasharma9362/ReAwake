@@ -34,7 +34,7 @@ jobs:
       - name: Dependency vulnerability report
         run: |
           npm audit --omit=dev >> "$GITHUB_STEP_SUMMARY" || true
-          npm audit --omit=dev
+          npm audit --omit=dev || true
 
       # A high finding in the Expo build tooling (node-forge via @expo/cli) is
       # open upstream and does not ship in the APK. This gate fails on critical
