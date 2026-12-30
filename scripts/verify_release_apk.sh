@@ -82,13 +82,13 @@ if [ -z "$APKSIGNER" ]; then
   echo "FAIL: apksigner not found under ANDROID_HOME."
   exit 1
 fi
-EXPECTED_CERT="ab:aebf6ba1db92b8e8fd9add8c5ed1a943b76fc58a896b1b8bf6ba16b0bb1ea8"
+EXPECTED_CERT="abaebf6ba1db92b8e8fd9add8c5ed1a943b76fc58a896b1b8bf6ba16b0bb1ea8"
 SIGNED="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)" || {
   echo "FAIL: apksigner rejected $APK:"
   printf '%s\n' "$SIGNED"
   exit 1
 }
-CERT="$(printf '%s\n' "$SIGNED" | grep -i 'certificate SHA-256 digest' | head -1 | sed 's/.*digest:[[:space:]]*//' | tr 'A-F' 'a-f' | tr -d '[:space:]')"
+CERT="$(printf '%s\n' "$SIGNED" | grep -i 'SHA-256 digest' | head -1 | sed 's/.*digest:[[:space:]]*//' | tr 'A-F' 'a-f' | tr -d ' :[:space:]')"
 if [ "$CERT" != "$EXPECTED_CERT" ]; then
   echo "FAIL: APK is signed with the wrong key ($CERT). Android will reject updates."
   printf '%s\n' "$SIGNED" | head -20
