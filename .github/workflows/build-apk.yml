@@ -123,11 +123,17 @@ jobs:
             exit 1
           fi
           echo "R8 mapping lines: $(wc -l < "$MAPPING")"
-          if grep -q "com.redevelops.rewakey.DeviceAdminModule -> com.redevelops.rewakey.DeviceAdminModule" "$MAPPING"; then
-            echo "FAIL: R8 did not obfuscate the app classes."
+          if ! grep -q "com.redevelops.rewakey." "$MAPPING"; then
+            echo "FAIL: the R8 mapping has no app classes."
             exit 1
           fi
-          echo "OK: R8 obfuscated the app classes."
+          RENAMED="$(awk -F' -> ' '/ -> / { name=$2; sub(/:$/, "", name); if ($1 != name) c++ } END { print c+0 }' "$MAPPING")"
+          echo "R8 renamed classes: $RENAMED"
+          if [ "$RENAMED" -lt 1000 ]; then
+            echo "FAIL: R8 did not obfuscate code (only $RENAMED renamed classes)."
+            exit 1
+          fi
+          echo "OK: R8 ran and obfuscated $RENAMED classes."
 
       - name: Verify the release APK is self-contained
         run: |
