@@ -39,3 +39,14 @@ appId: com.redevelops.rewakey
     visible: "Morning Launch"
     timeout: 20000
 - takeScreenshot: 01-home
+# The first alarm is a few minutes from now. Turn it off so it does not ring
+# in the middle of a later flow. The alarm row stays on the list.
+- scrollUntilVisible:
+    element:
+      id: "alarm-switch"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "alarm-switch"
+    index: 0
+- takeScreenshot: 01-home-alarm-off

@@ -30,3 +30,14 @@ appId: com.redevelops.rewakey
     visible: "Morning Launch"
     timeout: 15000
 - takeScreenshot: 04-alarm-updated
+# Saving turns the alarm on again. Turn it off so a weekend run does not ring
+# in the middle of a later flow.
+- scrollUntilVisible:
+    element:
+      id: "alarm-switch"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "alarm-switch"
+    index: 0
+- takeScreenshot: 04-alarm-off
