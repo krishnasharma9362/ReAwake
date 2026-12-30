@@ -121,6 +121,26 @@ export const localReferralService: ReferralService = {
   completeFirstAlarm: async () => ({ ok: false, message: "Sign in to qualify a referral." }),
 };
 
+/**
+ * Read the message from a failed Edge Function call. supabase-js puts the
+ * response in `error.context` and leaves `data` empty for a non-2xx answer.
+ * Without this, every real error turned into "Could not reach the service".
+ */
+export async function functionErrorMessage(error: unknown, data?: unknown): Promise<string | null> {
+  const fromData = (data as { message?: unknown } | null | undefined)?.message;
+  if (typeof fromData === "string" && fromData.length > 0) return fromData;
+  const context = (error as { context?: { json?: () => Promise<unknown> } } | null | undefined)?.context;
+  try {
+    const body = await context?.json?.();
+    const message = (body as { message?: unknown } | null | undefined)?.message;
+    if (typeof message === "string" && message.length > 0) return message;
+  } catch {
+    // The body was not JSON or was already read.
+  }
+  const raw = (error as { message?: unknown } | null | undefined)?.message;
+  return typeof raw === "string" && raw.length > 0 ? raw : null;
+}
+
 export function supabaseReferralService(): ReferralService {
   return {
     id: "server",
@@ -198,11 +218,21 @@ export function supabaseReferralService(): ReferralService {
       const id = userData.user?.id;
       if (!id) return { ok: false, message: "Sign in before you claim a code." };
       const integrityToken = await getIntegrityToken("referral");
-      const { data, error } = await supabase.functions.invoke("referral-qualify", {
-        body: { code, integrityToken },
-      });
+      let data: unknown = null;
+      let error: unknown = null;
+      try {
+        const result = await supabase.functions.invoke("referral-qualify", {
+          body: { code, integrityToken },
+        });
+        data = result.data;
+        error = result.error;
+      } catch {
+        return { ok: false, message: "Could not reach the referral service. Try again later." };
+      }
       if (error) {
-        const message = (data as { message?: string } | null)?.message;
+        // A rejected call (400, 403, 429, 500) carries its message in the
+        // response body. Read it, so the user sees the real reason.
+        const message = await functionErrorMessage(error, data);
         return {
           ok: false,
           message: message || "Could not reach the referral service. Try again later.",
@@ -217,11 +247,19 @@ export function supabaseReferralService(): ReferralService {
     completeFirstAlarm: async (account) => {
       if (!supabase || !account?.id) return { ok: false, message: "Sign in to qualify a referral." };
       const integrityToken = await getIntegrityToken("referral");
-      const { data, error } = await supabase.functions.invoke("referral-qualify", {
-        body: { alarmCompleted: true, integrityToken },
-      });
+      let data: unknown = null;
+      let error: unknown = null;
+      try {
+        const result = await supabase.functions.invoke("referral-qualify", {
+          body: { alarmCompleted: true, integrityToken },
+        });
+        data = result.data;
+        error = result.error;
+      } catch {
+        return { ok: false, message: "Could not reach the referral service." };
+      }
       if (error) {
-        const message = (data as { message?: string } | null)?.message;
+        const message = await functionErrorMessage(error, data);
         return { ok: false, message: message || "Could not reach the referral service." };
       }
       const body = (data ?? {}) as { ok?: boolean; message?: string };

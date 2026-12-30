@@ -86,6 +86,7 @@ jobs:
           node scripts/build_legal.mjs
           npx tsc --noEmit
           node scripts/check_content.mjs
+          node scripts/reliability_check.mjs
           node scripts/security_scan.mjs
 
 

@@ -158,6 +158,16 @@ export async function snoozeNativeAlarm(alarmId: string, minutes: number): Promi
   }
 }
 
+/** Pause or resume the native ring sound (used by "Pause sound for 2 minutes"). */
+export async function setNativeAlarmPaused(alarmId: string | null, paused: boolean): Promise<void> {
+  if (!HAS_NATIVE_ENGINE || !alarmId) return;
+  try {
+    await Native.setAlarmPaused(alarmId, paused);
+  } catch {
+    // The JS player path still pauses when it is the active player.
+  }
+}
+
 /** Ring through the real alarm path, not a preview player. */
 export async function testNativeAlarm(
   alarm: Alarm,

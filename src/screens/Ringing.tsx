@@ -17,7 +17,7 @@ import { MissionGame } from "../games";
 import { PopIn, Reveal } from "../components/motion";
 import { startSound, stopSound } from "../lib/sound";
 import { successFeedback } from "../lib/feedback";
-import { setVolumeGuard, subscribeVolumeBlocked } from "../lib/alarmEngine";
+import { setNativeAlarmPaused, setVolumeGuard, subscribeVolumeBlocked } from "../lib/alarmEngine";
 import { GAME_THEME, ThemeContext } from "../theme";
 import type { RingPayload } from "../types";
 
@@ -89,7 +89,8 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
       setPauseLeft((value) => {
         if (value <= 1) {
           setSoundPaused(false);
-          if (!ring.native) startSound(ring.sound, ring.ramp, ring.loud);
+          if (ring.native) void setNativeAlarmPaused(ring.alarmId ?? null, false);
+          else startSound(ring.sound, ring.ramp, ring.loud);
           return 120;
         }
         return value - 1;
@@ -171,7 +172,11 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
             ) : (
               <Pressable
                 onPress={() => {
-                  stopSound();
+                  // The native service owns the sound when Android started the
+                  // alarm, so tell it to pause too. Otherwise the sound never
+                  // stopped during the mission.
+                  if (ring.native) void setNativeAlarmPaused(ring.alarmId ?? null, true);
+                  else stopSound();
                   setPauseLeft(120);
                   setSoundPaused(true);
                 }}

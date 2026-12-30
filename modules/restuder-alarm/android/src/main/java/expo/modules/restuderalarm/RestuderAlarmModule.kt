@@ -50,6 +50,12 @@ class RestuderAlarmModule : Module() {
       result.toString()
     }
 
+    /** Pauses or resumes the ring sound while a mission runs. */
+    AsyncFunction("setAlarmPaused") { alarmId: String?, paused: Boolean ->
+      AlarmService.setPaused(context, alarmId, paused)
+      true
+    }
+
     /** Rings through the real alarm path after a short delay. */
     AsyncFunction("testAlarm") { json: String, seconds: Int ->
       val alarm = NativeAlarm.fromJson(JSONObject(json))

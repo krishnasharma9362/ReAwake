@@ -192,6 +192,7 @@ export function TypingTest({ difficulty, onSolved }: GameProps) {
       <AnswerInput
         value={input}
         status={wrong ? "wrong" : "idle"}
+        maxLength={target.length}
         onChange={(value) => {
           setInput(value);
           setWrong(false);
@@ -201,6 +202,11 @@ export function TypingTest({ difficulty, onSolved }: GameProps) {
         }}
         placeholder="Type here"
       />
+      {wrong ? (
+        <Text style={{ color: theme.colors.muted, fontSize: 11, textAlign: "center", marginTop: 8 }}>
+          Fix the letters above, or clear the box and type the line again.
+        </Text>
+      ) : null}
     </GameFrame>
   );
 }
@@ -237,6 +243,7 @@ export function WordScramble({ difficulty, onSolved }: GameProps) {
       <AnswerInput
         value={input}
         status={wrong ? "wrong" : "idle"}
+        maxLength={pick.word.length}
         onChange={(value) => {
           setInput(value);
           setWrong(false);
@@ -263,6 +270,7 @@ export function SpellIt({ difficulty, onSolved }: GameProps) {
       <AnswerInput
         value={input}
         status={wrong ? "wrong" : "idle"}
+        maxLength={pick.word.length}
         onChange={(value) => {
           setInput(value);
           setWrong(false);
@@ -294,7 +302,7 @@ export function DigitMemory({ difficulty, onSolved }: GameProps) {
 
   if (phase === "show") {
     return (
-      <GameFrame prompt="Remember these digits" hint="They show for two seconds.">
+      <GameFrame prompt="Remember these digits" hint="Look, then tap I have it. The digits hide.">
         <View style={{ alignItems: "center", marginTop: 20 }}>
           <Text style={{ color: theme.colors.text, fontSize: 46, fontWeight: "800", letterSpacing: 8 }}>
             {code}
@@ -312,18 +320,33 @@ export function DigitMemory({ difficulty, onSolved }: GameProps) {
       <AnswerInput
         value={input}
         status={wrong ? "wrong" : "idle"}
+        maxLength={code.length}
         onChange={(value) => {
           const digits = value.replace(/[^0-9]/g, "");
+          if (digits.length >= code.length) {
+            if (digits === code) {
+              setInput(digits);
+              setWrong(false);
+              onSolved();
+              return;
+            }
+            // A wrong full-length try clears the box, so the user can type
+            // the digits again without backspacing a full row.
+            setInput("");
+            setWrong(true);
+            return;
+          }
           setInput(digits);
           setWrong(false);
-          if (digits.length === code.length) {
-            if (digits === code) onSolved();
-            else setWrong(true);
-          }
         }}
         placeholder={code.replace(/./g, "•")}
         numeric
       />
+      {wrong ? (
+        <Text style={{ color: theme.colors.muted, fontSize: 11, textAlign: "center", marginTop: 8 }}>
+          The box is clear. Type the digits again in the same order.
+        </Text>
+      ) : null}
     </GameFrame>
   );
 }

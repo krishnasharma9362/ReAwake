@@ -175,8 +175,8 @@ function Shell() {
   }, [pro, state.settings.appLogo]);
 
   const [now, setNow] = useState(() => new Date());
-  /** True when the Wake-up Check notice was tapped and the check should open now. */
-  const [openCheckNow, setOpenCheckNow] = useState(false);
+  /** Id of the Wake-up Check notice that was tapped, or "first" for the next check. */
+  const [openCheckId, setOpenCheckId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("alarms");
   /** A focus, sleep or timetable tool opened from Explore. */
   const [tool, setTool] = useState<ExploreTool | null>(null);
@@ -317,7 +317,13 @@ function Shell() {
   }, [tool]);
 
   const dueCheck = state.checks.find((check) => check.at <= now.getTime()) ?? null;
-  const activeCheck = dueCheck ?? (openCheckNow ? state.checks[0] ?? null : null);
+  const activeCheck =
+    dueCheck ??
+    (openCheckId
+      ? state.checks.find((check) => (openCheckId === "first" ? true : check.id === openCheckId)) ??
+        state.checks[0] ??
+        null
+      : null);
   const checkId = activeCheck?.id;
   const timerActive = state.timer.endsAt !== null || state.timer.pausedLeft !== null;
   const timerPaused = state.timer.endsAt === null && state.timer.pausedLeft !== null;
@@ -532,6 +538,27 @@ function Shell() {
     void syncNativeAlarms(state.alarms, state.settings).then(() => refreshEngine());
   }, [ready, nativeSignature, refreshEngine, state.alarms, state.settings]);
 
+  /**
+   * Open the ring screen for an alarm. When Android is already ringing it, the
+   * payload is built from the native ring state, so the app never starts a
+   * second sound player on top of the native service.
+   */
+  const presentAlarm = async (alarmId?: string) => {
+    if (HAS_NATIVE_ENGINE) {
+      const ringing = await nativeRinging();
+      if (ringing && (!alarmId || ringing.id === alarmId)) {
+        const alarm = state.alarms.find((item) => item.id === ringing.id);
+        setSnoozeUsed(0);
+        setRing(ringFromNative(ringing, alarm));
+        return;
+      }
+    }
+    const alarm = alarmId ? state.alarms.find((item) => item.id === alarmId) : undefined;
+    if (!alarm) return;
+    setSnoozeUsed(0);
+    setRing(ringFrom(alarm));
+  };
+
   // Android can ring with the app closed. When it does, the ring screen opens
   // and takes over the same mission state, without starting a second player.
   useEffect(() => {
@@ -636,10 +663,13 @@ function Shell() {
         ...list,
         { id: checkId, at, ring: { ...ring, id: id(), wakeQuote: quote.id } },
       ]);
-      // A status bar notice says when the check comes. Tap opens the check.
+      // A bar notice right away shows the quote and opens the typing screen.
+      // A second notice with sound arrives when the check is due.
       void scheduleWakeCheckNotice(at, quote.text, checkId).then((scheduled) => {
         if (!scheduled) {
-          setNotice("Wake-up Check is set. Allow notifications to get the status bar reminder.");
+          const message = "Wake-up Check is set. Allow notifications to get the status bar reminder.";
+          setNotice(message);
+          note("Allow notifications", message);
         }
       });
     }
@@ -682,27 +712,24 @@ function Shell() {
       if (answered.current === key) return;
       answered.current = key;
       const data = response.notification.request.content.data as
-        | { alarmId?: string; screen?: string }
+        | { alarmId?: string; screen?: string; checkId?: string }
         | null;
-      const alarm = state.alarms.find((item) => item.id === data?.alarmId);
-      if (!alarm) {
-        // A notice that is not an alarm opens the screen it belongs to.
-        if (data?.screen === "wake-check") {
-          // The Wake-up Check notice opens the check at once, even before
-          // its time. The quote is the random one saved with the check.
-          setOpenCheckNow(true);
-          void cancelWakeCheckNotice();
-        } else if (data?.screen === "settings") setTab("settings");
-        else if (data?.screen === "pro") setTab("pro");
-        else if (data?.screen === "stats") setTab("stats");
-        else if (data?.screen === "explore") {
-          setTab("explore");
-          setTool(null);
-        }
+      if (data?.alarmId) {
+        void presentAlarm(data.alarmId);
         return;
       }
-      setSnoozeUsed(0);
-      setRing(ringFrom(alarm));
+      // A notice that is not an alarm opens the screen it belongs to.
+      if (data?.screen === "wake-check") {
+        // The Wake-up Check notice opens the check at once, even before its
+        // time. The quote is the random one saved with the check.
+        setOpenCheckId(data.checkId || "first");
+      } else if (data?.screen === "settings") setTab("settings");
+      else if (data?.screen === "pro") setTab("pro");
+      else if (data?.screen === "stats") setTab("stats");
+      else if (data?.screen === "explore") {
+        setTab("explore");
+        setTool(null);
+      }
     };
     const sub = Notifications.addNotificationResponseReceivedListener(open);
     Notifications.getLastNotificationResponseAsync()
@@ -723,10 +750,7 @@ function Shell() {
       const match = url.match(/rewakey:\/\/alarm\/([^/?#]+)/);
       if (!match) return;
       const alarmId = decodeURIComponent(match[1]);
-      const alarm = state.alarms.find((item) => item.id === alarmId);
-      if (!alarm) return;
-      setSnoozeUsed(0);
-      setRing(ringFrom(alarm));
+      void presentAlarm(alarmId);
     };
     const sub = Linking.addEventListener("url", (event) => openUrl(event.url ?? null));
     Linking.getInitialURL()
@@ -778,34 +802,7 @@ function Shell() {
    * mission ids come from the native alarm, so the selected game opens, and an
    * unsupported id is passed through to be reported on the ring screen.
    */
-  const ringFromNative = (ringing: RingingAlarm, alarm?: Alarm): RingPayload => {
-    // Raw native ids are passed on, so the ring screen can report an id it
-    // cannot run instead of quietly opening a different game.
-    const nativeMissions = (ringing.missionIds ?? []) as MissionId[];
-    const savedMissions = (alarm?.missions ?? []).filter(isMissionId);
-    const missions = nativeMissions.length > 0 ? nativeMissions : savedMissions;
-    return {
-      id: `native-${ringing.startedAt}`,
-      kind: "alarm",
-      title: alarmTime({ hour: ringing.hour, minute: ringing.minute } as Alarm),
-      label: ringing.label || alarm?.label || "Alarm",
-      sound: (ringing.sound || alarm?.sound || "siren") as SoundId,
-      missions: missions.length > 0 ? missions : (["math"] as MissionId[]),
-      difficulty: alarm?.difficulty ?? 2,
-      snoozeMin: ringing.snoozeMin,
-      snoozeLimit: ringing.snoozeLimit,
-      ramp: ringing.ramp,
-      loud: !ringing.ramp,
-      wakeCheck: alarm?.wakeCheck ?? false,
-      checkDelay: alarm?.checkDelay ?? 3,
-      wakeQuote: alarm?.wakeQuote,
-      alarmId: ringing.id,
-      once: ringing.days.length === 0,
-      native: true,
-      snoozes: ringing.snoozeCount ?? 0,
-      extraLoud: ringing.extraLoud ?? false,
-    };
-  };
+  const ringFromNative = (ringing: RingingAlarm, alarm?: Alarm): RingPayload => ringPayloadFromNative(ringing, alarm);
 
   // Sleep soundscape audio. It stops on pause, on a tab change and on a ring.
   const sleepAudio = useRef<SoundId | null>(null);
@@ -1366,12 +1363,12 @@ function Shell() {
           haptics={state.settings.haptics}
           onAwake={() => {
             void cancelWakeCheckNotice();
-            setOpenCheckNow(false);
+            setOpenCheckId(null);
             setChecks((list) => list.filter((check) => check.id !== checkId));
           }}
           onExpired={() => {
             void cancelWakeCheckNotice();
-            setOpenCheckNow(false);
+            setOpenCheckId(null);
             setChecks((list) => list.filter((check) => check.id !== checkId));
             setSnoozeUsed(0);
             setRing({ ...activeCheck.ring, id: id() });
@@ -1418,6 +1415,40 @@ function ToolBar({ title, onBack }: { title: string; onBack: () => void }) {
       <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: "800" }}>{title}</Text>
     </View>
   );
+}
+
+/**
+ * Build the ring payload from the alarm Android actually started. The stable
+ * mission ids come from the native alarm, so the selected game opens, and an
+ * unsupported id is passed through to be reported on the ring screen.
+ */
+function ringPayloadFromNative(ringing: RingingAlarm, alarm?: Alarm): RingPayload {
+  // Raw native ids are passed on, so the ring screen can report an id it
+  // cannot run instead of quietly opening a different game.
+  const nativeMissions = (ringing.missionIds ?? []) as MissionId[];
+  const savedMissions = (alarm?.missions ?? []).filter(isMissionId);
+  const missions = nativeMissions.length > 0 ? nativeMissions : savedMissions;
+  return {
+    id: `native-${ringing.startedAt}`,
+    kind: "alarm",
+    title: alarmTime({ hour: ringing.hour, minute: ringing.minute } as Alarm),
+    label: ringing.label || alarm?.label || "Alarm",
+    sound: (ringing.sound || alarm?.sound || "siren") as SoundId,
+    missions: missions.length > 0 ? missions : (["math"] as MissionId[]),
+    difficulty: alarm?.difficulty ?? 2,
+    snoozeMin: ringing.snoozeMin,
+    snoozeLimit: ringing.snoozeLimit,
+    ramp: ringing.ramp,
+    loud: !ringing.ramp,
+    wakeCheck: alarm?.wakeCheck ?? false,
+    checkDelay: alarm?.checkDelay ?? 3,
+    wakeQuote: alarm?.wakeQuote,
+    alarmId: ringing.id,
+    once: ringing.days.length === 0,
+    native: true,
+    snoozes: ringing.snoozeCount ?? 0,
+    extraLoud: ringing.extraLoud ?? false,
+  };
 }
 
 /** The alarm as a ring payload. Surprise missions are added by the caller. */

@@ -13,14 +13,37 @@ appId: com.redevelops.rewakey
 - tapOn:
     id: "settings-referral"
 - extendedWaitUntil:
-    visible: "Enter friend's code"
+    visible: "Refer & Earn"
     timeout: 20000
-- assertVisible: "Your code"
 - assertVisible: "TEST.*"
-- assertNotVisible: "Sign in to see your code"
-- takeScreenshot: 09-referral
+- takeScreenshot: 09-referral-share
+- tapOn:
+    id: "referral-tab-code"
+- extendedWaitUntil:
+    visible:
+      id: "referral-code-input"
+    timeout: 10000
+- takeScreenshot: 09-referral-code-tab
+# Own code must show the exact own-code message, without a network error.
 - tapOn:
     id: "referral-code-input"
+- inputText: "TEST101"
+- hideKeyboard
+- tapOn: "Apply"
+- extendedWaitUntil:
+    visible: "You cannot use your own code."
+    timeout: 10000
+- takeScreenshot: 09-referral-own-code
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible:
+      id: "referral-apply-message"
+    timeout: 10000
+- takeScreenshot: 09-referral-apply-result
+# A friend code goes to the server and returns a real answer.
+- tapOn:
+    id: "referral-code-input"
+- clearText
 - inputText: "ZZZZ9999"
 - hideKeyboard
 - tapOn: "Apply"
@@ -33,11 +56,11 @@ appId: com.redevelops.rewakey
     visible:
       id: "referral-apply-message"
     timeout: 15000
-- takeScreenshot: 09-referral-apply-result
-- scrollUntilVisible:
-    element:
-      text: "Share invite"
-    direction: UP
-    timeout: 15000
+- takeScreenshot: 09-referral-apply-server
+- tapOn:
+    id: "referral-tab-share"
+- extendedWaitUntil:
+    visible: "Share invite"
+    timeout: 10000
 - tapOn: "Share invite"
 - takeScreenshot: 09-referral-share

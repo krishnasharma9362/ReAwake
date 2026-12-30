@@ -126,7 +126,12 @@ export async function channelReport(): Promise<
   try {
     const channels = await Notifications.getNotificationChannelsAsync();
     return channels
-      .filter((channel) => channel.id.startsWith("reminders-") || channel.id.startsWith("timer"))
+      .filter(
+        (channel) =>
+          channel.id.startsWith("reminders-") ||
+          channel.id.startsWith("timer") ||
+          channel.id === CHANNEL_WAKE_CHECK,
+      )
       .map((channel) => ({
         id: channel.id,
         name: channel.name ?? channel.id,
@@ -391,13 +396,25 @@ export async function sendTestNotification(delaySeconds: number): Promise<boolea
   }
 }
 
+/** Identifiers this app owns for the Wake-up Check notices. */
+export const WAKE_CHECK_NOTICE_ID = "wake-check";
+export const WAKE_CHECK_DUE_ID = "wake-check-due";
+
 /**
- * Tells the user that a Wake-up Check is coming, with the quote they must
- * type. The notice opens the check screen when it is tapped.
+ * After an alarm is dismissed, a Wake-up Check is set for a few minutes later.
+ *
+ * Two notices are posted:
+ * 1. A quiet, sticky notice in the notification bar right away. It shows the
+ *    quote. Tap it to open the typing screen and pre-complete or cancel the
+ *    check before it is due.
+ * 2. A notice with sound at the check time, so a locked phone still warns.
+ *
+ * Both open the same typing screen. Without the first notice the user had no
+ * way to see or pre-complete the check until the alarm-like check fired.
  */
 export async function scheduleWakeCheckNotice(
   at: number,
-  _quote: string,
+  quote: string,
   checkId?: string,
 ): Promise<boolean> {
   if (!enabled) return false;
@@ -406,23 +423,45 @@ export async function scheduleWakeCheckNotice(
     if (!granted) return false;
     await prepareChannels("beeps.wav");
     const minutes = Math.max(1, Math.round((at - Date.now()) / 60_000));
+    const line = quote ? `Type this line to cancel it: “${quote}”` : "Tap to open. Type the line to cancel it.";
+    const data = { screen: "wake-check", checkId: checkId ?? "" };
     await Notifications.scheduleNotificationAsync({
-      identifier: "wake-check",
+      identifier: WAKE_CHECK_NOTICE_ID,
       content: {
         title: `Wake-up Check in ${minutes} min`,
-        body: "Tap to open. Type the line to cancel it.",
-        sound: "beeps.wav",
-        data: { screen: "wake-check", checkId: checkId ?? "" },
+        body: line,
+        sound: false,
+        sticky: true,
+        autoDismiss: false,
+        data,
         priority: Notifications.AndroidNotificationPriority.HIGH as string,
         color: "#E3B368",
-        autoDismiss: false,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: new Date(at),
+        date: new Date(Date.now() + 1200),
         channelId: CHANNEL_WAKE_CHECK,
       },
     });
+    if (at > Date.now() + 3000) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: WAKE_CHECK_DUE_ID,
+        content: {
+          title: "Wake-up Check now",
+          body: quote ? `Type this line to finish: “${quote}”` : "Tap to open and type the line.",
+          sound: "beeps.wav",
+          data,
+          priority: Notifications.AndroidNotificationPriority.HIGH as string,
+          color: "#E3B368",
+          autoDismiss: false,
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: new Date(at),
+          channelId: CHANNEL_WAKE_CHECK,
+        },
+      });
+    }
     return true;
   } catch {
     // The in-app check still runs.
@@ -432,6 +471,8 @@ export async function scheduleWakeCheckNotice(
 
 export async function cancelWakeCheckNotice(): Promise<void> {
   if (!enabled) return;
-  await Notifications.cancelScheduledNotificationAsync("wake-check").catch(() => undefined);
-  await Notifications.dismissNotificationAsync("wake-check").catch(() => undefined);
+  for (const id of [WAKE_CHECK_NOTICE_ID, WAKE_CHECK_DUE_ID]) {
+    await Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
+    await Notifications.dismissNotificationAsync(id).catch(() => undefined);
+  }
 }

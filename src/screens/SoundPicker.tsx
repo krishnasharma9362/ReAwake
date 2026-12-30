@@ -78,6 +78,13 @@ export function SoundPicker({
 
   useEffect(() => clearPreview, []);
 
+  // Closing the sound screen stops the preview at once. Without this, a short
+  // preview kept playing after Close and after the alarm was saved.
+  useEffect(() => {
+    if (!visible) clearPreview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
   const preview = (id: SoundId) => {
     const locked = soundLocked(id, pro);
     if (locked) {
@@ -106,6 +113,7 @@ export function SoundPicker({
         tickTimer.current = null;
       }
       stopTimer.current = null;
+      stopSound();
     }, PREVIEW_MS);
   };
 

@@ -47,6 +47,7 @@ export function AnswerInput({
   placeholder,
   numeric,
   status = "idle",
+  maxLength,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -54,6 +55,7 @@ export function AnswerInput({
   placeholder?: string;
   numeric?: boolean;
   status?: "idle" | "wrong" | "ok";
+  maxLength?: number;
 }) {
   const theme = useTheme();
   return (
@@ -64,6 +66,7 @@ export function AnswerInput({
       autoFocus
       placeholder={placeholder}
       placeholderTextColor={theme.colors.muted}
+      maxLength={maxLength}
       keyboardType={numeric ? "number-pad" : "default"}
       autoCapitalize="none"
       autoCorrect={false}

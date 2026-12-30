@@ -9,6 +9,17 @@ appId: com.redevelops.rewakey
     visible: "New alarm"
     timeout: 20000
 - takeScreenshot: 03-alarm-editor
+# The typing option stays beside the looping wheels.
+- tapOn: "Type the hour and minute"
+- tapOn:
+    text: "Hour"
+- inputText: "06"
+- tapOn:
+    text: "Minute"
+- inputText: "30"
+- hideKeyboard
+- tapOn: "Set"
+- takeScreenshot: 03-alarm-typed
 - tapOn: "Save alarm"
 - extendedWaitUntil:
     visible: "Morning Launch"

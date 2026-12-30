@@ -178,8 +178,17 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
   const [state, setState] = useState<"checking" | "on" | "off">("checking");
   const [note, setNote] = useState<string | null>(null);
   const [fallback, setFallback] = useState(0);
+  const [quietSeconds, setQuietSeconds] = useState(0);
   const theme = useTheme();
   const solved = useRef(false);
+
+  // If the mic runs but never hears a loud sound (for example a broken mic),
+  // a help button appears after 15 seconds. No user is stuck in a loop.
+  useEffect(() => {
+    if (state !== "on") return;
+    const timer = setInterval(() => setQuietSeconds((value) => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [state]);
 
   useEffect(() => {
     let mounted = true;
@@ -279,8 +288,15 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
         </View>
         <Bar count={held} target={target} />
         <Counter count={held} target={target} suffix="ms loud" />
-        {state !== "on" ? (
-          <Button title={`Tap to skip (${10 - fallback})`} onPress={skip} />
+        {state !== "on" || quietSeconds >= 15 ? (
+          <Button
+            title={
+              state !== "on"
+                ? `Tap to skip (${10 - fallback})`
+                : "Mic not picking up? Tap to continue"
+            }
+            onPress={skip}
+          />
         ) : null}
       </View>
     </GameFrame>

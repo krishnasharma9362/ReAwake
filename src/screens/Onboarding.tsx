@@ -55,8 +55,9 @@ export function Onboarding({
       sound: "dawn",
       missions: [mission],
       difficulty: 2,
-      snoozeMin: 5,
-      snoozeLimit: 2,
+      // Snooze is off on a fresh install. The user turns it on when wanted.
+      snoozeMin: 0,
+      snoozeLimit: 0,
       ramp: true,
       loud: false,
       // Wake-up Check needs Pro, so a new free alarm never starts with it.

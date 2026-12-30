@@ -14,6 +14,9 @@ class RestuderAlarmModule extends NativeModule {
   async snoozeAlarm(): Promise<string> {
     return "{}";
   }
+  async setAlarmPaused(): Promise<boolean> {
+    return false;
+  }
   async testAlarm(): Promise<string> {
     return "{}";
   }

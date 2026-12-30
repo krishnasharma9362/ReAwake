@@ -104,6 +104,24 @@ class AlarmService : Service() {
       stopAlarm(alarmId)
       return START_NOT_STICKY
     }
+    // Pause and resume come from the ring screen's 2-minute sound pause.
+    if (intent?.action == ACTION_PAUSE) {
+      val ringing = store.ringing()
+      if (activeAlarm == null && ringing != null) {
+        activeAlarm = store.find(ringing.optString("id"))
+      }
+      releasePlayer()
+      return START_NOT_STICKY
+    }
+    if (intent?.action == ACTION_RESUME) {
+      val alarm = activeAlarm
+        ?: store.find(store.ringing()?.optString("id") ?: "")
+      if (alarm != null) {
+        activeAlarm = alarm
+        startAudio(alarm)
+      }
+      return START_NOT_STICKY
+    }
     if (alarmId == null) {
       stopSelf()
       return START_NOT_STICKY
@@ -115,12 +133,14 @@ class AlarmService : Service() {
       return START_NOT_STICKY
     }
     val fromSnooze = intent.getBooleanExtra("fromSnooze", false)
+    AlarmFallbackNotifier.cancel(this)
     startRinging(alarm, fromSnooze)
     return START_NOT_STICKY
   }
 
   private fun startRinging(alarm: NativeAlarm, fromSnooze: Boolean) {
     // A second alarm replaces the first sound, never mixes with it.
+    AlarmFallbackNotifier.cancel(this)
     releasePlayer()
     activeAlarm = alarm
     ringMinutes = alarm.ringMinutes.coerceIn(1, 60)
@@ -207,21 +227,15 @@ class AlarmService : Service() {
    * works, so a failure here is silent and harmless.
    */
   private fun openRingActivity(alarm: NativeAlarm) {
-    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-    val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-      manager?.canUseFullScreenIntent() == true
-    } else {
-      true
-    }
+    // The full-screen notification is the main path. As a second path, try to
+    // open the ring screen directly. Some phones allow this for an alarm
+    // service even when the system hides the full-screen notification; others
+    // block it, so a failure here is silent. The notification still shows.
     val open = ringIntent(alarm)
-    if (allowed) {
-      // The full-screen notification already opens it. Keep the fallback only.
-      return
-    }
     try {
       startActivity(open)
     } catch (_: Exception) {
-      // Android blocked it. The heads-up notice still shows the alarm.
+      // Android blocked the direct start. The full-screen notice still shows.
     }
   }
 
@@ -408,6 +422,9 @@ class AlarmService : Service() {
       .setOnlyAlertOnce(true)
       .setColor(0xFFE3B368.toInt())
       .setContentIntent(openIntent)
+      // Start the notice at once. Without this, Android 12+ can delay the
+      // foreground-service notice (and its full-screen intent) by 10 seconds.
+      .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
       .setFullScreenIntent(openIntent, alarm.fullScreen)
 
     if (alarm.snoozeLimit > 0) {
@@ -439,6 +456,7 @@ class AlarmService : Service() {
     }
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
     manager?.cancel(NOTIFICATION_ID)
+    AlarmFallbackNotifier.cancel(this)
     activeAlarm = null
     stopSelf()
     if (id != null) store.setSnoozeCount(id, 0)
@@ -555,8 +573,11 @@ class AlarmService : Service() {
           context.startService(intent)
         }
       } catch (_: Exception) {
-        // Android may block a background start. The notification still shows
-        // the alarm through the scheduled alert, so the user is not abandoned.
+        // Android may block a background service start on Android 12+ when the
+        // alarm was not exact (so it is not exempt). Post a loud alarm notice
+        // with a full-screen intent from the receiver instead. The alarm still
+        // reaches the user, and a tap opens the ring screen.
+        AlarmFallbackNotifier.post(context, alarmId)
       }
     }
 
@@ -574,6 +595,103 @@ class AlarmService : Service() {
     }
 
     const val ACTION_STOP = "expo.modules.restuderalarm.STOP"
+    const val ACTION_PAUSE = "expo.modules.restuderalarm.PAUSE"
+    const val ACTION_RESUME = "expo.modules.restuderalarm.RESUME"
+
+    /** Pause or resume the sound of the alarm that is ringing now. */
+    fun setPaused(context: Context, alarmId: String?, paused: Boolean) {
+      val intent = Intent(context, AlarmService::class.java).apply {
+        action = if (paused) ACTION_PAUSE else ACTION_RESUME
+        putExtra("alarmId", alarmId)
+      }
+      try {
+        // A plain service start: the service is already in the foreground.
+        context.startService(intent)
+      } catch (_: Exception) {
+        // The service is gone. There is nothing to pause.
+      }
+    }
+  }
+}
+
+/**
+ * Last-resort alarm notice. Used only when Android blocks the ring service
+ * start (for example a background start that is not exempt). The notice is a
+ * loud alarm channel with a full-screen intent, so the alarm still reaches the
+ * user and a tap opens the ring screen.
+ */
+object AlarmFallbackNotifier {
+  const val CHANNEL_ID = "restuder_alarm_fallback_v1"
+  const val NOTIFICATION_ID = 9103
+
+  fun post(context: Context, alarmId: String) {
+    try {
+      val store = AlarmStore(context)
+      val alarm = store.find(alarmId) ?: return
+      val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val existing = manager.getNotificationChannel(CHANNEL_ID)
+        if (existing == null) {
+          val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+          val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+          val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Alarm fallback",
+            NotificationManager.IMPORTANCE_HIGH
+          ).apply {
+            description = "Alarm alert when Android blocks the ring service."
+            setSound(sound, attrs)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 500, 350, 500, 350)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setBypassDnd(true)
+          }
+          manager.createNotificationChannel(channel)
+        }
+      }
+      val open = Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://alarm/" + Uri.encode(alarmId))).apply {
+        setPackage(context.packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      }
+      val openIntent = PendingIntent.getActivity(
+        context,
+        NOTIFICATION_ID xor AlarmScheduler.requestCode(alarmId),
+        open,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      )
+      val time = AlarmScheduler.humanTime(alarm.hour, alarm.minute)
+      val title = if (alarm.label.isNotEmpty()) "${alarm.label} · $time" else "Alarm · $time"
+      val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        .setContentTitle(title)
+        .setContentText("Tap to open the alarm. Finish the mission to stop it.")
+        .setPriority(NotificationCompat.PRIORITY_MAX)
+        .setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setOngoing(true)
+        .setAutoCancel(false)
+        .setContentIntent(openIntent)
+        .setFullScreenIntent(openIntent, alarm.fullScreen)
+        .build()
+      manager.notify(NOTIFICATION_ID, notification)
+    } catch (_: Exception) {
+      // Nothing else can alert. The scheduled alarm stays in the diagnostic log.
+    }
+  }
+
+  fun cancel(context: Context) {
+    try {
+      val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      manager?.cancel(NOTIFICATION_ID)
+    } catch (_: Exception) {
+      // Already gone.
+    }
   }
 }
 
@@ -581,6 +699,13 @@ class AlarmService : Service() {
 class AlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val id = intent.getStringExtra("alarmId") ?: return
+    // A duplicate broadcast while this alarm is already ringing is ignored.
+    val store = AlarmStore(context)
+    val ringing = store.ringing()
+    if (ringing != null && ringing.optString("id") == id) {
+      val startedAt = ringing.optLong("startedAt", 0L)
+      if (System.currentTimeMillis() - startedAt < 10_000L) return
+    }
     AlarmService.ring(context, id, false)
   }
 }

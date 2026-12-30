@@ -3,6 +3,7 @@ import { RewardedAd, RewardedAdEventType, AdEventType } from "react-native-googl
 import { rewardedAdUnitId } from "../lib/ads";
 import { supabase } from "../lib/supabase";
 import { getIntegrityToken } from "./integrity";
+import { functionErrorMessage } from "./referral";
 import { withEntitlement } from "../lib/entitlements";
 import type { Settings } from "../types";
 
@@ -40,9 +41,10 @@ async function claimOnServer(): Promise<RewardedProResult> {
     });
     const body = (data ?? {}) as { ok?: boolean; message?: string };
     if (error) {
+      const real = await functionErrorMessage(error, data);
       return {
         ok: false,
-        message: body.message || "Could not verify the reward. Check your connection and try again.",
+        message: real || "Could not verify the reward. Check your connection and try again.",
       };
     }
     if (body.ok !== true) {

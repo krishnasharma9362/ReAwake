@@ -5,6 +5,7 @@ declare class RestuderAlarmModule extends NativeModule {
   syncAlarms(json: string): Promise<string>;
   stopAlarm(alarmId: string | null): Promise<string>;
   snoozeAlarm(alarmId: string, minutes: number): Promise<string>;
+  setAlarmPaused(alarmId: string | null, paused: boolean): Promise<boolean>;
   testAlarm(json: string, seconds: number): Promise<string>;
   status(): Promise<string>;
   ringing(): Promise<string>;

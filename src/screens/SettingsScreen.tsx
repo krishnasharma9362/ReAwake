@@ -232,7 +232,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>ACCOUNT</Text>
         </FadeIn>
         <FadeIn delay={20}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <Pressable
               onPress={() => push("account")}
               testID="settings-account"
@@ -266,9 +266,9 @@ export function SettingsScreen({
                   {account ? "Profile and saved data." : "Sign in to sync your score."}
                 </Text>
               </View>
-              <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
+              <RowChevron />
             </Pressable>
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="sparkles"
               title="Subscription"
@@ -276,7 +276,7 @@ export function SettingsScreen({
               testID="settings-subscription"
               onPress={onUpgrade}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="gift"
               title="Refer & Earn"
@@ -291,7 +291,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>ALARM</Text>
         </FadeIn>
         <FadeIn delay={40}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <LinkRow
               icon="musical-notes"
               title="Alarm sound"
@@ -299,7 +299,7 @@ export function SettingsScreen({
               testID="settings-sounds"
               onPress={() => push("sounds")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="time"
               title="Snooze and ring"
@@ -307,7 +307,7 @@ export function SettingsScreen({
               testID="settings-behaviour"
               onPress={() => push("behaviour")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="volume-high"
               title="Volume and ramp"
@@ -315,7 +315,7 @@ export function SettingsScreen({
               testID="settings-extreme"
               onPress={() => push("extreme")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="flag"
               title="Missions"
@@ -323,7 +323,7 @@ export function SettingsScreen({
               testID="settings-missions"
               onPress={() => push("missions")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="shield-checkmark"
               title="Alarm reliability"
@@ -337,7 +337,7 @@ export function SettingsScreen({
               testID="settings-reliability"
               onPress={() => push("reliability")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="notifications"
               title="Reminders"
@@ -352,7 +352,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>APPEARANCE</Text>
         </FadeIn>
         <FadeIn delay={60}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <LinkRow
               icon="color-palette"
               title="Theme and logo"
@@ -367,7 +367,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>SUPPORT</Text>
         </FadeIn>
         <FadeIn delay={80}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <LinkRow
               icon="chatbubbles"
               title="Support"
@@ -375,7 +375,7 @@ export function SettingsScreen({
               testID="settings-support"
               onPress={() => setSupportOpen(true)}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="help-circle"
               title="Help"
@@ -390,7 +390,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>LEGAL</Text>
         </FadeIn>
         <FadeIn delay={100}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <LinkRow
               icon="document-text"
               title="Terms & Conditions"
@@ -398,7 +398,7 @@ export function SettingsScreen({
               testID="settings-terms"
               onPress={() => setLegalDoc("terms")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="lock-closed"
               title="Privacy Policy"
@@ -406,7 +406,7 @@ export function SettingsScreen({
               testID="settings-privacy"
               onPress={() => setLegalDoc("privacy")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="refresh"
               title="Refunds & Cancellation"
@@ -414,7 +414,7 @@ export function SettingsScreen({
               testID="settings-refunds"
               onPress={() => setLegalDoc("refunds")}
             />
-            <Divider />
+            <Divider inset />
             <LinkRow
               icon="options"
               title="Privacy choices"
@@ -429,7 +429,7 @@ export function SettingsScreen({
           <Text style={groupLabel}>ABOUT</Text>
         </FadeIn>
         <FadeIn delay={120}>
-          <Card style={{ paddingVertical: 4, paddingHorizontal: 0, gap: 0 }}>
+          <Card style={{ paddingVertical: 0, paddingHorizontal: 0, gap: 0 }}>
             <LinkRow
               icon="information-circle"
               title="About ReWakey"
@@ -441,7 +441,8 @@ export function SettingsScreen({
         </FadeIn>
 
         <FadeIn delay={140}>
-          <Card style={{ gap: 8 }}>
+          <Card style={{ gap: 10, paddingHorizontal: 0, paddingVertical: 12 }}>
+            <View style={{ paddingHorizontal: ROW_PAD, gap: 10 }}>
             <ToggleLine
               icon="shield-checkmark"
               title="Uninstall protection"
@@ -490,6 +491,7 @@ export function SettingsScreen({
             <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
               A powered-off phone still stops alarms.
             </Text>
+            </View>
           </Card>
         </FadeIn>
 
@@ -717,32 +719,32 @@ function AlarmHub({
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 12,
-                paddingVertical: 12,
-                paddingHorizontal: 16,
+                gap: ROW_GAP,
+                paddingVertical: 11,
+                paddingHorizontal: ROW_PAD,
               }}
             >
               <View
                 style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 11,
+                  width: ICON_BOX,
+                  height: ICON_BOX,
+                  borderRadius: 12,
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: theme.colors.surfaceAlt,
                 }}
               >
-                <Text style={{ fontSize: 15 }}>{row.icon}</Text>
+                <Text style={{ fontSize: 18 }}>{row.icon}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "700" }}>
+                <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>
                   {row.title}
                 </Text>
-                <Text style={{ color: theme.colors.muted, fontSize: 10.5, marginTop: 1 }}>
+                <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
                   {row.subtitle}
                 </Text>
               </View>
-              <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
+              <RowChevron />
             </Pressable>
           </View>
         ))}
@@ -938,7 +940,7 @@ function AppearancePage({
 
         {premiumChosen && pro ? (
           <>
-            <Divider />
+            <Divider inset />
             <Label>Look</Label>
             <View style={{ flexDirection: "row", gap: 6 }}>
               {VARIANTS.map((variant) => {
@@ -1986,6 +1988,42 @@ const ICON_TONE: Record<string, string> = {
   wrap: "#D9603B",
 };
 
+/**
+ * The settings grid. Every row uses the same three columns: a 40-wide icon box
+ * under the account avatar, one title with one short definition line, and a
+ * chevron or switch on the right. Nothing sits on the card edge.
+ */
+const ROW_PAD = 16;
+const ICON_BOX = 40;
+const ROW_GAP = 12;
+
+function RowChevron() {
+  const theme = useTheme();
+  return (
+    <View style={{ width: 16, alignItems: "center", justifyContent: "center" }}>
+      <Text style={{ color: theme.colors.muted, fontSize: 16, lineHeight: 18 }}>›</Text>
+    </View>
+  );
+}
+
+function IconBox({ tone, children }: { tone: string; children: React.ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        width: ICON_BOX,
+        height: ICON_BOX,
+        borderRadius: 12,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.colors.isDark ? `${tone}33` : `${tone}1F`,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 function LinkRow({
   icon,
   title,
@@ -2005,25 +2043,24 @@ function LinkRow({
     <Pressable
       onPress={onPress}
       testID={testID}
-      style={{ flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9 }}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: ROW_GAP,
+        paddingVertical: 11,
+        paddingHorizontal: ROW_PAD,
+      }}
     >
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 11,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: theme.colors.isDark ? `${tone}33` : `${tone}1F`,
-        }}
-      >
-        <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={tone} />
-      </View>
+      <IconBox tone={tone}>
+        <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={20} color={tone} />
+      </IconBox>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: theme.colors.text, fontSize: 13, fontWeight: "700" }}>{title}</Text>
-        <Text style={{ color: theme.colors.muted, fontSize: 10, marginTop: 1 }}>{subtitle}</Text>
+        <Text style={{ color: theme.colors.text, fontSize: 14, fontWeight: "800" }}>{title}</Text>
+        <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
+          {subtitle}
+        </Text>
       </View>
-      <Text style={{ color: theme.colors.muted, fontSize: 16 }}>›</Text>
+      <RowChevron />
     </Pressable>
   );
 }
@@ -2081,23 +2118,14 @@ function ToggleLine({
   const theme = useTheme();
   const tone = icon ? ICON_TONE[icon] ?? theme.colors.accent : theme.colors.accent;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: ROW_GAP }}>
       {icon ? (
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 11,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: theme.colors.isDark ? `${tone}33` : `${tone}1F`,
-          }}
-        >
-          <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={17} color={tone} />
-        </View>
+        <IconBox tone={tone}>
+          <Ionicons name={icon as keyof typeof Ionicons.glyphMap} size={20} color={tone} />
+        </IconBox>
       ) : null}
       <View style={{ flex: 1 }}>
-        <Text style={{ color: theme.colors.text, fontWeight: "700", fontSize: 13 }}>{title}</Text>
+        <Text style={{ color: theme.colors.text, fontWeight: "800", fontSize: 14 }}>{title}</Text>
         <Text style={{ color: theme.colors.muted, fontSize: 11, lineHeight: 15 }}>{subtitle}</Text>
       </View>
       <Switch

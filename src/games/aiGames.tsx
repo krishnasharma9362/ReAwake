@@ -160,20 +160,21 @@ export function AiTongueTwister({ onSolved }: GameProps) {
   const phrases = ["Red lorry, yellow lorry", "Unique New York", "She sells sea shells"];
   const [phrase] = useState(() => phrases[Math.floor(Math.random() * phrases.length)]);
   const [value, setValue] = useState("");
+  // This mission only checks typed text. It must not need camera access.
   return (
-    <GameFrame prompt="AI Tongue Twister">
-      <CameraGate onFallback={onSolved}>
-        <Text>Say: {phrase}</Text>
-        <Text>Type the phrase to finish.</Text>
-        <TextInput
-          value={value}
-          onChangeText={(next) => {
-            setValue(next);
-            if (next.trim().toLowerCase() === phrase.toLowerCase()) onSolved();
-          }}
-          autoCapitalize="none"
-        />
-      </CameraGate>
+    <GameFrame prompt="AI Tongue Twister" hint="Say the line out loud, then type it.">
+      <Text>Say: {phrase}</Text>
+      <Text>Type the phrase to finish.</Text>
+      <TextInput
+        value={value}
+        onChangeText={(next) => {
+          setValue(next);
+          if (next.trim().toLowerCase() === phrase.toLowerCase()) onSolved();
+        }}
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={{ borderWidth: 1, borderColor: "#888", borderRadius: 10, padding: 10, marginTop: 10 }}
+      />
     </GameFrame>
   );
 }

@@ -23,29 +23,54 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
   const [lit, setLit] = useState<number | null>(null);
   const [phase, setPhase] = useState<"show" | "play">("show");
   const [entered, setEntered] = useState<number[]>([]);
+  const [misses, setMisses] = useState(0);
+  const [replaying, setReplaying] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => {
+  // Play the pattern from the start. Every failed try calls this again, so
+  // the lights always show the pattern before the user must repeat it. After
+  // two misses the replay is slower, to give more time to learn the order.
+  const playback = (slow: boolean) => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setPhase("show");
+    setLit(null);
+    setEntered([]);
+    const step = slow ? 950 : 650;
+    const hold = slow ? 650 : 450;
     sequence.forEach((cell, index) => {
       timers.current.push(
-        setTimeout(() => setLit(cell), 500 + index * 650),
-        setTimeout(() => setLit(null), 900 + index * 650),
+        setTimeout(() => setLit(cell), 450 + index * step),
+        setTimeout(() => setLit(null), 450 + index * step + hold),
       );
     });
-    timers.current.push(setTimeout(() => setPhase("play"), 700 + sequence.length * 650));
+    timers.current.push(
+      setTimeout(() => {
+        setReplaying(false);
+        setPhase("play");
+      }, 700 + sequence.length * step),
+    );
+  };
+
+  useEffect(() => {
+    playback(false);
     return () => {
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sequence]);
 
   const press = (cell: number) => {
     if (phase !== "play") return;
     const next = [...entered, cell];
     if (sequence[next.length - 1] !== cell) {
-      setEntered([]);
-      setPhase("show");
-      setTimeout(() => setPhase("play"), 900);
+      const nextMisses = misses + 1;
+      setMisses(nextMisses);
+      setReplaying(true);
+      // Always show the pattern again after a mistake. Never a blank pause
+      // and a board the user has to guess.
+      playback(nextMisses >= 2);
       return;
     }
     if (next.length === sequence.length) {
@@ -60,8 +85,19 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
   return (
     <GameFrame
       prompt={phase === "show" ? "Watch the lights" : "Tap the pattern again"}
-      hint={`${sequence.length} tiles light up in order.`}
+      hint={
+        phase === "show"
+          ? `${sequence.length} tiles light up in order. Watch closely.`
+          : replaying || misses >= 2
+            ? `${sequence.length} tiles. The pattern just played again. Tap each tile in the same order.`
+            : `${sequence.length} tiles light up in order.`
+      }
     >
+      {misses > 0 && phase === "play" ? (
+        <Text style={styles.warn}>
+          Not the right tile. Watch the lights again and retry.
+        </Text>
+      ) : null}
       <View style={styles.grid}>
         {Array.from({ length: 9 }).map((_, cell) => (
           <Pressable
@@ -79,6 +115,13 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
           />
         ))}
       </View>
+      {phase === "play" && misses > 0 ? (
+        <Pressable onPress={() => playback(misses >= 2)} style={{ marginTop: 14, alignSelf: "center" }}>
+          <Text style={{ color: theme.colors.accent, fontSize: 12, fontWeight: "800" }}>
+            Show the pattern again
+          </Text>
+        </Pressable>
+      ) : null}
     </GameFrame>
   );
 }
@@ -438,6 +481,9 @@ export function ReactionTap({ difficulty, onSolved }: GameProps) {
     if (state === "wait") {
       if (timer.current) clearTimeout(timer.current);
       setState("early");
+      return;
+    }
+    if (state === "early") {
       arm();
       return;
     }

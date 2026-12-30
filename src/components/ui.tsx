@@ -309,14 +309,15 @@ export function Pill({
   );
 }
 
-export function Divider() {
+export function Divider({ inset }: { inset?: boolean }) {
   const theme = useTheme();
   return (
     <View
       style={{
         height: StyleSheet.hairlineWidth,
         backgroundColor: theme.colors.border,
-        marginVertical: 10,
+        marginVertical: inset ? 0 : 10,
+        marginHorizontal: inset ? 16 : 0,
       }}
     />
   );

@@ -19,6 +19,12 @@ function uses12Hour(): boolean {
   }
 }
 
+/**
+ * One looping drum. The list is repeated, so a flick in either direction keeps
+ * the values in order and wraps (00 ↔ 59, 12 ↔ 01). A flick keeps its speed
+ * and snaps to a row. When the value changes from outside (typing or an arrow),
+ * the drum takes the shortest way round to the new row.
+ */
 export function WheelColumn({
   values,
   value,
@@ -39,28 +45,70 @@ export function WheelColumn({
 }) {
   const theme = useTheme();
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const count = Math.max(1, values.length);
+  // Enough rows on both sides for a fast flick, without a huge list.
+  const repeat = count <= 1 ? 1 : count >= 30 ? 5 : 9;
+  const total = count * repeat;
+  const centerCycle = Math.floor(repeat / 2);
   const index = Math.max(0, values.indexOf(value));
   const latest = useRef({ values, value, onChange });
   latest.current = { values, value, onChange };
-  const applied = useRef(index);
+  /** The absolute row at the selection band. */
+  const centerAbs = useRef(centerCycle * count + index);
+  const didInit = useRef(false);
 
-  const scrollToIndex = (next: number, animated: boolean) => {
-    ref.current?.scrollTo({ y: next * ITEM, animated });
+  const scrollToAbs = (abs: number, animated: boolean) => {
+    ref.current?.scrollTo({ y: abs * ITEM, animated });
   };
 
-  // Keep the wheel on the selected row, including the first mount and a value
-  // that is changed by the arrow buttons.
+  /** Rows between `from` and the wanted value, the short way round. */
+  const nearestAbs = (vIndex: number, from: number) => {
+    if (count <= 1) return 0;
+    const current = ((from % count) + count) % count;
+    let delta = (vIndex - current + count) % count;
+    if (delta > count / 2) delta -= count;
+    let target = from + delta;
+    // Keep one full cycle of rows above and below, so a flick never hits a wall.
+    const min = count;
+    const max = total - count - 1;
+    if (target < min) target += count * Math.ceil((min - target) / count);
+    if (target > max) target -= count * Math.ceil((target - max) / count);
+    return Math.max(0, Math.min(total - 1, target));
+  };
+
+  // A new list (for example 12 rows to 24 rows) starts at the middle cycle.
   useEffect(() => {
-    applied.current = index;
-    const timer = setTimeout(() => scrollToIndex(index, false), 0);
+    didInit.current = false;
+    centerAbs.current = centerCycle * count + index;
+    const timer = setTimeout(() => {
+      if (!didInit.current) {
+        didInit.current = true;
+        scrollToAbs(centerAbs.current, false);
+      }
+    }, 0);
     return () => clearTimeout(timer);
-  }, [index]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+
+  // A value change from outside (typing, arrows) moves the short way round.
+  useEffect(() => {
+    if (count <= 1) return;
+    const currentIdx = ((centerAbs.current % count) + count) % count;
+    if (currentIdx === index) return;
+    const target = nearestAbs(index, centerAbs.current);
+    centerAbs.current = target;
+    const timer = setTimeout(() => scrollToAbs(target, true), 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, count]);
 
   const commit = (offsetY: number) => {
     const { values: list, value: current, onChange: change } = latest.current;
-    const next = Math.max(0, Math.min(list.length - 1, Math.round(offsetY / ITEM)));
-    applied.current = next;
-    const chosen = list[next];
+    const n = list.length;
+    if (n <= 1) return;
+    const abs = Math.max(0, Math.min(total - 1, Math.round(offsetY / ITEM)));
+    centerAbs.current = abs;
+    const chosen = list[abs % n];
     if (chosen === undefined) return;
     if (chosen !== current) {
       change(chosen);
@@ -69,8 +117,10 @@ export function WheelColumn({
   };
 
   const step = (delta: number) => {
-    const next = Math.max(0, Math.min(values.length - 1, index + delta));
-    const chosen = values[next];
+    if (count <= 1) return;
+    const currentIdx = ((centerAbs.current % count) + count) % count;
+    const nextIdx = ((currentIdx + delta) % count + count) % count;
+    const chosen = values[nextIdx];
     if (chosen === undefined || chosen === value) return;
     onChange(chosen);
     Haptics.selectionAsync().catch(() => undefined);
@@ -93,18 +143,25 @@ export function WheelColumn({
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingVertical: ITEM }}
           snapToInterval={ITEM}
-          decelerationRate="fast"
-          disableIntervalMomentum
+          snapToAlignment="start"
+          decelerationRate="normal"
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => {
+            if (didInit.current) return;
+            didInit.current = true;
+            scrollToAbs(centerAbs.current, false);
+          }}
+          onScrollBeginDrag={() => undefined}
           onScrollEndDrag={(event) => commit(event.nativeEvent.contentOffset.y)}
           onMomentumScrollEnd={(event) => commit(event.nativeEvent.contentOffset.y)}
           accessibilityLabel={label}
         >
-          {values.map((item) => {
-            const selected = item === value;
+          {Array.from({ length: total }, (_, abs) => {
+            const item = values[abs % count];
+            const selected = abs % count === index;
             return (
-              <View key={item} style={{ height: ITEM, alignItems: "center", justifyContent: "center" }}>
+              <View key={abs} style={{ height: ITEM, alignItems: "center", justifyContent: "center" }}>
                 <Text
                   style={{
                     color: selected ? theme.colors.text : theme.colors.muted,
