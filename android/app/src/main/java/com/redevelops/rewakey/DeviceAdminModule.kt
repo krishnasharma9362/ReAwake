@@ -4,6 +4,8 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -19,8 +21,8 @@ class DeviceAdminModule(private val reactContext: ReactApplicationContext) :
     // The system dialog sends this app to the background and then back.
     // The result is reported on the first resume after the dialog, so the JS
     // side never has to poll a timer while the dialog is in front.
-    reactContext.addLifecycleEventListener(object : com.facebook.react.bridge.LifecycleEventListener {
-      override fun onHostResumed() {
+    reactContext.addLifecycleEventListener(object : LifecycleEventListener {
+      override fun onHostResume() {
         val promise = pending ?: return
         pending = null
         val active = isAdminActive()
@@ -28,7 +30,7 @@ class DeviceAdminModule(private val reactContext: ReactApplicationContext) :
         promise.resolve(active)
       }
 
-      override fun onHostPaused() {
+      override fun onHostPause() {
         // Wait for the dialog result.
       }
 
@@ -59,7 +61,7 @@ class DeviceAdminModule(private val reactContext: ReactApplicationContext) :
     try {
       reactContext
         .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-        .emit("DeviceAdminChanged", com.facebook.react.bridge.Arguments.createMap().apply {
+        .emit("DeviceAdminChanged", Arguments.createMap().apply {
           putBoolean("active", active)
         })
     } catch (e: Exception) {
@@ -83,7 +85,7 @@ class DeviceAdminModule(private val reactContext: ReactApplicationContext) :
         promise.resolve(true)
         return
       }
-      val activity = currentActivity
+      val activity = reactContext.currentActivity
       val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
         putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
         putExtra(
