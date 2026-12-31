@@ -47,7 +47,7 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Full-screen alarm"
     timeout: 15000
-- assertVisible: "Always on"
+- assertVisible: ".*Always on\\..*"
 - takeScreenshot: 14-behaviour-fullscreen-always
 - back
 - scrollUntilVisible:
