@@ -1429,14 +1429,22 @@ function BehaviourPage({
       </Card>
 
       <Card style={{ gap: 10 }}>
-        <ToggleLine
-          icon="expand"
-          title="Full-screen alarm"
-          subtitle="Covers the lock screen and wakes the phone."
-          value={settings.ringFullScreen}
-          onChange={(ringFullScreen) => onSettings({ ringFullScreen })}
-        />
-        
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Ionicons name="expand" size={18} color={theme.colors.accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: theme.colors.text, fontSize: 13.5, fontWeight: "800" }}>
+              Full-screen alarm
+            </Text>
+            <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+              Always on. It opens over the lock screen and wakes the phone.
+            </Text>
+          </View>
+          <Text style={{ color: theme.colors.success, fontSize: 11, fontWeight: "800" }}>Always</Text>
+        </View>
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>
+          Android 14+ needs full-screen access. Allow it in Alarm & Wake-up {'>'} Reliability.
+        </Text>
+
         <Divider />
         <Label>Ring duration</Label>
         <Text style={{ color: theme.colors.muted, fontSize: 11, marginTop: -4 }}>
@@ -1625,6 +1633,26 @@ function ReliabilityPage({
             onRefresh?.();
           }}
         />
+      </Card>
+
+      <Card style={{ gap: 8 }}>
+        <Text style={{ color: theme.colors.text, fontSize: 12.5, fontWeight: "800" }}>
+          Last ring attempts
+        </Text>
+        <Text style={{ color: theme.colors.muted, fontSize: 10.5, lineHeight: 15 }}>
+          Real evidence from the Android service. If full-screen says no, allow full-screen access above.
+        </Text>
+        {engine?.ringLog && engine.ringLog.length > 0 ? (
+          engine.ringLog.slice(0, 4).map((entry, index) => (
+            <Text key={`${entry.at}-${index}`} style={{ color: theme.colors.textSoft, fontSize: 10, lineHeight: 15 }}>
+              {new Date(entry.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{" "}
+              {entry.kind} · full-screen {entry.fullScreenAllowed ? "yes" : "no"} · activity{" "}
+              {entry.activityStarted ? "opened" : "blocked"} · service{entry.serviceStartBlocked ? " blocked" : " started"}
+            </Text>
+          ))
+        ) : (
+          <Text style={{ color: theme.colors.muted, fontSize: 10.5 }}>No ring yet.</Text>
+        )}
       </Card>
 
       <Card style={{ gap: 8 }}>

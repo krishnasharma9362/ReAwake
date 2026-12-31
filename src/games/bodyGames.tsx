@@ -8,15 +8,34 @@ import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme";
 import { Button } from "../components/ui";
-import { muteSound, unmuteSound } from "../lib/sound";
+import {
+  SCREAM_SKIP_TAPS,
+  screamTarget,
+  shakeTarget,
+  tapFrenzyTarget,
+  walkTarget,
+} from "../lib/gameLogic";
 import { GameFrame, type GameProps } from "./shared";
 
-export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps) {
-  const target = targetProp ?? 12 + difficulty * 6;
+export function ShakeIt({ target: targetProp, onSolved }: GameProps) {
+  const target = shakeTarget(targetProp);
   const [count, setCount] = useState(0);
   const [sensor, setSensor] = useState<"checking" | "on" | "off">("checking");
   const last = useRef(0);
+  const solved = useRef(false);
   const theme = useTheme();
+
+  const add = () => {
+    if (solved.current) return;
+    setCount((current) => {
+      const next = current + 1;
+      if (next >= target && !solved.current) {
+        solved.current = true;
+        onSolved();
+      }
+      return Math.min(target, next);
+    });
+  };
 
   useEffect(() => {
     let sub: { remove: () => void } | null = null;
@@ -34,11 +53,7 @@ export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps)
           const now = Date.now();
           if (force > 1.6 && now - last.current > 140) {
             last.current = now;
-            setCount((current) => {
-              const next = current + 1;
-              if (next >= target) onSolved();
-              return Math.min(target, next);
-            });
+            add();
           }
         });
         setSensor("on");
@@ -48,15 +63,8 @@ export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps)
       mounted = false;
       sub?.remove();
     };
-  }, [onSolved, target]);
-
-  const tap = () => {
-    setCount((current) => {
-      const next = current + 1;
-      if (next >= target) onSolved();
-      return Math.min(target, next);
-    });
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
 
   return (
     <GameFrame
@@ -71,8 +79,8 @@ export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps)
         <Text style={{ fontSize: 64 }}>{count > target / 2 ? "🙌" : "📳"}</Text>
         <Counter count={count} target={target} />
         <Bar count={count} target={target} />
-        {sensor !== "on" ? <Button title="Tap to count" onPress={tap} /> : null}
-        <Pressable onPress={tap} style={{ padding: 8 }}>
+        {sensor !== "on" ? <Button title="Tap to count" onPress={add} /> : null}
+        <Pressable onPress={add} style={{ padding: 8 }}>
           <Text style={{ color: theme.colors.muted }}>Sensor not working? Tap here.</Text>
         </Pressable>
       </View>
@@ -81,12 +89,25 @@ export function ShakeIt({ difficulty, target: targetProp, onSolved }: GameProps)
 }
 
 /** Real step counting. The phone must move with the user, so they get up. */
-export function WalkIt({ difficulty, target: targetProp, onSolved }: GameProps) {
-  const target = targetProp ?? 12 + difficulty * 8;
+export function WalkIt({ target: targetProp, onSolved }: GameProps) {
+  const target = walkTarget(targetProp);
   const [steps, setSteps] = useState(0);
   const [sensor, setSensor] = useState<"checking" | "on" | "off">("checking");
   const [note, setNote] = useState<string | null>(null);
+  const solved = useRef(false);
   const theme = useTheme();
+
+  const add = (amount: number) => {
+    if (solved.current) return;
+    setSteps((current) => {
+      const next = current + amount;
+      if (next >= target && !solved.current) {
+        solved.current = true;
+        onSolved();
+      }
+      return Math.min(target, next);
+    });
+  };
 
   useEffect(() => {
     let sub: { remove: () => void } | null = null;
@@ -114,11 +135,7 @@ export function WalkIt({ difficulty, target: targetProp, onSolved }: GameProps) 
           return;
         }
         sub = Pedometer.watchStepCount(({ steps: delta }) => {
-          setSteps((current) => {
-            const next = current + Math.max(0, delta);
-            if (next >= target) onSolved();
-            return Math.min(target, next);
-          });
+          add(Math.max(0, delta));
         });
         setSensor("on");
       } catch {
@@ -134,15 +151,8 @@ export function WalkIt({ difficulty, target: targetProp, onSolved }: GameProps) 
       mounted = false;
       sub?.remove();
     };
-  }, [onSolved, target]);
-
-  const tap = () => {
-    setSteps((current) => {
-      const next = current + 2;
-      if (next >= target) onSolved();
-      return Math.min(target, next);
-    });
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
 
   return (
     <GameFrame
@@ -160,18 +170,19 @@ export function WalkIt({ difficulty, target: targetProp, onSolved }: GameProps) 
         <Text style={{ color: theme.colors.muted, fontSize: 11, textAlign: "center" }}>
           Keep the phone in your hand or pocket while you walk.
         </Text>
-        {sensor !== "on" ? <Button title="Tap to count steps" onPress={tap} /> : null}
+        {sensor !== "on" ? <Button title="Tap to count steps" onPress={() => add(2)} /> : null}
       </View>
     </GameFrame>
   );
 }
 
 /**
- * Shout detection with the microphone. The alarm is muted while the game runs,
- * so the meter hears the user and not the alarm.
+ * Shout detection with the microphone. The alarm is paused while the game
+ * runs, through the native service on Android, so the meter hears the user
+ * and not the alarm.
  */
-export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps) {
-  const target = targetProp ?? 1400 + difficulty * 500;
+export function ScreamIt({ difficulty, target: targetProp, onSolved, pauseAlarm, resumeAlarm }: GameProps) {
+  const target = screamTarget(targetProp, difficulty);
   const recorder = useAudioRecorder({ ...RecordingPresets.LOW_QUALITY, isMeteringEnabled: true });
   const [level, setLevel] = useState(0);
   const [held, setHeld] = useState(0);
@@ -211,7 +222,7 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
         await recorder.prepareToRecordAsync();
         if (!mounted) return;
         recorder.record();
-        muteSound();
+        pauseAlarm?.();
         setState("on");
 
         poll = setInterval(() => {
@@ -225,7 +236,7 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
             const next = current + 160;
             if (next >= target && !solved.current) {
               solved.current = true;
-              unmuteSound();
+              resumeAlarm?.();
               onSolved();
             }
             return Math.min(target, next);
@@ -243,18 +254,19 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
     return () => {
       mounted = false;
       if (poll) clearInterval(poll);
-      unmuteSound();
+      resumeAlarm?.();
       recorder.stop().catch(() => undefined);
     };
-  }, [onSolved, recorder, target]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, recorder]);
 
   const skip = () => {
     if (solved.current) return;
     const next = fallback + 1;
     setFallback(next);
-    if (next >= 10) {
+    if (next >= SCREAM_SKIP_TAPS) {
       solved.current = true;
-      unmuteSound();
+      resumeAlarm?.();
       onSolved();
     }
   };
@@ -264,7 +276,7 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
       prompt="Shout to stop the alarm"
       hint={
         state === "on"
-          ? "Hold a loud shout. The alarm is paused so the mic hears you."
+          ? "Hold a loud shout. The alarm has paused so the mic hears you."
           : (note ?? "Starting the mic…")
       }
     >
@@ -292,8 +304,8 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
           <Button
             title={
               state !== "on"
-                ? `Tap to skip (${10 - fallback})`
-                : "Mic not picking up? Tap to continue"
+                ? `Tap to skip (${SCREAM_SKIP_TAPS - fallback} taps)`
+                : `Mic not picking up? Tap ${SCREAM_SKIP_TAPS - fallback} more times to continue`
             }
             onPress={skip}
           />
@@ -303,9 +315,10 @@ export function ScreamIt({ difficulty, target: targetProp, onSolved }: GameProps
   );
 }
 
-export function TapFrenzy({ difficulty, target: targetProp, onSolved }: GameProps) {
-  const target = targetProp ?? 18 + difficulty * 6;
+export function TapFrenzy({ target: targetProp, onSolved }: GameProps) {
+  const target = tapFrenzyTarget(targetProp);
   const [count, setCount] = useState(0);
+  const solved = useRef(false);
   const theme = useTheme();
   const done = count >= target;
 
@@ -313,9 +326,13 @@ export function TapFrenzy({ difficulty, target: targetProp, onSolved }: GameProp
     <GameFrame prompt="Tap the pad" hint={`${target} taps. Quick, before you sleep again.`}>
       <Pressable
         onPress={() => {
+          if (solved.current) return;
           const next = count + 1;
           setCount(next);
-          if (next >= target) onSolved();
+          if (next >= target) {
+            solved.current = true;
+            onSolved();
+          }
         }}
         disabled={done}
         style={{

@@ -78,7 +78,10 @@ export function nativeAlarm(
     rampSeconds: alarm.loud ? settings.wakeRampSeconds : extreme ? settings.wakeRampSeconds : 30,
     maxVolume: alarm.loud ? 1 : extreme ? settings.wakeMaxVolume : 1,
     vibrate: settings.haptics,
-    fullScreen: settings.ringFullScreen,
+    // Full-screen is not optional. An alarm that does not open over the lock
+    // screen is not an alarm. Android needs the full-screen intent permission
+    // on 14+; the app guides the user to grant it.
+    fullScreen: true,
     ringMinutes: settings.ringDurationMin,
     enabled: alarm.enabled,
     boostSystemVolume: alarm.loud || settings.boostSystemVolume,
@@ -182,6 +185,30 @@ export async function testNativeAlarm(
     );
   } catch {
     return null;
+  }
+}
+
+/** Schedule the full-screen, looping Wake-up Check ring in Android. */
+export async function scheduleNativeWakeCheck(
+  checkId: string,
+  at: number,
+  sound: SoundId,
+): Promise<boolean> {
+  if (!HAS_NATIVE_ENGINE) return false;
+  try {
+    return await Native.scheduleWakeCheck(checkId, at, soundInfo(sound).id);
+  } catch {
+    return false;
+  }
+}
+
+/** Stop the Wake-up Check ring and remove its schedule. */
+export async function cancelNativeWakeCheck(checkId: string): Promise<void> {
+  if (!HAS_NATIVE_ENGINE) return;
+  try {
+    await Native.cancelWakeCheck(checkId);
+  } catch {
+    // Nothing was scheduled.
   }
 }
 

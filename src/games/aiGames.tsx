@@ -1,113 +1,114 @@
 import { Accelerometer } from "expo-sensors";
 import { useEffect, useRef, useState } from "react";
-import { Button, PermissionsAndroid, Platform, Text, TextInput, View } from "react-native";
+import { Button, Platform, Text, TextInput, View } from "react-native";
 
 import { GameFrame } from "./shared";
 import type { GameProps } from "./shared";
+import {
+  AI_HUNT_ITEMS,
+  aiPlankTarget,
+  aiRepTarget,
+  textCheck,
+} from "../lib/gameLogic";
 
-const TARGET_REPS = 8;
-const PLANK_SECONDS = 20;
-
-function useCameraConsent(): "unknown" | "granted" | "denied" {
-  const [state, setState] = useState<"unknown" | "granted" | "denied">("unknown");
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      if (Platform.OS !== "android") {
-        if (live) setState("granted");
-        return;
-      }
-      const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
-      if (live) setState(result === PermissionsAndroid.RESULTS.GRANTED ? "granted" : "denied");
-    })();
-    return () => {
-      live = false;
-    };
-  }, []);
-  return state;
-}
-
-function CameraGate({ children, onFallback }: { children: React.ReactNode; onFallback: () => void }) {
-  const consent = useCameraConsent();
-  if (consent === "unknown") return <Text>Checking camera permission...</Text>;
-  if (consent === "denied") {
-    return (
-      <View style={{ gap: 10 }}>
-        <Text>Camera permission is needed for this AI mission. Frames stay on this phone and are discarded.</Text>
-        <Button title="Use walk mission instead" onPress={onFallback} />
-      </View>
-    );
-  }
-  return <>{children}</>;
-}
-
-function RepCounter({ label, axis, threshold, target, onSolved }: { label: string; axis: "x" | "y" | "z"; threshold: number; target: number; onSolved: () => void }) {
+/**
+ * The AI movement missions count real movement with the phone sensor and do
+ * not open the camera. Frames stay private because no frame is read. Every
+ * mission has a tap fallback, so no user is stuck when a sensor is missing.
+ */
+function RepCounter({
+  label,
+  axis,
+  threshold,
+  target,
+  onSolved,
+}: {
+  label: string;
+  axis: "x" | "y" | "z";
+  threshold: number;
+  target: number;
+  onSolved: () => void;
+}) {
   const [count, setCount] = useState(0);
   const last = useRef(0);
   const solved = useRef(false);
-  useEffect(() => {
-    const sub = Accelerometer.addListener((data) => {
-      const value = data[axis];
-      const now = Date.now();
-      if (value > threshold && now - last.current > 700) {
-        last.current = now;
-        setCount((current) => {
-          const next = current + 1;
-          if (next >= target && !solved.current) {
-            solved.current = true;
-            onSolved();
-          }
-          return next;
-        });
+
+  const add = () => {
+    if (solved.current) return;
+    const now = Date.now();
+    if (now - last.current < 350) return;
+    last.current = now;
+    setCount((current) => {
+      const next = current + 1;
+      if (next >= target && !solved.current) {
+        solved.current = true;
+        onSolved();
       }
+      return Math.min(target, next);
     });
-    Accelerometer.setUpdateInterval(100);
-    return () => sub.remove();
-  }, [axis, onSolved, threshold]);
+  };
+
+  useEffect(() => {
+    let sub: { remove: () => void } | null = null;
+    if (Platform.OS === "web") {
+      // The web preview has no motion sensor. The tap fallback still works.
+      return undefined;
+    }
+    try {
+      Accelerometer.setUpdateInterval(100);
+      sub = Accelerometer.addListener((data) => {
+        if (data[axis] > threshold) add();
+      });
+    } catch {
+      // The tap fallback still works.
+    }
+    return () => {
+      sub?.remove();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [axis, threshold, target]);
+
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 10 }}>
       <Text>{label}: {count}/{target}</Text>
-      <Text>Move until the count reaches {target}.</Text>
+      <Text>Move the phone for each rep, or tap the button.</Text>
+      <Button title={`Tap for one ${label.toLowerCase()}`} onPress={add} />
     </View>
   );
 }
 
 export function AiPushups({ target, onSolved }: GameProps) {
-  const reps = target ?? TARGET_REPS;
+  const reps = aiRepTarget(target);
   return (
     <GameFrame prompt="AI Push-ups">
-      <CameraGate onFallback={onSolved}>
-        <RepCounter label="Push-ups" axis="z" threshold={0.35} target={reps} onSolved={onSolved} />
-        <Text>Place the phone where the camera can see your upper body. Frames are processed on device and discarded.</Text>
-      </CameraGate>
+      <RepCounter label="Push-ups" axis="z" threshold={0.35} target={reps} onSolved={onSolved} />
+      <Text>Hold the phone near your chest and do {reps} push-ups. No camera is used.</Text>
     </GameFrame>
   );
 }
 
 export function AiSquats({ target, onSolved }: GameProps) {
-  const reps = target ?? TARGET_REPS;
+  const reps = aiRepTarget(target);
   return (
     <GameFrame prompt="AI Squats">
-      <CameraGate onFallback={onSolved}>
-        <RepCounter label="Squats" axis="y" threshold={0.4} target={reps} onSolved={onSolved} />
-      </CameraGate>
+      <RepCounter label="Squats" axis="y" threshold={0.4} target={reps} onSolved={onSolved} />
+      <Text>Keep the phone in your pocket and do {reps} squats. No camera is used.</Text>
     </GameFrame>
   );
 }
 
 export function AiJumpingJacks({ target, onSolved }: GameProps) {
-  const reps = target ?? TARGET_REPS;
+  const reps = aiRepTarget(target);
   return (
     <GameFrame prompt="AI Jumping Jacks">
-      <CameraGate onFallback={onSolved}>
-        <RepCounter label="Jumping jacks" axis="x" threshold={0.45} target={reps} onSolved={onSolved} />
-      </CameraGate>
+      <RepCounter label="Jumping jacks" axis="x" threshold={0.45} target={reps} onSolved={onSolved} />
+      <Text>Keep the phone in your hand and do {reps} jumping jacks. No camera is used.</Text>
     </GameFrame>
   );
 }
 
 export function AiPlank({ target, onSolved }: GameProps) {
-  const goal = target ?? PLANK_SECONDS;
+  const goal = aiPlankTarget(target);
   const [seconds, setSeconds] = useState(0);
   const solved = useRef(false);
   useEffect(() => {
@@ -118,17 +119,15 @@ export function AiPlank({ target, onSolved }: GameProps) {
           solved.current = true;
           onSolved();
         }
-        return next;
+        return Math.min(goal, next);
       });
     }, 1000);
     return () => clearInterval(timer);
   }, [onSolved, goal]);
   return (
     <GameFrame prompt="AI Plank">
-      <CameraGate onFallback={onSolved}>
-        <Text>Hold a plank for {goal} seconds.</Text>
-        <Text>{seconds}/{goal}</Text>
-      </CameraGate>
+      <Text>Hold a plank for {goal} seconds. The timer runs while this screen is open.</Text>
+      <Text style={{ fontSize: 32, fontWeight: "800", marginTop: 12 }}>{seconds}/{goal}</Text>
     </GameFrame>
   );
 }
@@ -140,18 +139,20 @@ export function AiHunt({ onSolved }: GameProps) {
   const solved = useRef(false);
   return (
     <GameFrame prompt="AI Hunt">
-      <CameraGate onFallback={onSolved}>
-        <Text>Find {target} and show it to the camera.</Text>
-        <Button title="I found it" onPress={() => {
+      <Text>Find {AI_HUNT_ITEMS} items in your room. Start with {target}.</Text>
+      <Text style={{ fontSize: 28, fontWeight: "800", marginVertical: 10 }}>{found}/{AI_HUNT_ITEMS}</Text>
+      <Button
+        title="I found it"
+        onPress={() => {
+          if (solved.current) return;
           const next = found + 1;
-          setFound(next);
-          if (next >= 3 && !solved.current) {
+          setFound(Math.min(AI_HUNT_ITEMS, next));
+          if (next >= AI_HUNT_ITEMS) {
             solved.current = true;
             onSolved();
           }
-        }} />
-        <Text>{found}/3</Text>
-      </CameraGate>
+        }}
+      />
     </GameFrame>
   );
 }
@@ -160,16 +161,25 @@ export function AiTongueTwister({ onSolved }: GameProps) {
   const phrases = ["Red lorry, yellow lorry", "Unique New York", "She sells sea shells"];
   const [phrase] = useState(() => phrases[Math.floor(Math.random() * phrases.length)]);
   const [value, setValue] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   // This mission only checks typed text. It must not need camera access.
   return (
     <GameFrame prompt="AI Tongue Twister" hint="Say the line out loud, then type it.">
-      <Text>Say: {phrase}</Text>
+      <Text style={{ fontSize: 18, fontWeight: "700", marginBottom: 6 }}>{phrase}</Text>
       <Text>Type the phrase to finish.</Text>
+      {wrong ? <Text style={{ color: "#D8442F", fontWeight: "700", marginTop: 6 }}>Not the same yet. Try again.</Text> : null}
       <TextInput
         value={value}
         onChangeText={(next) => {
+          if (solved.current) return;
           setValue(next);
-          if (next.trim().toLowerCase() === phrase.toLowerCase()) onSolved();
+          setWrong(false);
+          const result = textCheck(next, phrase);
+          if (result === "correct") {
+            solved.current = true;
+            onSolved();
+          } else if (result === "wrong") setWrong(true);
         }}
         autoCapitalize="none"
         autoCorrect={false}

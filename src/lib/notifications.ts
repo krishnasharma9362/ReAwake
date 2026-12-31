@@ -416,6 +416,7 @@ export async function scheduleWakeCheckNotice(
   at: number,
   quote: string,
   checkId?: string,
+  withDue = true,
 ): Promise<boolean> {
   if (!enabled) return false;
   try {
@@ -443,7 +444,10 @@ export async function scheduleWakeCheckNotice(
         channelId: CHANNEL_WAKE_CHECK,
       },
     });
-    if (at > Date.now() + 3000) {
+    // The native alarm engine rings the check at its time with a full-screen
+    // notice and a looping sound. This due notice is only a fallback for a
+    // build without the engine, so the check still warns once.
+    if (withDue && at > Date.now() + 3000) {
       await Notifications.scheduleNotificationAsync({
         identifier: WAKE_CHECK_DUE_ID,
         content: {

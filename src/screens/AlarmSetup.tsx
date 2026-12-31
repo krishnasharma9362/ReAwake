@@ -235,12 +235,7 @@ export function AlarmSetup({
                 Covers the lock screen and wakes the phone.
               </Text>
             </View>
-            <Switch
-              value={settings.ringFullScreen}
-              onValueChange={(ringFullScreen) => onSettings({ ringFullScreen })}
-              trackColor={{ false: theme.colors.ringTrack, true: theme.colors.accent }}
-              thumbColor={settings.ringFullScreen ? theme.colors.accentText : theme.colors.muted}
-            />
+            <Text style={{ color: theme.colors.success, fontSize: 11, fontWeight: "800" }}>Always on</Text>
           </View>
 
           <View

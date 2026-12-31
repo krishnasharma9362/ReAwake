@@ -1,6 +1,7 @@
 import { supabase } from "../lib/supabase";
 import { promoEntitlement } from "../lib/entitlements";
 import { getIntegrityToken } from "./integrity";
+import { functionErrorMessage } from "./referral";
 import { TEST_FEATURES } from "../lib/testChannels";
 import type { Entitlement } from "../types";
 
@@ -64,7 +65,12 @@ const supabasePromoService: PromoService = {
       const { data, error } = await supabase.functions.invoke("redeem-code", {
         body: { code, integrityToken },
       });
-      if (error) return { ok: false, message: offlineMessage };
+      if (error) {
+        // A rejected call carries the real reason (expired, used, wrong
+        // account) in the response body. Show it instead of a catch-all.
+        const real = await functionErrorMessage(error, data);
+        return { ok: false, message: real || offlineMessage };
+      }
       const body = (data ?? {}) as {
         ok?: boolean;
         message?: string;

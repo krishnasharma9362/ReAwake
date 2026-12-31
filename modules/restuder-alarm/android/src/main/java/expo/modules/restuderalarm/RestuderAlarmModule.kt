@@ -56,6 +56,24 @@ class RestuderAlarmModule : Module() {
       true
     }
 
+    /** Schedules the full-screen Wake-up Check ring at its exact time. */
+    AsyncFunction("scheduleWakeCheck") { checkId: String, at: Long, sound: String ->
+      val store = AlarmStore(context)
+      val check = WakeCheck(id = checkId, at = at, sound = sound.ifEmpty { "beeps" })
+      AlarmScheduler.scheduleWakeCheck(context, check, store) > 0L
+    }
+
+    /** Stops a ringing Wake-up Check and removes its schedule. */
+    AsyncFunction("cancelWakeCheck") { checkId: String ->
+      val store = AlarmStore(context)
+      val ringing = store.ringing()
+      if (ringing != null && ringing.optString("wakeCheckId") == checkId) {
+        AlarmService.stop(context, wakeCheckKey(checkId))
+      }
+      AlarmScheduler.cancelWakeCheck(context, checkId, store)
+      true
+    }
+
     /** Rings through the real alarm path after a short delay. */
     AsyncFunction("testAlarm") { json: String, seconds: Int ->
       val alarm = NativeAlarm.fromJson(JSONObject(json))
@@ -258,6 +276,15 @@ class RestuderAlarmModule : Module() {
     result.put("lastScheduledAt", store.lastScheduledAt())
     result.put("lastError", store.lastError())
     result.put("ringing", store.ringing()?.toString() ?: JSONObject.NULL)
+    result.put("ringLog", store.ringLog())
+    val wakeChecks = JSONArray()
+    for (check in store.readWakeChecks()) {
+      val item = JSONObject()
+      item.put("id", check.id)
+      item.put("at", check.at)
+      wakeChecks.put(item)
+    }
+    result.put("wakeChecks", wakeChecks)
 
     val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     if (manager == null) {

@@ -1,57 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, SafeAreaView, StyleSheet, Text, TextInput, View } from "react-native";
 import { quoteById, quotesMatch } from "../lib/quotes";
-import { startSound, stopSound } from "../lib/sound";
+import { startSound } from "../lib/sound";
 import { successFeedback } from "../lib/feedback";
 import type { WakeCheck } from "../types";
 
-const CHECK_SECONDS = 120;
-
+/**
+ * Wake-up Check. The sound rings and loops until the user types the full
+ * quote correctly. There is no timer that can end the check early and no
+ * hidden button that can close it. The native alarm service owns the sound
+ * when the ring came from Android; the JS player loops in other builds.
+ */
 export function WakeCheckOverlay({
   check,
   haptics,
+  native,
   onAwake,
-  onExpired,
 }: {
   check: WakeCheck;
   haptics?: boolean;
+  native?: boolean;
   onAwake: () => void;
-  onExpired: () => void;
 }) {
   const quote = useMemo(() => quoteById(check.ring.wakeQuote), [check.ring.wakeQuote]);
-  const [end] = useState(() => Date.now() + CHECK_SECONDS * 1000);
-  const [left, setLeft] = useState(CHECK_SECONDS);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState(false);
   const [passed, setPassed] = useState(false);
   const doneRef = useRef(false);
 
-  // The check sound is the real alarm sound, so a user who fell asleep hears it
-  // again at once. It stops the moment the line is correct.
+  // The check sound is the real alarm sound, looped. It stops only when the
+  // line is correct. A native ring already loops in AlarmService.
   useEffect(() => {
+    if (native) return;
     void startSound(check.ring.sound, false, true);
-    return () => stopSound();
-  }, [check.ring.sound]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      setLeft(seconds);
-      if (seconds <= 0 && !doneRef.current) {
-        doneRef.current = true;
-        stopSound();
-        onExpired();
-      }
-    }, 500);
-    return () => clearInterval(timer);
-  }, [end, onExpired]);
-
-  const progress = Math.max(0, Math.min(1, left / CHECK_SECONDS));
+  }, [check.ring.sound, native]);
 
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
-    stopSound();
     successFeedback(haptics ?? true);
     setPassed(true);
     // A short positive beat, then the check closes on its own.
@@ -73,9 +59,15 @@ export function WakeCheckOverlay({
     <Modal visible animationType="fade" transparent={false} onRequestClose={() => undefined}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "#0A0610" }]}>
         <SafeAreaView style={{ flex: 1, justifyContent: "center", padding: 24 }}>
-          
-          
-          
+          <Text style={{ color: "#E3B368", fontSize: 11, letterSpacing: 2, fontWeight: "800" }}>
+            WAKE-UP CHECK
+          </Text>
+          <Text style={{ color: "#FBF4EA", fontSize: 22, fontWeight: "900", marginTop: 4 }}>
+            Type the line to stop the sound
+          </Text>
+          <Text style={{ color: "#C9B8D6", fontSize: 12, marginTop: 4 }}>
+            The sound stays on until every word matches.
+          </Text>
 
           <View
             style={{
@@ -117,10 +109,13 @@ export function WakeCheckOverlay({
             value={typed}
             onChangeText={checkText}
             editable={!passed}
-            placeholder="Type"
+            placeholder="Type the full line here"
             placeholderTextColor="rgba(251,244,234,0.35)"
             multiline
             autoFocus
+            autoCapitalize="none"
+            autoCorrect={false}
+            testID="wake-check-input"
             style={{
               marginTop: 14,
               minHeight: 76,
@@ -136,42 +131,16 @@ export function WakeCheckOverlay({
           />
 
           <View style={{ minHeight: 22, marginTop: 8 }}>
-            {passed ? (null) : error ? (
+            {passed ? (
+              <Text style={{ color: "#6FE8D2", fontSize: 12, fontWeight: "800" }}>
+                Correct. Good morning.
+              </Text>
+            ) : error ? (
               <Text style={{ color: "#FF7B85", fontSize: 12 }}>
                 Not the same line yet. Check the words and try again. A partial line never passes.
               </Text>
             ) : null}
           </View>
-
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, gap: 14 }}>
-            <Text style={{ color: "#FBF4EA", fontSize: 26, fontWeight: "900" }}>{left}</Text>
-            <View
-              style={{
-                flex: 1,
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: "rgba(251,244,234,0.15)",
-                overflow: "hidden",
-              }}
-            >
-              <View style={{ width: `${progress * 100}%`, height: 8, backgroundColor: "#E3B368" }} />
-            </View>
-            <Text style={{ color: "#C9B8D6", fontSize: 10, letterSpacing: 1.5 }}>SECONDS</Text>
-          </View>
-
-          
-
-          <Pressable
-            onPress={() => {
-              if (doneRef.current) return;
-              doneRef.current = true;
-              stopSound();
-              onExpired();
-            }}
-            style={{ marginTop: 10, padding: 12 }}
-          >
-            
-          </Pressable>
         </SafeAreaView>
       </View>
     </Modal>

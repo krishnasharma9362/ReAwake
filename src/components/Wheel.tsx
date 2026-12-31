@@ -147,6 +147,15 @@ export function WheelColumn({
           decelerationRate="normal"
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          // Follow the row nearest the selection band while the wheel moves,
+          // so the value on screen and the saved value can never differ.
+          onScroll={(event) => {
+            if (!didInit.current) return;
+            const offsetY = event.nativeEvent.contentOffset.y;
+            const abs = Math.max(0, Math.min(total - 1, Math.round(offsetY / ITEM)));
+            if (abs !== centerAbs.current) commit(offsetY);
+          }}
           onContentSizeChange={() => {
             if (didInit.current) return;
             didInit.current = true;

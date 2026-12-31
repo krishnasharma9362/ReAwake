@@ -41,9 +41,11 @@ import { ThemeContext, useTheme } from "./src/theme";
 import { confirmAction, note } from "./src/lib/feedback";
 import {
   HAS_NATIVE_ENGINE,
+  cancelNativeWakeCheck,
   engineStatus,
   nativeRinging,
   openEngineSettings,
+  scheduleNativeWakeCheck,
   setImmersive,
   snoozeNativeAlarm,
   stopNativeAlarm,
@@ -525,7 +527,7 @@ function Shell() {
   const nativeSignature = `${state.alarms
     .map(
       (alarm) =>
-        `${alarm.id}-${alarm.enabled}-${alarm.hour}-${alarm.minute}-${alarm.days.join(".")}-${alarm.sound}-${alarm.missions.join(".")}-${alarm.snoozeMin}-${alarm.snoozeLimit}-${alarm.ramp}-${alarm.loud}`,
+        `${alarm.id}-${alarm.enabled}-${alarm.hour}-${alarm.minute}-${alarm.days.join(".")}-${alarm.sound}-${alarm.label}-${alarm.missions.join(".")}-${alarm.difficulty}-${JSON.stringify(alarm.missionTargets ?? {})}-${alarm.snoozeMin}-${alarm.snoozeLimit}-${alarm.ramp}-${alarm.loud}-${alarm.wakeCheck}-${alarm.checkDelay}`,
     )
     .join("|")}::${state.settings.extremeWake}-${state.settings.wakeStartVolume}-${state.settings.wakeRampSeconds}-${state.settings.wakeMaxVolume}-${state.settings.ringFullScreen}-${state.settings.ringDurationMin}-${state.settings.haptics}-${state.settings.boostSystemVolume}-${state.settings.customSounds
     .map((sound) => sound.uri)
@@ -546,9 +548,13 @@ function Shell() {
   const presentAlarm = async (alarmId?: string) => {
     if (HAS_NATIVE_ENGINE) {
       const ringing = await nativeRinging();
+      if (ringing && ringing.wakeCheckId) {
+        setOpenCheckId(ringing.wakeCheckId);
+        return;
+      }
       if (ringing && (!alarmId || ringing.id === alarmId)) {
         const alarm = state.alarms.find((item) => item.id === ringing.id);
-        setSnoozeUsed(0);
+        setSnoozeUsed(ringing.snoozeCount ?? 0);
         setRing(ringFromNative(ringing, alarm));
         return;
       }
@@ -567,6 +573,17 @@ function Shell() {
     const check = async () => {
       const ringing = await nativeRinging();
       if (!live || !ringing) return;
+      // A Wake-up Check ring opens the quote screen, not the alarm screen.
+      if (ringing.wakeCheckId) {
+        setOpenCheckId(ringing.wakeCheckId);
+        // If the check is no longer in the saved state, stop the ring so it
+        // can never run with nothing on screen to finish it.
+        if (ready && !state.checks.some((item) => item.id === ringing.wakeCheckId)) {
+          void cancelNativeWakeCheck(ringing.wakeCheckId);
+        }
+        return;
+      }
+      setSnoozeUsed(ringing.snoozeCount ?? 0);
       setRing((current) => {
         if (current && current.alarmId === ringing.id) return current;
         const alarm = state.alarms.find((item) => item.id === ringing.id);
@@ -586,7 +603,7 @@ function Shell() {
       clearInterval(tick);
       sub.remove();
     };
-  }, [ready, state.alarms, state.settings.surpriseMissions, refreshEngine]);
+  }, [ready, state.alarms, state.checks, state.settings.surpriseMissions, refreshEngine]);
 
   // The ring screen takes the whole display. The bars come back afterwards.
   const ringingNow = ring !== null;
@@ -657,21 +674,24 @@ function Shell() {
     if (ring.kind === "alarm" && ring.wakeCheck) {
       // The quote is random and is never chosen by the user.
       const quote = randomQuote();
-      const at = Date.now() + ring.checkDelay * 60_000;
+      const at = Date.now() + Math.max(1, ring.checkDelay) * 60_000;
       const checkId = id();
       setChecks((list) => [
         ...list,
         { id: checkId, at, ring: { ...ring, id: id(), wakeQuote: quote.id } },
       ]);
-      // A bar notice right away shows the quote and opens the typing screen.
-      // A second notice with sound arrives when the check is due.
-      void scheduleWakeCheckNotice(at, quote.text, checkId).then((scheduled) => {
+      // Android rings the check at the exact time: full-screen notice, loud
+      // looping sound, until the quote is typed. The status bar notice shows
+      // the quote right away, so the user can finish the check early.
+      void (async () => {
+        const nativeScheduled = await scheduleNativeWakeCheck(checkId, at, ring.sound);
+        const scheduled = await scheduleWakeCheckNotice(at, quote.text, checkId, !nativeScheduled);
         if (!scheduled) {
           const message = "Wake-up Check is set. Allow notifications to get the status bar reminder.";
           setNotice(message);
           note("Allow notifications", message);
         }
-      });
+      })();
     }
     setSnoozeUsed(0);
     setRing(null);
@@ -747,6 +767,12 @@ function Shell() {
     let live = true;
     const openUrl = (url: string | null) => {
       if (!url || !live) return;
+      // A Wake-up Check ring opens the typing screen for that exact check.
+      const wake = url.match(/rewakey:\/\/wake-check\/([^/?#]+)/);
+      if (wake) {
+        setOpenCheckId(decodeURIComponent(wake[1]));
+        return;
+      }
       const match = url.match(/rewakey:\/\/alarm\/([^/?#]+)/);
       if (!match) return;
       const alarmId = decodeURIComponent(match[1]);
@@ -1311,6 +1337,11 @@ function Shell() {
                 error =
                   "Exact alarm access is off, so Android may ring a few minutes late. Turn it on in Alarm & Wake-up > Reliability.";
               }
+              const status = await engineStatus();
+              if (!error && status && status.sdk >= 34 && !status.fullScreenAllowed) {
+                error =
+                  "Full-screen alarm is off. Android will not open the alarm over the lock screen until you allow it in Alarm & Wake-up > Reliability.";
+              }
               await refreshEngine();
             }
             const next = nextOccurrence(alarm, new Date());
@@ -1361,17 +1392,13 @@ function Shell() {
           key={checkId}
           check={activeCheck}
           haptics={state.settings.haptics}
+          native={HAS_NATIVE_ENGINE}
           onAwake={() => {
+            stopSound();
             void cancelWakeCheckNotice();
+            if (checkId) void cancelNativeWakeCheck(checkId);
             setOpenCheckId(null);
             setChecks((list) => list.filter((check) => check.id !== checkId));
-          }}
-          onExpired={() => {
-            void cancelWakeCheckNotice();
-            setOpenCheckId(null);
-            setChecks((list) => list.filter((check) => check.id !== checkId));
-            setSnoozeUsed(0);
-            setRing({ ...activeCheck.ring, id: id() });
           }}
         />
       ) : null}

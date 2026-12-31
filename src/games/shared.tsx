@@ -7,6 +7,10 @@ export interface GameProps {
   difficulty: Difficulty;
   target?: number;
   onSolved: () => void;
+  /** Quiet the alarm while a mission needs the microphone. */
+  pauseAlarm?: () => void;
+  /** Put the alarm sound back after the microphone mission. */
+  resumeAlarm?: () => void;
 }
 
 export function GameFrame({

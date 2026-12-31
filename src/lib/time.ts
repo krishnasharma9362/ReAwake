@@ -60,12 +60,27 @@ export function repeatLabel(days: number[]): string {
   return sorted.map((day) => DAY_NAMES[day].slice(0, 3)).join(", ");
 }
 
+/** Clamp a typed or wheel time into the real clock range. */
+export function clampTime(hour: number, minute: number): { hour: number; minute: number } {
+  const safeHour = Number.isFinite(hour) ? Math.trunc(hour) : 0;
+  const safeMinute = Number.isFinite(minute) ? Math.trunc(minute) : 0;
+  return {
+    hour: Math.min(23, Math.max(0, safeHour)),
+    minute: Math.min(59, Math.max(0, safeMinute)),
+  };
+}
+
+/**
+ * The next time this alarm rings. It is always strictly after `from`, so a
+ * saved alarm can never ring in the past or at the moment of saving.
+ */
 export function nextOccurrence(alarm: Alarm, from: Date): Date | null {
   if (!alarm.enabled) return null;
+  const time = clampTime(alarm.hour, alarm.minute);
   for (let offset = 0; offset <= 7; offset += 1) {
     const candidate = new Date(from);
     candidate.setDate(from.getDate() + offset);
-    candidate.setHours(alarm.hour, alarm.minute, 0, 0);
+    candidate.setHours(time.hour, time.minute, 0, 0);
     if (candidate.getTime() <= from.getTime()) continue;
     if (alarm.days.length === 0 || alarm.days.includes(candidate.getDay())) {
       return candidate;

@@ -2,6 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme";
 import { randomInt, shuffle } from "../lib/time";
+import {
+  MEMORY_ROUNDS,
+  colorTrapRounds,
+  memoryLength,
+  memoryPress,
+  oddOneOutRounds,
+  oddOneOutSize,
+  pairCount,
+  pairPress,
+  reactionWins,
+} from "../lib/gameLogic";
 import { GameFrame, Tile, type GameProps } from "./shared";
 
 const styles = StyleSheet.create({
@@ -12,20 +23,22 @@ const styles = StyleSheet.create({
 const PAD_HEX = ["#E4572E", "#17A398", "#E9C46A", "#7D6BEA"];
 const PAD_NAMES = ["Red", "Green", "Gold", "Violet"];
 
-/* ---------- Light grid: repeat a lit pattern ---------- */
+/* ---------- Light grid: repeat a lit pattern for three rounds ---------- */
+
+function makeGridSequence(difficulty: number, round: number): number[] {
+  return Array.from({ length: memoryLength(difficulty as 1 | 2 | 3, round) }, () => randomInt(0, 8));
+}
 
 export function MemoryGrid({ difficulty, onSolved }: GameProps) {
-  const length = 2 + difficulty;
-  const sequence = useMemo(
-    () => Array.from({ length }, () => randomInt(0, 8)),
-    [length],
-  );
+  const [round, setRound] = useState(0);
+  const [sequence, setSequence] = useState<number[]>(() => makeGridSequence(difficulty, 0));
   const [lit, setLit] = useState<number | null>(null);
   const [phase, setPhase] = useState<"show" | "play">("show");
   const [entered, setEntered] = useState<number[]>([]);
   const [misses, setMisses] = useState(0);
   const [replaying, setReplaying] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const solved = useRef(false);
 
   // Play the pattern from the start. Every failed try calls this again, so
   // the lights always show the pattern before the user must repeat it. After
@@ -62,22 +75,26 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
   }, [sequence]);
 
   const press = (cell: number) => {
-    if (phase !== "play") return;
-    const next = [...entered, cell];
-    if (sequence[next.length - 1] !== cell) {
+    if (phase !== "play" || solved.current) return;
+    const result = memoryPress(sequence, entered, cell);
+    if (result.result === "miss") {
       const nextMisses = misses + 1;
       setMisses(nextMisses);
       setReplaying(true);
-      // Always show the pattern again after a mistake. Never a blank pause
-      // and a board the user has to guess.
       playback(nextMisses >= 2);
       return;
     }
-    if (next.length === sequence.length) {
-      onSolved();
-      return;
+    setEntered(result.next);
+    if (result.result === "round_done") {
+      if (round + 1 >= MEMORY_ROUNDS) {
+        solved.current = true;
+        onSolved();
+        return;
+      }
+      const nextRound = round + 1;
+      setRound(nextRound);
+      setSequence(makeGridSequence(difficulty, nextRound));
     }
-    setEntered(next);
   };
 
   const theme = useTheme();
@@ -87,16 +104,17 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
       prompt={phase === "show" ? "Watch the lights" : "Tap the pattern again"}
       hint={
         phase === "show"
-          ? `${sequence.length} tiles light up in order. Watch closely.`
+          ? `Round ${round + 1} of ${MEMORY_ROUNDS}. ${sequence.length} tiles light up in order.`
           : replaying || misses >= 2
             ? `${sequence.length} tiles. The pattern just played again. Tap each tile in the same order.`
             : `${sequence.length} tiles light up in order.`
       }
     >
+      <Text style={{ color: theme.colors.muted, fontSize: 11, textAlign: "center", marginBottom: 8 }}>
+        Round {round + 1} of {MEMORY_ROUNDS}
+      </Text>
       {misses > 0 && phase === "play" ? (
-        <Text style={styles.warn}>
-          Not the right tile. Watch the lights again and retry.
-        </Text>
+        <Text style={styles.warn}>Not the right tile. Watch the lights again and retry.</Text>
       ) : null}
       <View style={styles.grid}>
         {Array.from({ length: 9 }).map((_, cell) => (
@@ -107,8 +125,7 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
               width: 82,
               height: 82,
               borderRadius: 18,
-              backgroundColor:
-                lit === cell || entered.includes(cell) ? theme.colors.accent : theme.colors.surfaceAlt,
+              backgroundColor: lit === cell ? theme.colors.accent : theme.colors.surfaceAlt,
               borderWidth: StyleSheet.hairlineWidth,
               borderColor: theme.colors.border,
             }}
@@ -126,24 +143,28 @@ export function MemoryGrid({ difficulty, onSolved }: GameProps) {
   );
 }
 
-/* ---------- Colour echo: Simon ---------- */
+/* ---------- Colour echo: Simon with three growing rounds ---------- */
+
+function makePadSequence(length: number): number[] {
+  return Array.from({ length }, () => randomInt(0, 3));
+}
 
 export function PatternRecall({ difficulty, onSolved }: GameProps) {
-  const length = 2 + difficulty;
-  const sequence = useMemo(
-    () => Array.from({ length }, () => randomInt(0, 3)),
-    [length],
-  );
+  const [round, setRound] = useState(0);
+  const [sequence, setSequence] = useState<number[]>(() => makePadSequence(memoryLength(difficulty, 0)));
   const [phase, setPhase] = useState<"show" | "play">("show");
   const [lit, setLit] = useState<number | null>(null);
   const [entered, setEntered] = useState<number[]>([]);
+  const [misses, setMisses] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const solved = useRef(false);
 
   const playback = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setPhase("show");
     setEntered([]);
+    setLit(null);
     sequence.forEach((pad, index) => {
       timers.current.push(
         setTimeout(() => setLit(pad), 450 + index * 600),
@@ -159,20 +180,28 @@ export function PatternRecall({ difficulty, onSolved }: GameProps) {
       timers.current.forEach(clearTimeout);
       timers.current = [];
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sequence]);
 
   const press = (pad: number) => {
-    if (phase !== "play") return;
-    const next = [...entered, pad];
-    if (sequence[next.length - 1] !== pad) {
+    if (phase !== "play" || solved.current) return;
+    const result = memoryPress(sequence, entered, pad);
+    if (result.result === "miss") {
+      setMisses((value) => value + 1);
       playback();
       return;
     }
-    if (next.length === sequence.length) {
-      onSolved();
-      return;
+    setEntered(result.next);
+    if (result.result === "round_done") {
+      if (round + 1 >= MEMORY_ROUNDS) {
+        solved.current = true;
+        onSolved();
+        return;
+      }
+      const nextRound = round + 1;
+      setRound(nextRound);
+      setSequence(makePadSequence(memoryLength(difficulty, nextRound)));
     }
-    setEntered(next);
   };
 
   const theme = useTheme();
@@ -180,8 +209,11 @@ export function PatternRecall({ difficulty, onSolved }: GameProps) {
   return (
     <GameFrame
       prompt={phase === "show" ? "Watch the colours" : "Echo the colours"}
-      hint={`${sequence.length} colours, in order.`}
+      hint={`Round ${round + 1} of ${MEMORY_ROUNDS}. ${sequence.length} colours, in order.`}
     >
+      {misses > 0 && phase === "play" ? (
+        <Text style={styles.warn}>Wrong colour. Watch the pattern again.</Text>
+      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
         {PAD_HEX.map((color, pad) => (
           <Pressable
@@ -206,15 +238,18 @@ export function PatternRecall({ difficulty, onSolved }: GameProps) {
 /* ---------- Colour trap: Stroop ---------- */
 
 export function ColorTrap({ difficulty, onSolved }: GameProps) {
-  const total = difficulty + 1;
+  const total = colorTrapRounds(difficulty);
   const [round, setRound] = useState(0);
   const [trap, setTrap] = useState(() => makeTrap());
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   const answer = (index: number) => {
+    if (solved.current) return;
     if (index === trap.ink) {
       if (round + 1 >= total) {
+        solved.current = true;
         onSolved();
         return;
       }
@@ -260,67 +295,93 @@ function makeTrap(): { word: number; ink: number } {
   return { word, ink };
 }
 
-/* ---------- Emoji pairs ---------- */
+/* ---------- Emoji pairs: every pair, count by difficulty ---------- */
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐼", "🐸", "🦉", "🐨", "🦄", "🐙", "🐝"];
 
-export function EmojiPairs(_props: GameProps & { difficulty: number }) {
-  const build = () => {
-    const picks = shuffle(EMOJI).slice(0, 5);
-    const pair = picks[randomInt(0, picks.length - 1)];
-    return { pair, cells: shuffle([...picks, pair]) };
-  };
-  const [{ pair, cells }, setBoard] = useState(build);
-  const [found, setFound] = useState<string[]>([]);
+function pairBoard(faces: string[], count: number): string[] {
+  return shuffle([...faces.slice(0, count), ...faces.slice(0, count)]);
+}
+
+export function EmojiPairs({ difficulty, onSolved }: GameProps) {
+  const count = pairCount(difficulty);
+  const [cells, setCells] = useState<string[]>(() => pairBoard(shuffle(EMOJI), count));
+  const [open, setOpen] = useState<number[]>([]);
+  const [done, setDone] = useState<number[]>([]);
   const [wrong, setWrong] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
-  const press = (emoji: string) => {
-    if (found.length === 0) {
-      setFound([emoji]);
-      setWrong(false);
+  // A wrong pair turns back over after a moment, then the board is ready.
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => {
+      setOpen([]);
+      setBusy(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [busy]);
+
+  const press = (index: number) => {
+    if (solved.current) return;
+    const result = pairPress({ open, done }, index, cells, busy);
+    if (result.result === "ignore") return;
+    setWrong(false);
+    if (result.result === "first") {
+      setOpen(result.state.open);
       return;
     }
-    if (found[0] === emoji) {
-      if (emoji === pair) {
-        _props.onSolved();
-        return;
-      }
-      setFound([]);
+    if (result.result === "miss") {
+      setOpen(result.state.open);
       setWrong(true);
+      setBusy(true);
       return;
     }
-    setFound([]);
-    setWrong(true);
+    setOpen([]);
+    setDone(result.state.done);
+    if (result.result === "solved") {
+      solved.current = true;
+      onSolved();
+    }
   };
 
   const reset = () => {
-    setBoard(build());
-    setFound([]);
+    if (solved.current) return;
+    setCells(pairBoard(shuffle(EMOJI), count));
+    setOpen([]);
+    setDone([]);
     setWrong(false);
+    setBusy(false);
   };
 
   return (
-    <GameFrame prompt="Find the matching pair" hint="Two tiles are the same. Tap both.">
+    <GameFrame
+      prompt="Find every matching pair"
+      hint={`${count} pairs on the board. Turn over two tiles at a time.`}
+    >
       {wrong ? <Text style={styles.warn}>Those do not match. Try again.</Text> : null}
       <View style={styles.grid}>
-        {cells.map((emoji, index) => (
-          <Tile
-            key={`${emoji}-${index}`}
-            label={emoji}
-            size={76}
-            fontSize={30}
-            active={found.includes(emoji) && emoji === pair}
-            onPress={() => press(emoji)}
-          />
-        ))}
+        {cells.map((emoji, index) => {
+          const visible = open.includes(index) || done.includes(index);
+          return (
+            <Tile
+              key={`${emoji}-${index}`}
+              label={visible ? emoji : "?"}
+              size={74}
+              fontSize={visible ? 30 : 22}
+              active={done.includes(index)}
+              onPress={() => press(index)}
+            />
+          );
+        })}
       </View>
-      <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 18 }}>
+      <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 12 }}>
+        {done.length / 2} of {count} pairs found
+      </Text>
+      <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 12 }}>
         <Tile label="🔀 New board" size={160} fontSize={14} onPress={reset} />
       </View>
-      <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 10 }}>
-        Hint: one emoji is here twice.
-      </Text>
     </GameFrame>
   );
 }
@@ -328,15 +389,18 @@ export function EmojiPairs(_props: GameProps & { difficulty: number }) {
 /* ---------- Odd one out ---------- */
 
 export function OddOneOut({ difficulty, onSolved }: GameProps) {
-  const rounds = Math.min(3, difficulty + 1);
+  const rounds = oddOneOutRounds(difficulty);
   const [round, setRound] = useState(0);
   const [board, setBoard] = useState(() => buildOdd(difficulty));
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   const press = (index: number) => {
+    if (solved.current) return;
     if (index === board.odd) {
       if (round + 1 >= rounds) {
+        solved.current = true;
         onSolved();
         return;
       }
@@ -353,7 +417,13 @@ export function OddOneOut({ difficulty, onSolved }: GameProps) {
       {wrong ? <Text style={styles.warn}>No. Look closely.</Text> : null}
       <View style={styles.grid}>
         {board.cells.map((label, index) => (
-          <Tile key={index} label={label} size={68} fontSize={26} onPress={() => press(index)} />
+          <Tile
+            key={index}
+            label={label}
+            size={board.cells.length > 12 ? 60 : 68}
+            fontSize={board.cells.length > 12 ? 22 : 26}
+            onPress={() => press(index)}
+          />
         ))}
       </View>
       <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 12 }}>
@@ -363,7 +433,7 @@ export function OddOneOut({ difficulty, onSolved }: GameProps) {
   );
 }
 
-function buildOdd(difficulty: number): { cells: string[]; odd: number } {
+function buildOdd(difficulty: 1 | 2 | 3): { cells: string[]; odd: number } {
   const groups = [
     ["🌞", "🌝"],
     ["🍎", "🍏"],
@@ -371,7 +441,7 @@ function buildOdd(difficulty: number): { cells: string[]; odd: number } {
     ["☕", "🥤"],
   ];
   const pair = groups[randomInt(0, groups.length - 1)];
-  const size = difficulty === 1 ? 9 : 12;
+  const size = oddOneOutSize(difficulty);
   const odd = randomInt(0, size - 1);
   const cells = Array.from({ length: size }, (_, index) =>
     index === odd ? pair[1] : pair[0],
@@ -379,50 +449,53 @@ function buildOdd(difficulty: number): { cells: string[]; odd: number } {
   return { cells, odd };
 }
 
-/* ---------- Card pairs ---------- */
+/* ---------- Card pairs: every pair, count by difficulty ---------- */
 
 const CARD_FACES = ["🌙", "☀️", "🌵", "🐚", "🍑", "🪁"];
 
 export function CardPairs({ difficulty, onSolved }: GameProps) {
-  const pairs = difficulty === 1 ? 3 : 4;
-  const deck = useMemo(() => {
-    const faces = shuffle(CARD_FACES).slice(0, pairs);
-    return shuffle([...faces, ...faces]);
-  }, [pairs]);
+  const count = pairCount(difficulty);
+  const [cards, setCards] = useState<string[]>(() => pairBoard(shuffle(CARD_FACES), count));
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<number[]>([]);
-  const busy = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   useEffect(() => {
-    if (open.length !== 2) return;
-    const [first, second] = open;
-    if (deck[first] === deck[second]) {
-      setDone((current) => {
-        const next = [...current, first, second];
-        if (next.length === deck.length) onSolved();
-        return next;
-      });
-      setOpen([]);
-      return;
-    }
-    busy.current = true;
+    if (!busy) return;
     const timer = setTimeout(() => {
       setOpen([]);
-      busy.current = false;
+      setBusy(false);
     }, 700);
     return () => clearTimeout(timer);
-  }, [open, deck, onSolved]);
+  }, [busy]);
 
   const flip = (index: number) => {
-    if (busy.current || open.includes(index) || done.includes(index)) return;
-    setOpen((current) => [...current, index]);
+    if (solved.current) return;
+    const result = pairPress({ open, done }, index, cards, busy);
+    if (result.result === "ignore") return;
+    if (result.result === "first") {
+      setOpen(result.state.open);
+      return;
+    }
+    if (result.result === "miss") {
+      setOpen(result.state.open);
+      setBusy(true);
+      return;
+    }
+    setOpen([]);
+    setDone(result.state.done);
+    if (result.result === "solved") {
+      solved.current = true;
+      onSolved();
+    }
   };
 
   return (
-    <GameFrame prompt="Match the cards" hint={`Find all ${pairs} pairs.`}>
+    <GameFrame prompt="Match the cards" hint={`Find all ${count} pairs.`}>
       <View style={styles.grid}>
-        {deck.map((face, index) => {
+        {cards.map((face, index) => {
           const visible = open.includes(index) || done.includes(index);
           return (
             <Pressable
@@ -439,13 +512,16 @@ export function CardPairs({ difficulty, onSolved }: GameProps) {
                 borderColor: theme.colors.border,
               }}
             >
-              <Text style={{ fontSize: visible ? 30 : 18, color: theme.colors.accentText }}>
+              <Text style={{ fontSize: visible ? 30 : 18, color: visible ? theme.colors.text : theme.colors.accentText }}>
                 {visible ? face : "?"}
               </Text>
             </Pressable>
           );
         })}
       </View>
+      <Text style={{ color: theme.colors.muted, textAlign: "center", marginTop: 12 }}>
+        {done.length / 2} of {count} pairs found
+      </Text>
     </GameFrame>
   );
 }
@@ -453,12 +529,13 @@ export function CardPairs({ difficulty, onSolved }: GameProps) {
 /* ---------- Reaction ---------- */
 
 export function ReactionTap({ difficulty, onSolved }: GameProps) {
-  const wins = difficulty;
+  const wins = reactionWins(difficulty);
   const [count, setCount] = useState(0);
   const [state, setState] = useState<"wait" | "go" | "early">("wait");
   const [startedAt, setStartedAt] = useState(0);
   const [best, setBest] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const solved = useRef(false);
   const theme = useTheme();
 
   const arm = () => {
@@ -478,6 +555,7 @@ export function ReactionTap({ difficulty, onSolved }: GameProps) {
   }, []);
 
   const press = () => {
+    if (solved.current) return;
     if (state === "wait") {
       if (timer.current) clearTimeout(timer.current);
       setState("early");
@@ -491,6 +569,7 @@ export function ReactionTap({ difficulty, onSolved }: GameProps) {
       const ms = Date.now() - startedAt;
       setBest((current) => (current === null ? ms : Math.min(current, ms)));
       if (count + 1 >= wins) {
+        solved.current = true;
         onSolved();
         return;
       }
@@ -522,7 +601,7 @@ export function ReactionTap({ difficulty, onSolved }: GameProps) {
       >
         <Text style={{ fontSize: 26, fontWeight: "900", color: "#fff" }}>{text}</Text>
         <Text style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginTop: 8 }}>
-          {count}/{wins} done {best ? `· best ${best} ms` : ""}
+          {count}/{wins} done {best !== null ? `· best ${best} ms` : ""}
         </Text>
       </Pressable>
       {state === "early" ? (

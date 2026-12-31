@@ -204,6 +204,10 @@ class AlarmStore(context: Context) {
     json.put("startedAt", startedAt)
     json.put("fromSnooze", fromSnooze)
     json.put("snoozeCount", snoozeCount(alarm.id))
+    if (alarm.id.startsWith("wake:")) {
+      json.put("wakeCheckId", alarm.id.removePrefix("wake:"))
+      json.put("snoozeCount", 0)
+    }
     prefs.edit().putString(KEY_RINGING, json.toString()).apply()
   }
 
@@ -223,6 +227,59 @@ class AlarmStore(context: Context) {
     prefs.edit().putInt(KEY_ORIGINAL_VOLUME, value).apply()
   }
 
+  /* ------------------------- Wake-up Check rings ------------------------- */
+
+  fun readWakeChecks(): List<WakeCheck> {
+    val raw = prefs.getString(KEY_WAKE_CHECKS, null) ?: return emptyList()
+    return try {
+      val array = JSONArray(raw)
+      (0 until array.length()).mapNotNull { index ->
+        val item = array.optJSONObject(index) ?: return@mapNotNull null
+        WakeCheck.fromJson(item)
+      }
+    } catch (_: Exception) {
+      emptyList()
+    }
+  }
+
+  fun writeWakeChecks(checks: List<WakeCheck>) {
+    val array = JSONArray()
+    for (check in checks) array.put(check.toJson())
+    prefs.edit().putString(KEY_WAKE_CHECKS, array.toString()).apply()
+  }
+
+  fun findWakeCheck(id: String): WakeCheck? = readWakeChecks().firstOrNull { it.id == id }
+
+  fun putWakeCheck(check: WakeCheck) {
+    writeWakeChecks(readWakeChecks().filter { it.id != check.id } + check)
+  }
+
+  fun removeWakeCheck(id: String) {
+    writeWakeChecks(readWakeChecks().filter { it.id != id })
+    clearTrigger(wakeCheckKey(id))
+  }
+
+  /* ------------------------------ Ring log ------------------------------ */
+
+  fun ringLog(): JSONArray {
+    val raw = prefs.getString(KEY_RING_LOG, "[]") ?: "[]"
+    return try {
+      JSONArray(raw)
+    } catch (_: Exception) {
+      JSONArray()
+    }
+  }
+
+  /** Keep the last 10 ring attempts, so Reliability can show real evidence. */
+  fun addRingLog(entry: JSONObject) {
+    val current = ringLog()
+    val next = JSONArray()
+    next.put(entry)
+    val limit = minOf(current.length(), 9)
+    for (index in 0 until limit) next.put(current.opt(index))
+    prefs.edit().putString(KEY_RING_LOG, next.toString()).apply()
+  }
+
   private companion object {
     const val KEY_ALARMS = "alarms"
     const val KEY_LAST_SCHEDULED = "last_scheduled_at"
@@ -230,8 +287,61 @@ class AlarmStore(context: Context) {
     const val KEY_TRIGGERS = "triggers"
     const val KEY_RINGING = "ringing"
     const val KEY_ORIGINAL_VOLUME = "original_alarm_volume"
+    const val KEY_WAKE_CHECKS = "wake_checks"
+    const val KEY_RING_LOG = "ring_log"
   }
 }
+
+/** One Wake-up Check that must ring full-screen at an exact time. */
+data class WakeCheck(
+  val id: String,
+  val at: Long,
+  val sound: String
+) {
+  fun toJson(): JSONObject {
+    val json = JSONObject()
+    json.put("id", id)
+    json.put("at", at)
+    json.put("sound", sound)
+    return json
+  }
+
+  companion object {
+    fun fromJson(json: JSONObject): WakeCheck = WakeCheck(
+      id = json.optString("id"),
+      at = json.optLong("at", 0L),
+      sound = json.optString("sound", "beeps")
+    )
+  }
+}
+
+fun wakeCheckKey(id: String): String = "wake:$id"
+
+/** Build the alarm shape the ring service plays for a Wake-up Check. */
+fun WakeCheck.toRingAlarm(): NativeAlarm = NativeAlarm(
+  id = wakeCheckKey(id),
+  hour = 0,
+  minute = 0,
+  days = emptyList(),
+  label = "Wake-up Check",
+  sound = sound,
+  soundUri = null,
+  missionIds = emptyList(),
+  mission = "Type the quote to finish",
+  snoozeMin = 0,
+  snoozeLimit = 0,
+  ramp = false,
+  startVolume = 1f,
+  rampSeconds = 1,
+  maxVolume = 1f,
+  vibrate = true,
+  fullScreen = true,
+  ringMinutes = 60,
+  enabled = true,
+  boostSystemVolume = true,
+  extraLoud = true,
+  audioMode = "media"
+)
 
 /**
  * Schedules real Android alarms. An alarm is a PendingIntent for the alarm
@@ -281,6 +391,68 @@ object AlarmScheduler {
     }
     return -1L
   }
+
+  /** Schedule a Wake-up Check ring at an exact wall-clock time. */
+  fun scheduleWakeCheck(context: Context, check: WakeCheck, store: AlarmStore): Long {
+    val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return -1L
+    if (check.at <= System.currentTimeMillis()) return -1L
+    store.putWakeCheck(check)
+    val intent = Intent(context, WakeCheckReceiver::class.java).apply {
+      action = ACTION_WAKE_CHECK
+      data = Uri.parse("rewakey://wake-check/" + Uri.encode(check.id))
+      putExtra("checkId", check.id)
+    }
+    val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    val pending = PendingIntent.getBroadcast(context, requestCode(wakeCheckKey(check.id)), intent, flags)
+    return try {
+      if (canScheduleExact(context)) {
+        val info = showIntent(context)
+        if (info != null) {
+          manager.setAlarmClock(AlarmManager.AlarmClockInfo(check.at, info), pending)
+        } else {
+          manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, check.at, pending)
+        }
+      } else {
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, check.at, pending)
+      }
+      store.setTrigger(wakeCheckKey(check.id), check.at)
+      check.at
+    } catch (error: Exception) {
+      store.setLastError(error.message ?: "Android refused the wake-up check.")
+      -1L
+    }
+  }
+
+  fun cancelWakeCheck(context: Context, id: String, store: AlarmStore) {
+    val manager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+    val intent = Intent(context, WakeCheckReceiver::class.java).apply {
+      action = ACTION_WAKE_CHECK
+      data = Uri.parse("rewakey://wake-check/" + Uri.encode(id))
+    }
+    val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    try {
+      manager?.cancel(PendingIntent.getBroadcast(context, requestCode(wakeCheckKey(id)), intent, flags))
+    } catch (_: Exception) {
+      // Nothing scheduled.
+    }
+    store.removeWakeCheck(id)
+  }
+
+  /** Re-schedule every stored Wake-up Check after boot, update or clock change. */
+  fun rescheduleWakeChecks(context: Context, store: AlarmStore) {
+    val now = System.currentTimeMillis()
+    val checks = store.readWakeChecks()
+    store.writeWakeChecks(emptyList())
+    for (check in checks) {
+      if (check.at > now + 1000L) {
+        scheduleWakeCheck(context, check, store)
+      } else {
+        store.clearTrigger(wakeCheckKey(check.id))
+      }
+    }
+  }
+
+  const val ACTION_WAKE_CHECK = "expo.modules.restuderalarm.WAKE_CHECK"
 
   fun showIntent(context: Context): PendingIntent? {
     val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)

@@ -122,6 +122,26 @@ class AlarmService : Service() {
       }
       return START_NOT_STICKY
     }
+    // A Wake-up Check ring starts its own full-screen service with a looping
+    // sound, then stays loud until the quote is typed.
+    val wakeId = intent?.getStringExtra("wakeCheckId")
+    if (!wakeId.isNullOrEmpty()) {
+      val ringing = store.ringing()
+      if (ringing != null && ringing.optString("id") == wakeCheckKey(wakeId)) {
+        val startedAt = ringing.optLong("startedAt", 0L)
+        if (System.currentTimeMillis() - startedAt < 10_000L) return START_NOT_STICKY
+      }
+      val check = store.findWakeCheck(wakeId)
+      if (check == null) {
+        store.clearRinging()
+        stopSelf()
+        return START_NOT_STICKY
+      }
+      store.clearTrigger(wakeCheckKey(wakeId))
+      AlarmFallbackNotifier.cancel(this)
+      startRinging(check.toRingAlarm(), false, wakeId)
+      return START_NOT_STICKY
+    }
     if (alarmId == null) {
       stopSelf()
       return START_NOT_STICKY
@@ -134,11 +154,11 @@ class AlarmService : Service() {
     }
     val fromSnooze = intent.getBooleanExtra("fromSnooze", false)
     AlarmFallbackNotifier.cancel(this)
-    startRinging(alarm, fromSnooze)
+    startRinging(alarm, fromSnooze, null)
     return START_NOT_STICKY
   }
 
-  private fun startRinging(alarm: NativeAlarm, fromSnooze: Boolean) {
+  private fun startRinging(alarm: NativeAlarm, fromSnooze: Boolean, wakeCheckId: String?) {
     // A second alarm replaces the first sound, never mixes with it.
     AlarmFallbackNotifier.cancel(this)
     releasePlayer()
@@ -157,12 +177,44 @@ class AlarmService : Service() {
     VolumeKeyGuard.active = true
     startAudio(alarm)
     if (alarm.vibrate) startVibration()
-    // Full-screen intents are blocked on Android 14+ unless the user granted
-    // the permission. The guard pass is silent, so ask here once as well.
-    openRingActivity(alarm)
+    // Path 1: the full-screen intent on the notice (needs the permission on
+    // Android 14+). Path 2: a direct activity start, which works when the app
+    // has "Display over other apps". Path 3: the app polls the ring state.
+    val activityStarted = openRingActivity(alarm)
+    logRing(alarm, wakeCheckId, activityStarted, false)
 
     handler.removeCallbacks(stopRunnable)
     handler.postDelayed(stopRunnable, ringMinutes * 60_000L)
+  }
+
+  /** Save one line of evidence for the Reliability page. */
+  private fun logRing(
+    alarm: NativeAlarm,
+    wakeCheckId: String?,
+    activityStarted: Boolean,
+    serviceStartBlocked: Boolean
+  ) {
+    try {
+      val json = org.json.JSONObject()
+      json.put("at", System.currentTimeMillis())
+      json.put("id", alarm.id)
+      json.put("kind", if (wakeCheckId != null) "wake-check" else "alarm")
+      json.put("fullScreenAllowed", fullScreenAllowed())
+      json.put("fullScreenIntent", alarm.fullScreen)
+      json.put("activityStarted", activityStarted)
+      json.put("serviceStartBlocked", serviceStartBlocked)
+      json.put("sdk", Build.VERSION.SDK_INT)
+      store.addRingLog(json)
+    } catch (_: Exception) {
+      // The log is evidence only. It never blocks the ring.
+    }
+  }
+
+  private fun fullScreenAllowed(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+    val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      ?: return false
+    return manager.canUseFullScreenIntent()
   }
 
   private fun startAudio(alarm: NativeAlarm) {
@@ -226,16 +278,17 @@ class AlarmService : Service() {
    * Android may refuse a background activity start; the notification still
    * works, so a failure here is silent and harmless.
    */
-  private fun openRingActivity(alarm: NativeAlarm) {
+  private fun openRingActivity(alarm: NativeAlarm): Boolean {
     // The full-screen notification is the main path. As a second path, try to
     // open the ring screen directly. Some phones allow this for an alarm
     // service even when the system hides the full-screen notification; others
     // block it, so a failure here is silent. The notification still shows.
     val open = ringIntent(alarm)
-    try {
+    return try {
       startActivity(open)
+      true
     } catch (_: Exception) {
-      // Android blocked the direct start. The full-screen notice still shows.
+      false
     }
   }
 
@@ -372,14 +425,23 @@ class AlarmService : Service() {
     manager.createNotificationChannel(channel)
   }
 
-  private fun ringIntent(alarm: NativeAlarm): Intent =
-    Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://alarm/" + Uri.encode(alarm.id))).apply {
+  private fun ringIntent(alarm: NativeAlarm): Intent {
+    val wakeId = if (alarm.id.startsWith("wake:")) alarm.id.removePrefix("wake:") else null
+    val uri = if (wakeId != null) {
+      "rewakey://wake-check/" + Uri.encode(wakeId)
+    } else {
+      "rewakey://alarm/" + Uri.encode(alarm.id)
+    }
+    return Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
       setPackage(packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
       addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
       putExtra("restuderRinging", alarm.id)
+      if (wakeId != null) putExtra("wakeCheckId", wakeId)
     }
+  }
 
   private fun buildNotification(alarm: NativeAlarm): Notification {
     // The alarm opens the app through its own scheme, so the ring screen shows
@@ -405,9 +467,10 @@ class AlarmService : Service() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    val isWake = alarm.id.startsWith("wake:")
     val time = AlarmScheduler.humanTime(alarm.hour, alarm.minute)
-    val title = if (alarm.label.isNotEmpty()) "${alarm.label} · $time" else "Alarm · $time"
-    val mission = if (alarm.mission.isNotEmpty()) "Mission: ${alarm.mission}" else "Open ReWakey to stop the alarm"
+    val title = if (isWake) "Wake-up Check" else if (alarm.label.isNotEmpty()) "${alarm.label} · $time" else "Alarm · $time"
+    val mission = if (isWake) "Type the quote to finish. The sound stays on until you do." else if (alarm.mission.isNotEmpty()) "Mission: ${alarm.mission}" else "Open ReWakey to stop the alarm"
 
     val builder = NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -425,16 +488,21 @@ class AlarmService : Service() {
       // Start the notice at once. Without this, Android 12+ can delay the
       // foreground-service notice (and its full-screen intent) by 10 seconds.
       .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-      .setFullScreenIntent(openIntent, alarm.fullScreen)
+      // Always true: an alarm or check must open over the lock screen.
+      .setFullScreenIntent(openIntent, true)
 
-    if (alarm.snoozeLimit > 0) {
+    if (!isWake && alarm.snoozeLimit > 0) {
       builder.addAction(
         android.R.drawable.ic_popup_reminder,
         "Snooze ${alarm.snoozeMin} min",
         snooze
       )
     }
-    builder.addAction(android.R.drawable.ic_menu_view, "Open alarm", openIntent)
+    builder.addAction(
+      android.R.drawable.ic_menu_view,
+      if (isWake) "Open Wake-up Check" else "Open alarm",
+      openIntent
+    )
     return builder.build()
   }
 
@@ -457,9 +525,13 @@ class AlarmService : Service() {
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
     manager?.cancel(NOTIFICATION_ID)
     AlarmFallbackNotifier.cancel(this)
+    if (id != null && id.startsWith("wake:")) {
+      store.removeWakeCheck(id.removePrefix("wake:"))
+      store.clearTrigger(id)
+    }
     activeAlarm = null
     stopSelf()
-    if (id != null) store.setSnoozeCount(id, 0)
+    if (id != null && !id.startsWith("wake:")) store.setSnoozeCount(id, 0)
   }
 
   private fun releasePlayer() {
@@ -581,6 +653,37 @@ class AlarmService : Service() {
       }
     }
 
+    /** Start the ring service for a Wake-up Check at its exact time. */
+    fun ringWakeCheck(context: Context, checkId: String) {
+      val intent = Intent(context, AlarmService::class.java).apply {
+        putExtra("wakeCheckId", checkId)
+      }
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          context.startForegroundService(intent)
+        } else {
+          context.startService(intent)
+        }
+      } catch (_: Exception) {
+        val store = AlarmStore(context)
+        try {
+          val json = org.json.JSONObject()
+          json.put("at", System.currentTimeMillis())
+          json.put("id", wakeCheckKey(checkId))
+          json.put("kind", "wake-check")
+          json.put("fullScreenAllowed", false)
+          json.put("fullScreenIntent", true)
+          json.put("activityStarted", false)
+          json.put("serviceStartBlocked", true)
+          json.put("sdk", Build.VERSION.SDK_INT)
+          store.addRingLog(json)
+        } catch (_: Exception) {
+          // Log only.
+        }
+        AlarmFallbackNotifier.postWakeCheck(context, checkId)
+      }
+    }
+
     fun stop(context: Context, alarmId: String?) {
       val intent = Intent(context, AlarmService::class.java).apply {
         action = ACTION_STOP
@@ -677,7 +780,7 @@ object AlarmFallbackNotifier {
         .setOngoing(true)
         .setAutoCancel(false)
         .setContentIntent(openIntent)
-        .setFullScreenIntent(openIntent, alarm.fullScreen)
+        .setFullScreenIntent(openIntent, true)
         .build()
       manager.notify(NOTIFICATION_ID, notification)
     } catch (_: Exception) {
@@ -685,10 +788,65 @@ object AlarmFallbackNotifier {
     }
   }
 
+  /** Fallback for a Wake-up Check when Android blocks the ring service. */
+  fun postWakeCheck(context: Context, checkId: String) {
+    try {
+      val store = AlarmStore(context)
+      val check = store.findWakeCheck(checkId) ?: return
+      val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+          val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+          val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Alarm fallback",
+            NotificationManager.IMPORTANCE_HIGH
+          ).apply {
+            description = "Alarm alert when Android blocks the ring service."
+            setSound(sound, null)
+            enableVibration(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setBypassDnd(true)
+          }
+          manager.createNotificationChannel(channel)
+        }
+      }
+      val open = Intent(Intent.ACTION_VIEW, Uri.parse("rewakey://wake-check/" + Uri.encode(checkId))).apply {
+        setPackage(context.packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      }
+      val openIntent = PendingIntent.getActivity(
+        context,
+        NOTIFICATION_ID xor AlarmScheduler.requestCode(wakeCheckKey(checkId)),
+        open,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      )
+      val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        .setContentTitle("Wake-up Check")
+        .setContentText("Tap and type the quote to finish.")
+        .setPriority(NotificationCompat.PRIORITY_MAX)
+        .setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setOngoing(true)
+        .setAutoCancel(false)
+        .setContentIntent(openIntent)
+        .setFullScreenIntent(openIntent, true)
+        .build()
+      manager.notify(NOTIFICATION_ID + 1, notification)
+    } catch (_: Exception) {
+      // Nothing else can alert.
+    }
+  }
+
   fun cancel(context: Context) {
     try {
       val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
       manager?.cancel(NOTIFICATION_ID)
+      manager?.cancel(NOTIFICATION_ID + 1)
     } catch (_: Exception) {
       // Already gone.
     }
@@ -699,14 +857,40 @@ object AlarmFallbackNotifier {
 class AlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val id = intent.getStringExtra("alarmId") ?: return
-    // A duplicate broadcast while this alarm is already ringing is ignored.
     val store = AlarmStore(context)
+    // Never ring before the exact saved time. If the phone sends the alarm
+    // early (clock change, OEM quirk), put it back and wait.
+    val expected = store.triggers()[id] ?: 0L
+    val now = System.currentTimeMillis()
+    if (expected > now + 500L) {
+      val alarm = store.find(id)
+      if (alarm != null) AlarmScheduler.schedule(context, alarm, expected, store)
+      return
+    }
+    // A duplicate broadcast while this alarm is already ringing is ignored.
     val ringing = store.ringing()
     if (ringing != null && ringing.optString("id") == id) {
       val startedAt = ringing.optLong("startedAt", 0L)
-      if (System.currentTimeMillis() - startedAt < 10_000L) return
+      if (now - startedAt < 10_000L) return
     }
     AlarmService.ring(context, id, false)
+  }
+}
+
+/** Receives the exact Wake-up Check alarm and starts the ring service. */
+class WakeCheckReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val id = intent.getStringExtra("checkId") ?: return
+    val store = AlarmStore(context)
+    val check = store.findWakeCheck(id) ?: return
+    val now = System.currentTimeMillis()
+    // Never ring a check early. Put it back for its exact time.
+    if (check.at > now + 500L) {
+      AlarmScheduler.scheduleWakeCheck(context, check, store)
+      return
+    }
+    store.clearTrigger(wakeCheckKey(id))
+    AlarmService.ringWakeCheck(context, id)
   }
 }
 
@@ -746,6 +930,11 @@ class BootReceiver : BroadcastReceiver() {
       return
     }
     AlarmEngine.restoreAll(context)
+    try {
+      AlarmScheduler.rescheduleWakeChecks(context, store)
+    } catch (error: Exception) {
+      store.setLastError(error.message ?: "Could not restore Wake-up Checks.")
+    }
   }
 }
 

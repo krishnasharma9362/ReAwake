@@ -16,7 +16,7 @@ import {
 import { randomQuote } from "../lib/quotes";
 import { soundName } from "../lib/sounds";
 import { WAKE_CHECK_FEATURE } from "../lib/premium";
-import { DAY_SHORT, repeatLabel } from "../lib/time";
+import { DAY_SHORT, clampTime, repeatLabel } from "../lib/time";
 import { useTheme } from "../theme";
 import { SoundPicker } from "./SoundPicker";
 import type { Alarm, CustomSoundEntry, Difficulty, MissionId } from "../types";
@@ -120,8 +120,11 @@ export function AlarmEditor({
       setDupWarn(true);
       return;
     }
+    const time = clampTime(draft.hour, draft.minute);
     onSave({
       ...draft,
+      hour: time.hour,
+      minute: time.minute,
       label: draft.label.trim(),
       missions: draft.missions,
       enabled: true,

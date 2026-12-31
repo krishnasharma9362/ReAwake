@@ -15,7 +15,7 @@ import {
 import { MISSION_MAP } from "../missions/catalog";
 import { MissionGame } from "../games";
 import { PopIn, Reveal } from "../components/motion";
-import { startSound, stopSound } from "../lib/sound";
+import { muteSound, startSound, stopSound, unmuteSound } from "../lib/sound";
 import { successFeedback } from "../lib/feedback";
 import { setNativeAlarmPaused, setVolumeGuard, subscribeVolumeBlocked } from "../lib/alarmEngine";
 import { GAME_THEME, ThemeContext } from "../theme";
@@ -46,6 +46,7 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
   const [soundPaused, setSoundPaused] = useState(false);
   const [pauseLeft, setPauseLeft] = useState(120);
   const solvedRef = useRef(false);
+  const advancingRef = useRef(false);
   const startedRef = useRef(Date.now());
   const blockedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -100,11 +101,13 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
   }, [soundPaused, ring.native, ring.sound, ring.ramp, ring.loud]);
 
   const solved = () => {
-    if (solvedRef.current) return;
+    if (solvedRef.current || advancingRef.current) return;
     successFeedback(haptics);
     if (index + 1 < missions.length) {
+      advancingRef.current = true;
       setCompleted(true);
       setTimeout(() => {
+        advancingRef.current = false;
         setIndex(index + 1);
         setCompleted(false);
       }, 620);
@@ -114,8 +117,11 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
     onComplete(Math.max(0, Math.round((Date.now() - startedRef.current) / 1000)));
   };
 
+  // The native ring stores how many snoozes were used. The in-app state is a
+  // fallback for the web preview. The lower number wins, so the limit is real.
+  const usedSnoozes = Math.max(snoozeUsed, ring.snoozes ?? 0);
   const missionInfo = missions[index] ? MISSION_MAP[missions[index]] : null;
-  const snoozeLeft = Math.max(0, ring.snoozeLimit - snoozeUsed);
+  const snoozeLeft = Math.max(0, ring.snoozeLimit - usedSnoozes);
   const canSnooze = ring.snoozeLimit > 0 && snoozeLeft > 0;
   const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -240,6 +246,11 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
                 >
                   {missionInfo?.emoji} {missionInfo?.name}
                 </Text>
+                {missing.length > 0 ? (
+                  <Text style={{ color: "#FF7B85", fontSize: 10.5, marginBottom: 8 }}>
+                    {missing.length} mission on this alarm is not supported in this build. It was skipped.
+                  </Text>
+                ) : null}
 
                 <View
                   style={{
@@ -278,6 +289,16 @@ export function Ringing({ ring, snoozeUsed, haptics,   backgroundSource, onCompl
                           difficulty={ring.difficulty}
                           target={ring.missionTargets?.[missions[index]]}
                           onSolved={solved}
+                          pauseAlarm={() => {
+                            // The native service owns the sound on Android,
+                            // so a mic mission must pause it there too.
+                            if (ring.native) void setNativeAlarmPaused(ring.alarmId ?? null, true);
+                            else muteSound();
+                          }}
+                          resumeAlarm={() => {
+                            if (ring.native) void setNativeAlarmPaused(ring.alarmId ?? null, false);
+                            else unmuteSound();
+                          }}
                         />
                       </ScrollView>
                     )}

@@ -57,6 +57,20 @@ export interface RingingAlarm extends NativeAlarmInput {
   fromSnooze: boolean;
   /** Snoozes used before this ring. */
   snoozeCount?: number;
+  /** Set when this ring is a Wake-up Check instead of an alarm. */
+  wakeCheckId?: string | null;
+}
+
+/** One line of the native ring log, shown on the Reliability page. */
+export interface RingLogEntry {
+  at: number;
+  id: string;
+  kind: string;
+  fullScreenAllowed: boolean;
+  fullScreenIntent: boolean;
+  activityStarted: boolean;
+  serviceStartBlocked: boolean;
+  sdk: number;
 }
 
 export interface EngineStatus {
@@ -73,6 +87,7 @@ export interface EngineStatus {
   lastError: string;
   ringing: RingingAlarm | null;
   alarmVolume: { current: number; max: number } | null;
+  ringLog?: RingLogEntry[];
 }
 
 export type SettingsTarget =

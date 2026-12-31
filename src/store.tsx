@@ -676,11 +676,14 @@ export function useStore(): StoreValue {
 /** A new alarm uses the defaults from Settings, so few taps are needed. */
 export function newAlarm(settings?: Settings): Alarm {
   const now = new Date();
+  // Add five minutes through Date, so 23:57 becomes 00:02 tomorrow.
+  // Adding to the minute alone wrapped the minute and kept the old hour.
+  const later = new Date(now.getTime() + 5 * 60_000);
   const base = settings ?? INITIAL.settings;
   return {
     id: id(),
-    hour: now.getHours(),
-    minute: (now.getMinutes() + 5) % 60,
+    hour: later.getHours(),
+    minute: later.getMinutes(),
     label: "",
     days: [1, 2, 3, 4, 5],
     enabled: true,

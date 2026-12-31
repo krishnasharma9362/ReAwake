@@ -1,9 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../theme";
-import { Button } from "../components/ui";
 import { randomInt, shuffle } from "../lib/time";
-import type { MissionId } from "../types";
+import {
+  digitMemoryCheck,
+  digitMemoryLength,
+  mathCheck,
+  mathRounds,
+  numberOrderCount,
+  numberOrderPress,
+  spellWordFits,
+  textCheck,
+} from "../lib/gameLogic";
 import { AnswerInput, DotRow, GameFrame, Tile, type GameProps } from "./shared";
 
 const PHRASES = [
@@ -42,19 +50,23 @@ const SPELL_WORDS = [
 ];
 
 export function MathSprint({ difficulty, onSolved }: GameProps) {
+  const total = mathRounds(difficulty);
   const [round, setRound] = useState(0);
-  const total = difficulty + 1;
   const [problem, setProblem] = useState(() => makeMath(difficulty));
   const [input, setInput] = useState("");
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   // The answer is checked the moment it is complete. There is no Check button.
   const accept = (next: string) => {
-    if (Number(next) === problem.answer) {
+    const result = mathCheck(next, problem.answer);
+    if (result === "correct") {
       setInput("");
       setWrong(false);
       if (round + 1 >= total) {
+        if (solved.current) return;
+        solved.current = true;
         onSolved();
         return;
       }
@@ -62,14 +74,13 @@ export function MathSprint({ difficulty, onSolved }: GameProps) {
       setProblem(makeMath(difficulty));
       return;
     }
-    if (next.length >= String(problem.answer).length) {
-      setWrong(true);
-    }
+    if (result === "wrong") setWrong(true);
   };
 
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
 
   const press = (key: string) => {
+    if (solved.current) return;
     if (key === "C") {
       setInput("");
       setWrong(false);
@@ -166,12 +177,10 @@ function makeMath(difficulty: number): { text: string; answer: number } {
 }
 
 export function TypingTest({ difficulty, onSolved }: GameProps) {
-  const target = useMemo(
-    () => PHRASES[randomInt(0, PHRASES.length - 1)],
-    [],
-  );
+  const target = useMemo(() => PHRASES[randomInt(0, PHRASES.length - 1)], []);
   const [input, setInput] = useState("");
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   return (
@@ -194,11 +203,14 @@ export function TypingTest({ difficulty, onSolved }: GameProps) {
         status={wrong ? "wrong" : "idle"}
         maxLength={target.length}
         onChange={(value) => {
+          if (solved.current) return;
           setInput(value);
           setWrong(false);
-          const typed = value.trim().toLowerCase();
-          if (typed === target) onSolved();
-          else if (value.length >= target.length) setWrong(true);
+          const result = textCheck(value, target);
+          if (result === "correct") {
+            solved.current = true;
+            onSolved();
+          } else if (result === "wrong") setWrong(true);
         }}
         placeholder="Type here"
       />
@@ -213,9 +225,17 @@ export function TypingTest({ difficulty, onSolved }: GameProps) {
 
 export function WordScramble({ difficulty, onSolved }: GameProps) {
   const pick = useMemo(() => WORDS[randomInt(0, WORDS.length - 1)], []);
-  const letters = useMemo(() => shuffle(pick.word.split("")), [pick.word]);
+  const letters = useMemo(() => {
+    // Never show the word already in order.
+    for (let tryCount = 0; tryCount < 12; tryCount += 1) {
+      const mixed = shuffle(pick.word.split(""));
+      if (mixed.join("") !== pick.word) return mixed;
+    }
+    return [...pick.word.split("")].reverse();
+  }, [pick.word]);
   const [input, setInput] = useState("");
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   return (
@@ -245,11 +265,14 @@ export function WordScramble({ difficulty, onSolved }: GameProps) {
         status={wrong ? "wrong" : "idle"}
         maxLength={pick.word.length}
         onChange={(value) => {
+          if (solved.current) return;
           setInput(value);
           setWrong(false);
-          const typed = value.trim().toLowerCase();
-          if (typed === pick.word) onSolved();
-          else if (typed.length >= pick.word.length) setWrong(true);
+          const result = textCheck(value, pick.word);
+          if (result === "correct") {
+            solved.current = true;
+            onSolved();
+          } else if (result === "wrong") setWrong(true);
         }}
         placeholder={`${pick.word.length} letters`}
       />
@@ -258,9 +281,14 @@ export function WordScramble({ difficulty, onSolved }: GameProps) {
 }
 
 export function SpellIt({ difficulty, onSolved }: GameProps) {
-  const pick = useMemo(() => SPELL_WORDS[randomInt(0, SPELL_WORDS.length - 1)], []);
+  const pick = useMemo(() => {
+    const pool = SPELL_WORDS.filter((item) => spellWordFits(item.word, difficulty));
+    const list = pool.length > 0 ? pool : SPELL_WORDS;
+    return list[randomInt(0, list.length - 1)];
+  }, [difficulty]);
   const [input, setInput] = useState("");
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   return (
@@ -272,11 +300,14 @@ export function SpellIt({ difficulty, onSolved }: GameProps) {
         status={wrong ? "wrong" : "idle"}
         maxLength={pick.word.length}
         onChange={(value) => {
+          if (solved.current) return;
           setInput(value);
           setWrong(false);
-          const typed = value.trim().toLowerCase();
-          if (typed === pick.word) onSolved();
-          else if (typed.length >= pick.word.length) setWrong(true);
+          const result = textCheck(value, pick.word);
+          if (result === "correct") {
+            solved.current = true;
+            onSolved();
+          } else if (result === "wrong") setWrong(true);
         }}
         placeholder="Spell it"
       />
@@ -290,7 +321,7 @@ export function SpellIt({ difficulty, onSolved }: GameProps) {
 }
 
 export function DigitMemory({ difficulty, onSolved }: GameProps) {
-  const length = 3 + difficulty;
+  const length = digitMemoryLength(difficulty);
   const code = useMemo(
     () => Array.from({ length }, () => randomInt(0, 9)).join(""),
     [length],
@@ -298,11 +329,19 @@ export function DigitMemory({ difficulty, onSolved }: GameProps) {
   const [phase, setPhase] = useState<"show" | "ask">("show");
   const [input, setInput] = useState("");
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
+
+  // The digits hide on their own after a few seconds, as the rules say.
+  useEffect(() => {
+    if (phase !== "show") return;
+    const timer = setTimeout(() => setPhase("ask"), 5000 + difficulty * 1000);
+    return () => clearTimeout(timer);
+  }, [phase, difficulty]);
 
   if (phase === "show") {
     return (
-      <GameFrame prompt="Remember these digits" hint="Look, then tap I have it. The digits hide.">
+      <GameFrame prompt="Remember these digits" hint="Look, then the digits hide. Tap I have it to go faster.">
         <View style={{ alignItems: "center", marginTop: 20 }}>
           <Text style={{ color: theme.colors.text, fontSize: 46, fontWeight: "800", letterSpacing: 8 }}>
             {code}
@@ -322,14 +361,17 @@ export function DigitMemory({ difficulty, onSolved }: GameProps) {
         status={wrong ? "wrong" : "idle"}
         maxLength={code.length}
         onChange={(value) => {
+          if (solved.current) return;
           const digits = value.replace(/[^0-9]/g, "");
-          if (digits.length >= code.length) {
-            if (digits === code) {
-              setInput(digits);
-              setWrong(false);
-              onSolved();
-              return;
-            }
+          const result = digitMemoryCheck(digits, code);
+          if (result === "correct") {
+            setInput(digits);
+            setWrong(false);
+            solved.current = true;
+            onSolved();
+            return;
+          }
+          if (result === "wrong") {
             // A wrong full-length try clears the box, so the user can type
             // the digits again without backspacing a full row.
             setInput("");
@@ -358,27 +400,31 @@ const styles = StyleSheet.create({
 });
 
 export function NumberOrder({ difficulty, onSolved }: GameProps) {
-  const count = difficulty === 1 ? 6 : 9;
+  const count = numberOrderCount(difficulty);
   const [remaining, setRemaining] = useState(() =>
     shuffle(Array.from({ length: count }, (_, index) => index + 1)),
   );
   const [next, setNext] = useState(1);
   const [wrong, setWrong] = useState(false);
+  const solved = useRef(false);
   const theme = useTheme();
 
   const press = (value: number) => {
-    if (value === next) {
-      if (next === count) {
-        onSolved();
-        return;
-      }
-      setNext(next + 1);
-      setWrong(false);
-    } else {
+    if (solved.current) return;
+    const result = numberOrderPress(next, count, value);
+    if (result.result === "solved") {
+      solved.current = true;
+      onSolved();
+      return;
+    }
+    if (result.result === "wrong") {
       setWrong(true);
       setNext(1);
       setRemaining((current) => shuffle(current));
+      return;
     }
+    setNext(result.next);
+    setWrong(false);
   };
 
   return (
@@ -390,7 +436,8 @@ export function NumberOrder({ difficulty, onSolved }: GameProps) {
             key={value}
             label={String(value)}
             onPress={() => press(value)}
-            size={76}
+            size={count > 9 ? 68 : 76}
+            fontSize={count > 9 ? 22 : 24}
             active={value < next}
           />
         ))}

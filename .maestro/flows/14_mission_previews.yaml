@@ -1,0 +1,74 @@
+appId: com.redevelops.rewakey
+---
+# Mission previews: open the fixed missions from Explore and record what the
+# user sees. Emoji Pairs is the fixed mission from this round.
+- launchApp
+- runFlow: ../common/ready.yaml
+- tapOn:
+    id: "tab-explore"
+- extendedWaitUntil:
+    visible: "Missions, focus and sleep."
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "mission-emojiPairs"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "mission-emojiPairs"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 15000
+- assertVisible: "Find every matching emoji pair."
+- takeScreenshot: 14-mission-emoji-pairs
+- tapOn: "Close"
+- scrollUntilVisible:
+    element:
+      id: "mission-aiPushups"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "mission-aiPushups"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 15000
+- assertVisible: "No camera is used."
+- takeScreenshot: 14-mission-ai-pushups
+- tapOn: "Close"
+- tapOn:
+    id: "tab-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-behaviour"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "settings-behaviour"
+- extendedWaitUntil:
+    visible: "Full-screen alarm"
+    timeout: 15000
+- assertVisible: "Always on"
+- takeScreenshot: 14-behaviour-fullscreen-always
+- back
+- scrollUntilVisible:
+    element:
+      id: "settings-reliability"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "settings-reliability"
+- extendedWaitUntil:
+    visible: "Exact alarms"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Last ring attempts"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: 14-reliability-ring-log
+- back
+- tapOn:
+    id: "tab-alarms"
+- extendedWaitUntil:
+    visible: "Morning Launch"
+    timeout: 15000
