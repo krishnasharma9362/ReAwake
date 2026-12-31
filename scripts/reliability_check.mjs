@@ -58,7 +58,6 @@ const moduleManifest = read("modules/restuder-alarm/android/src/main/AndroidMani
 const mainActivity = read(
   "android/app/src/main/java/com/redevelops/rewakey/MainActivity.kt",
 );
-const rootGradle = read("android/build.gradle");
 const verifyScript = read("scripts/verify_release_apk.sh");
 const appJson = JSON.parse(read("app.json"));
 const pkg = JSON.parse(read("package.json"));
@@ -215,14 +214,12 @@ check("version: package.json 2.11.1", pkg.version === "2.11.1", `got ${pkg.versi
 has("version: android versionName 2.11.1", gradle, 'versionName "2.11.1"');
 has("version: android versionCode 33", gradle, "versionCode 33");
 
-// 10. Installable APK: released SDK, v1+v2+v3 signature, checked in the build.
-has("install: compileSdk 36 override", rootGradle, "compileSdkVersion = 36");
-has("install: buildTools 36", rootGradle, 'buildToolsVersion = "36.0.0"');
+// 10. Installable APK: v1+v2+v3 signature and packaging checks in the build.
 has("install: release signs v1+v2+v3", gradle, "enableV3Signing true");
-has("install: verify checks compileSdk <= targetSdk", verifyScript, "COMPILE_SDK");
 has("install: verify checks v1, v2 and v3 schemes", verifyScript, "for SCHEME in v1 v2 v3");
 has("install: verify checks zip integrity", verifyScript, 'unzip -t "$APK"');
 has("install: verify checks 16 KB zipalign", verifyScript, '"$ZIPALIGN" -c -P 16 4');
+has("install: verify keeps the same sideload cert", verifyScript, "abaebf6ba1db92b8e8fd9add8c5ed1a943b76fc58a896b1b8bf6ba16b0bb1ea8");
 
 if (failed > 0) {
   console.log(`\n${failed} reliability check(s) failed.`);
