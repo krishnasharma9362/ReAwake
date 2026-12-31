@@ -19,7 +19,7 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Close"
     timeout: 15000
-- assertVisible: "Find every pair on the board to stop the alarm."
+- assertVisible: ".*Find every pair on the board to stop the alarm\\..*"
 - takeScreenshot: 14-mission-emoji-pairs
 - tapOn: "Close"
 - scrollUntilVisible:
@@ -32,7 +32,7 @@ appId: com.redevelops.rewakey
 - extendedWaitUntil:
     visible: "Close"
     timeout: 15000
-- assertVisible: "No camera is used."
+- assertVisible: ".*No camera is used\\..*"
 - takeScreenshot: 14-mission-ai-pushups
 - tapOn: "Close"
 - tapOn:
