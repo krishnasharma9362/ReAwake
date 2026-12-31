@@ -58,6 +58,8 @@ const moduleManifest = read("modules/restuder-alarm/android/src/main/AndroidMani
 const mainActivity = read(
   "android/app/src/main/java/com/redevelops/rewakey/MainActivity.kt",
 );
+const rootGradle = read("android/build.gradle");
+const verifyScript = read("scripts/verify_release_apk.sh");
 const appJson = JSON.parse(read("app.json"));
 const pkg = JSON.parse(read("package.json"));
 const gradle = read("android/app/build.gradle");
@@ -208,10 +210,19 @@ has("settings: dividers inset", settings, "<Divider inset />");
 has("ui: divider inset prop", ui, "export function Divider({ inset }: { inset?: boolean })");
 
 // 9. Version is bumped everywhere.
-check("version: app.json 2.11.0", appJson.expo.version === "2.11.0", `got ${appJson.expo.version}`);
-check("version: package.json 2.11.0", pkg.version === "2.11.0", `got ${pkg.version}`);
-has("version: android versionName 2.11.0", gradle, 'versionName "2.11.0"');
-has("version: android versionCode 32", gradle, "versionCode 32");
+check("version: app.json 2.11.1", appJson.expo.version === "2.11.1", `got ${appJson.expo.version}`);
+check("version: package.json 2.11.1", pkg.version === "2.11.1", `got ${pkg.version}`);
+has("version: android versionName 2.11.1", gradle, 'versionName "2.11.1"');
+has("version: android versionCode 33", gradle, "versionCode 33");
+
+// 10. Installable APK: released SDK, v1+v2+v3 signature, checked in the build.
+has("install: compileSdk 36 override", rootGradle, "compileSdkVersion = 36");
+has("install: buildTools 36", rootGradle, 'buildToolsVersion = "36.0.0"');
+has("install: release signs v1+v2+v3", gradle, "enableV3Signing true");
+has("install: verify checks compileSdk <= targetSdk", verifyScript, "COMPILE_SDK");
+has("install: verify checks v1, v2 and v3 schemes", verifyScript, "for SCHEME in v1 v2 v3");
+has("install: verify checks zip integrity", verifyScript, 'unzip -t "$APK"');
+has("install: verify checks 16 KB zipalign", verifyScript, '"$ZIPALIGN" -c -P 16 4');
 
 if (failed > 0) {
   console.log(`\n${failed} reliability check(s) failed.`);

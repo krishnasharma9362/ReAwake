@@ -92,8 +92,8 @@ android {
         applicationId 'com.redevelops.rewakey'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 32
-        versionName "2.11.0"
+        versionCode 33
+        versionName "2.11.1"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -115,8 +115,11 @@ android {
             storePassword 'rewakey-sideload'
             keyAlias 'rewakey-sideload'
             keyPassword 'rewakey-sideload'
-            v1SigningEnabled true
-            v2SigningEnabled true
+            // Sign with v1, v2 and v3. Some phone installers refuse an APK
+            // that lacks one of these schemes.
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
     }
     buildTypes {

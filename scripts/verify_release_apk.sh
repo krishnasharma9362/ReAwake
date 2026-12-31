@@ -20,6 +20,12 @@ if [ ! -f "$APK" ]; then
   exit 1
 fi
 
+# A damaged ZIP installs as "package appears to be invalid" on the phone.
+if ! unzip -t "$APK" >/dev/null; then
+  echo "FAIL: $APK is not a complete ZIP file."
+  exit 1
+fi
+
 LISTING="$(unzip -l "$APK")"
 BUNDLE_LINE="$(printf '%s\n' "$LISTING" | awk -v f="$BUNDLE" '$4 == f')"
 if [ -z "$BUNDLE_LINE" ]; then
@@ -76,6 +82,18 @@ if printf '%s\n' "$BADGING" | grep -q '^application-debuggable'; then
   exit 1
 fi
 
+# Some phone installers reject an APK whose compileSdk / platformBuildVersionCode
+# is higher than the phone's API level ("package appears to be invalid").
+# Keep compileSdk <= targetSdk so the manifest never carries a preview SDK level.
+COMPILE_SDK="$(printf '%s\n' "$BADGING" | sed -n "s/.*compileSdkVersion='\([0-9]*\)'.*/\1/p" | head -1)"
+TARGET_SDK="$(printf '%s\n' "$BADGING" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p" | head -1)"
+if [ -z "$COMPILE_SDK" ] || [ -z "$TARGET_SDK" ] || [ "$COMPILE_SDK" -gt "$TARGET_SDK" ]; then
+  echo "FAIL: compileSdkVersion ($COMPILE_SDK) is higher than targetSdkVersion ($TARGET_SDK)."
+  printf '%s\n' "$BADGING" | head -1
+  exit 1
+fi
+echo "OK: compileSdkVersion $COMPILE_SDK <= targetSdkVersion $TARGET_SDK."
+
 # The APK must be signed with the fixed sideload key, or updates fail to install.
 APKSIGNER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner | sort | tail -1)"
 if [ -z "$APKSIGNER" ]; then
@@ -83,11 +101,22 @@ if [ -z "$APKSIGNER" ]; then
   exit 1
 fi
 EXPECTED_CERT="abaebf6ba1db92b8e8fd9add8c5ed1a943b76fc58a896b1b8bf6ba16b0bb1ea8"
-SIGNED="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)" || {
+SIGNED="$("$APKSIGNER" verify --min-sdk-version 23 --print-certs "$APK" 2>&1)" || {
   echo "FAIL: apksigner rejected $APK:"
   printf '%s\n' "$SIGNED"
   exit 1
 }
+for SCHEME in v1 v2 v3; do
+  case "$SIGNED" in
+    *"Verified using $SCHEME scheme"*": true"*) ;;
+    *)
+      echo "FAIL: APK is not signed with the $SCHEME scheme. Some phone installers reject it."
+      printf '%s\n' "$SIGNED" | grep 'Verified using'
+      exit 1
+      ;;
+  esac
+done
+echo "OK: APK is signed with the v1, v2 and v3 schemes."
 CERT="$(printf '%s\n' "$SIGNED" | grep -i 'SHA-256 digest' | head -1 | sed 's/.*digest:[[:space:]]*//' | tr 'A-F' 'a-f' | tr -d ' :[:space:]')"
 if [ "$CERT" != "$EXPECTED_CERT" ]; then
   echo "FAIL: APK is signed with the wrong key ($CERT). Android will reject updates."
@@ -96,6 +125,18 @@ if [ "$CERT" != "$EXPECTED_CERT" ]; then
 fi
 echo "OK: APK is signed with the ReWakey sideload key ($CERT)."
 printf '%s\n' "$SIGNED" | grep -E "Verified using v[123] scheme" || true
+
+# Uncompressed native libraries must be page aligned (4 KB and 16 KB pages).
+ZIPALIGN="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name zipalign | sort | tail -1)"
+if [ -z "$ZIPALIGN" ]; then
+  echo "FAIL: zipalign not found under ANDROID_HOME."
+  exit 1
+fi
+if ! "$ZIPALIGN" -c -P 16 4 "$APK" >/dev/null; then
+  echo "FAIL: APK is not zipaligned for 4 KB and 16 KB pages."
+  exit 1
+fi
+echo "OK: APK is zipaligned (4 KB and 16 KB)."
 
 echo "OK: $APK is self-contained."
 echo "  file: $APK"

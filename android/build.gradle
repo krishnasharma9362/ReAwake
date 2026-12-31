@@ -21,5 +21,16 @@ allprojects {
   }
 }
 
+// Build against the released Android 16 (API 36) SDK, not the Android 17
+// preview SDK. Expo SDK 58 defaults to compileSdk 37, which writes
+// compileSdkVersion=37 / platformBuildVersionCode=37 into the APK manifest.
+// Some phone installers compare that value with the phone's API level and
+// reject the APK with "App not installed as package appears to be invalid".
+// Keep compileSdk <= targetSdk (36).
+ext {
+  compileSdkVersion = 36
+  buildToolsVersion = "36.0.0"
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
