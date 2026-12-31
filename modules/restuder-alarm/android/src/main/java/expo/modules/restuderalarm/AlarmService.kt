@@ -929,6 +929,7 @@ class BootReceiver : BroadcastReceiver() {
     ) {
       return
     }
+    val store = AlarmStore(context)
     AlarmEngine.restoreAll(context)
     try {
       AlarmScheduler.rescheduleWakeChecks(context, store)
